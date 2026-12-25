@@ -261,7 +261,7 @@ const bots=[person(-2.4,-4.9,'#1f5fbf','#e2aa80','#f2b632',1),person(2.4,-4.9,'#
 let wear=()=>{};
 {
 const SCALE=3,SOLE=.427; // model meters to feet, ankle to ground
-const CAST=[2,1,3,4],TEAM=['#d8321f','#1f5fbf'],SHIRT='#c4402f',lin=c=>new THREE.Color(c).convertSRGBToLinear(); // 1 mullet and headband, 2 braid and visor, 3 backwards cap, 4 bun and beard
+const CAST=[2,1,3,4],TEAM=['#d8321f','#1f5fbf'],SHIRT='#c4402f',lin=c=>new THREE.Color(c).convertSRGBToLinear(); // 1 mullet and visor, 2 long hair and hanging sunglasses, 3 backwards hat and sunglasses strap, 4 camo hat and beard
 function dress(p,H,A){
   const g=new THREE.BufferGeometry(),n=H.v,rgb=new Float32Array(n*3),to=lin(TEAM[p.face<0?0:1]),from=lin(SHIRT),L=x=>x<.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);
   for(let i=0;i<n;i++){const s=A.col[i*4+3]===2;['r','g','b'].forEach((c,j)=>{const v=L(A.col[i*4+j]/255);rgb[i*3+j]=s?Math.min(1,v*to[c]/from[c]):v})}

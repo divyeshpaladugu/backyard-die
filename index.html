@@ -272,6 +272,56 @@ const rest=p=>p.arms.forEach((m,i)=>{if(p.hold===i){m.to.set(m.s*.62,2.95,p.face
 const idle=(p,def)=>{p.sp=9.5;p.grab=null;p.crT=0;p.ux=p.uz=0;p.toss=null;p.tx=p.hx;p.tz=def===true&&p.face<0?7.4:p.hz;rest(p)};
 const us=[person(-2.95,4.7,'#d8321f','#b97a50','#fff6e4',-1),person(2.95,4.7,'#d8321f','#e8b48c','#2b1a12',-1)];
 const bots=[person(-2.4,-4.9,'#1f5fbf','#e2aa80','#f2b632',1),person(2.4,-4.9,'#1f5fbf','#8a5636','#fff6e4',1)];
+// The 3D character. The old figures still do all the moving and catching, and this body is posed over them every frame.
+let wear=()=>{};
+{
+const SCALE=3,PALM=.25,SOLE=.427; // model meters to feet, wrist to palm, ankle to ground
+const LOOKS=[['#d8321f','#8a5636','#2b1a12','#22150f'],['#d8321f','#e2ab86','#6b4029','#4a2d20'],['#1f5fbf','#e2ab86','#b5813f','#80582b'],['#1f5fbf','#b97a50','#38271d','#2b1a12']]; // shirt, skin, hair, brows
+const BASE=['#c4402f','#e2ab86','#6b4029','#4a2d20'],lin=c=>new THREE.Color(c).convertSRGBToLinear();
+function dress(p,k,H,A){
+  const g=new THREE.BufferGeometry(),n=H.v,rgb=new Float32Array(n*3),to=LOOKS[k].map(lin),from=BASE.map(lin),slot=[-1,1,0,2,3],L=x=>x<.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);
+  for(let i=0;i<n;i++){const s=slot[A.col[i*4+3]];['r','g','b'].forEach((c,j)=>{const v=L(A.col[i*4+j]/255);rgb[i*3+j]=s<0?v:Math.min(1,v*to[s][c]/from[s][c])})}
+  g.setAttribute('position',A.pos);g.setAttribute('normal',A.nor);g.setAttribute('skinIndex',A.si);g.setAttribute('skinWeight',A.sw);g.setIndex(A.idx);g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+  const m=new THREE.MeshLambertMaterial({vertexColors:true,skinning:true}),o=new THREE.SkinnedMesh(g,m),bones=H.bones.map(()=>new THREE.Bone());
+  o.bind(new THREE.Skeleton(bones,bones.map(()=>new THREE.Matrix4())),new THREE.Matrix4());o.frustumCulled=false;o.castShadow=o.receiveShadow=true;
+  if(p.fade<1){m.transparent=true;m.opacity=p.fade}
+  scene.add(o);p.ms.push(m);p.g.traverse(q=>{if(q.isMesh)q.visible=false});
+  const R={};for(const b in H.rest)R[b]=H.rest[b].map(a=>new V(...a));
+  p.body={o,R,at:Object.fromEntries(H.bones.map((b,i)=>[b,bones[i].matrixWorld]))};
+}
+const gq=new THREE.Quaternion(),flip=new THREE.Quaternion().setFromAxisAngle(UP,Math.PI);
+// Put one bone from a to b. The bone swings from its parent's turn, and stretches only if the reach is longer than the limb.
+function lay(B,name,a,b,q0){
+  const[h,t]=B.R[name],rest=t.clone().sub(h),len=rest.length()*SCALE,r=rest.normalize(),d=b.clone().sub(a),L=d.length()||1e-6;d.divideScalar(L);
+  const q=new THREE.Quaternion().setFromUnitVectors(r.clone().applyQuaternion(q0),d).multiply(q0),k=L/len-1,e=B.at[name].elements;
+  const M=new THREE.Matrix4().set(1+k*r.x*r.x,k*r.x*r.y,k*r.x*r.z,0,k*r.y*r.x,1+k*r.y*r.y,k*r.y*r.z,0,k*r.z*r.x,k*r.z*r.y,1+k*r.z*r.z,0,0,0,0,1);
+  B.at[name].makeRotationFromQuaternion(q).scale(new V(SCALE,SCALE,SCALE)).multiply(M).multiply(new THREE.Matrix4().makeTranslation(-h.x,-h.y,-h.z));
+  const o=a;e[12]+=o.x;e[13]+=o.y;e[14]+=o.z;return q}
+// Two-bone reach from a to c, bending toward the point p.
+function bend(a,c,p,l1,l2){
+  const d=c.clone().sub(a),D=d.length()||1e-6;d.divideScalar(D);const s=Math.max(1,D/((l1+l2)*.998)),A=l1*s,C=l2*s,x=(A*A-C*C+D*D)/(2*D),w=p.clone().sub(a);
+  w.addScaledVector(d,-w.dot(d));if(w.lengthSq()<1e-8)w.set(0,0,.01);return a.clone().addScaledVector(d,x).addScaledVector(w.normalize(),Math.sqrt(Math.max(0,A*A-x*x)))}
+const span=(B,a,b)=>B.R[a][0].distanceTo(B.R[b][0])*SCALE;
+wear=p=>{
+  const B=p.body;if(!B)return;p.g.updateMatrixWorld(true);
+  const M=p.g.matrixWorld.clone(),q=p.g.quaternion.clone();if(p.face<0){M.multiply(new THREE.Matrix4().makeRotationY(Math.PI));q.multiply(flip)}M.scale(new V(SCALE,SCALE,SCALE));
+  for(const b of['root','hips','spine','chest','neck','head'])B.at[b].copy(M);
+  const w=(b,i=0)=>B.R[b][i].clone().applyMatrix4(M);
+  p.arms.forEach(m=>{const s=m.s*p.face>0?'.L':'.R',hand=m.h.getWorldPosition(new V()),el=m.e.getWorldPosition(new V()),sh=w('upperarm'+s),l1=span(B,'upperarm'+s,'forearm'+s),l2=span(B,'forearm'+s,'hand'+s);
+    const wrist=hand.clone().addScaledVector(hand.clone().sub(el).normalize(),-PALM),over=sh.distanceTo(wrist)-(l1+l2)*.97;
+    if(over>0)sh.addScaledVector(wrist.clone().sub(sh).normalize(),Math.min(.16,over)); // the shoulder leans into a long reach
+    const e=bend(sh,wrist,el,l1,l2),qa=lay(B,'upperarm'+s,sh,e,q),qf=lay(B,'forearm'+s,e,wrist,qa),hl=B.R['hand'+s][0].distanceTo(B.R['hand'+s][1])*SCALE;
+    lay(B,'hand'+s,wrist,wrist.clone().addScaledVector(hand.clone().sub(wrist).normalize(),hl),qf)});
+  p.legs.forEach((l,i)=>{const s=(i?1:-1)*p.face>0?'.L':'.R',knee=l.knee.getWorldPosition(new V()),fq=p.g.quaternion.clone().multiply(l.quaternion).multiply(l.knee.quaternion);
+    const sole=l.knee.localToWorld(new V(0,-1.27,0)),out=(B.R['foot'+s][0].x*SCALE*p.face-l.position.x),up=new V(0,1,0).applyQuaternion(fq),side=new V(1,0,0).applyQuaternion(fq);
+    const ank=sole.addScaledVector(up,SOLE).addScaledVector(side,out).addScaledVector(new V(0,0,B.R['foot'+s][0].z*SCALE*p.face).applyQuaternion(fq),1),hip=w('thigh'+s),fwd=new V(0,0,p.face*.6).applyQuaternion(p.g.quaternion);
+    const kn=bend(hip,ank,knee.addScaledVector(fwd,1),span(B,'thigh'+s,'shin'+s),span(B,'shin'+s,'foot'+s)),qt=lay(B,'thigh'+s,hip,kn,q);lay(B,'shin'+s,kn,ank,qt);
+    const f=fq.clone();if(p.face<0)f.multiply(flip);const[h,t]=B.R['foot'+s];lay(B,'foot'+s,ank,ank.clone().add(t.clone().sub(h).multiplyScalar(SCALE).applyQuaternion(f)),f)})};
+if(!/[?&]old\b/.test(location.search))fetch('mullet-guy.bin').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{
+  const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let o=4+n;const take=(T,c)=>{const a=new T(b,o,c);o+=a.byteLength;return a},N=H.v,BA=THREE.BufferAttribute;
+  const pos=new BA(take(Float32Array,N*3),3),nor=new BA(take(Int8Array,N*4),4,true),col=take(Uint8Array,N*4),si=new BA(take(Uint8Array,N*4),4),sw=new BA(take(Uint8Array,N*4),4,true),idx=new BA(take(Uint16Array,H.i),1);
+  [...us,...bots].forEach((p,i)=>dress(p,i,H,{pos,nor,col,si,sw,idx}))}).catch(e=>console.warn('Character did not load, keeping the simple figures:',e));
+}
 // die
 const makeDie=()=>{const die=new THREE.Group();scene.add(die);const m=new THREE.MeshBasicMaterial({color:0xffffff}),b=add(box(.26,.26,.26),[mat('#fff'),mat('#f1ece2'),mat('#fff'),mat('#e4ddd0'),mat('#fff'),mat('#f1ece2')],0,0,0,die);{const e=new THREE.Mesh(box(.31,.31,.31),new THREE.MeshBasicMaterial({color:0x2b1a12,side:THREE.BackSide}));die.add(e)}
  const pip=new THREE.MeshBasicMaterial({color:0x22150f}),q=.075,F=[[[0,0]],[[-q,-q],[q,q]],[[-q,-q],[0,0],[q,q]],[[-q,-q],[q,q],[-q,q],[q,-q]],[[-q,-q],[q,q],[-q,q],[q,-q],[0,0]],[[-q,-q],[q,q],[-q,q],[q,-q],[-q,0],[q,0]]];
@@ -831,6 +881,7 @@ const q=Math.max(0,Math.min(1,1-(rp.end-rp.at)/.6)),e=q*q*(3-2*q); // wide from 
   cam.position.copy(eye);cam.lookAt(st==='menu'?new V(0,-1.2,0):look);
   if(!rp&&Math.abs(cam.fov-nf)>.01){cam.fov=nf;cam.updateProjectionMatrix()}
   cam.updateMatrixWorld();
+  for(const p of us)wear(p);for(const p of bots)wear(p);
   ren.render(scene,cam);overlay();
 }
 let last=0;const loop=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!paused)tick(mode==='learn'&&turn&&S&&S.first&&!S.done?dt*.55:dt);draw(dt);if(vs)vsSend(dt);requestAnimationFrame(loop)};

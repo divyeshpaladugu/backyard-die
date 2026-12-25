@@ -260,52 +260,52 @@ const bots=[person(-2.4,-4.9,'#1f5fbf','#e2aa80','#f2b632',1),person(2.4,-4.9,'#
 // The 3D character. The old figures still do all the moving and catching, and this body is posed over them every frame.
 let wear=()=>{};
 {
-const SCALE=3,PALM=.25,SOLE=.427; // model meters to feet, wrist to palm, ankle to ground
-const LOOKS=[['#d8321f','#8a5636','#2b1a12','#22150f'],['#d8321f','#e2ab86','#6b4029','#4a2d20'],['#1f5fbf','#e2ab86','#b5813f','#80582b'],['#1f5fbf','#b97a50','#38271d','#2b1a12']]; // shirt, skin, hair, brows
-const BASE=['#c4402f','#e2ab86','#6b4029','#4a2d20'],lin=c=>new THREE.Color(c).convertSRGBToLinear();
-function dress(p,k,H,A){
-  const g=new THREE.BufferGeometry(),n=H.v,rgb=new Float32Array(n*3),to=LOOKS[k].map(lin),from=BASE.map(lin),slot=[-1,1,0,2,3],L=x=>x<.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);
-  for(let i=0;i<n;i++){const s=slot[A.col[i*4+3]];['r','g','b'].forEach((c,j)=>{const v=L(A.col[i*4+j]/255);rgb[i*3+j]=s<0?v:Math.min(1,v*to[s][c]/from[s][c])})}
+const SCALE=3,SOLE=.427; // model meters to feet, ankle to ground
+const CAST=[2,1,3,4],TEAM=['#d8321f','#1f5fbf'],SHIRT='#c4402f',lin=c=>new THREE.Color(c).convertSRGBToLinear(); // 1 mullet and headband, 2 braid and visor, 3 backwards cap, 4 bun and beard
+function dress(p,H,A){
+  const g=new THREE.BufferGeometry(),n=H.v,rgb=new Float32Array(n*3),to=lin(TEAM[p.face<0?0:1]),from=lin(SHIRT),L=x=>x<.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);
+  for(let i=0;i<n;i++){const s=A.col[i*4+3]===2;['r','g','b'].forEach((c,j)=>{const v=L(A.col[i*4+j]/255);rgb[i*3+j]=s?Math.min(1,v*to[c]/from[c]):v})}
   g.setAttribute('position',A.pos);g.setAttribute('normal',A.nor);g.setAttribute('skinIndex',A.si);g.setAttribute('skinWeight',A.sw);g.setIndex(A.idx);g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
   const m=new THREE.MeshLambertMaterial({vertexColors:true,skinning:true}),o=new THREE.SkinnedMesh(g,m),bones=H.bones.map(()=>new THREE.Bone());
   o.bind(new THREE.Skeleton(bones,bones.map(()=>new THREE.Matrix4())),new THREE.Matrix4());o.frustumCulled=false;o.castShadow=o.receiveShadow=true;
   if(p.fade<1){m.transparent=true;m.opacity=p.fade}
   scene.add(o);p.ms.push(m);p.g.traverse(q=>{if(q.isMesh)q.visible=false});
   const R={};for(const b in H.rest)R[b]=H.rest[b].map(a=>new V(...a));
-  p.body={o,R,at:Object.fromEntries(H.bones.map((b,i)=>[b,bones[i].matrixWorld]))};
+  p.body={o,R,z:SCALE*H.size,at:Object.fromEntries(H.bones.map((b,i)=>[b,bones[i].matrixWorld]))};
 }
 const gq=new THREE.Quaternion(),flip=new THREE.Quaternion().setFromAxisAngle(UP,Math.PI);
 // Put one bone from a to b. The bone swings from its parent's turn, and stretches only if the reach is longer than the limb.
 function lay(B,name,a,b,q0){
-  const[h,t]=B.R[name],rest=t.clone().sub(h),len=rest.length()*SCALE,r=rest.normalize(),d=b.clone().sub(a),L=d.length()||1e-6;d.divideScalar(L);
+  const[h,t]=B.R[name],rest=t.clone().sub(h),len=rest.length()*B.z,r=rest.normalize(),d=b.clone().sub(a),L=d.length()||1e-6;d.divideScalar(L);
   const q=new THREE.Quaternion().setFromUnitVectors(r.clone().applyQuaternion(q0),d).multiply(q0),k=L/len-1,e=B.at[name].elements;
   const M=new THREE.Matrix4().set(1+k*r.x*r.x,k*r.x*r.y,k*r.x*r.z,0,k*r.y*r.x,1+k*r.y*r.y,k*r.y*r.z,0,k*r.z*r.x,k*r.z*r.y,1+k*r.z*r.z,0,0,0,0,1);
-  B.at[name].makeRotationFromQuaternion(q).scale(new V(SCALE,SCALE,SCALE)).multiply(M).multiply(new THREE.Matrix4().makeTranslation(-h.x,-h.y,-h.z));
+  B.at[name].makeRotationFromQuaternion(q).scale(new V(B.z,B.z,B.z)).multiply(M).multiply(new THREE.Matrix4().makeTranslation(-h.x,-h.y,-h.z));
   const o=a;e[12]+=o.x;e[13]+=o.y;e[14]+=o.z;return q}
 // Two-bone reach from a to c, bending toward the point p.
 function bend(a,c,p,l1,l2){
   const d=c.clone().sub(a),D=d.length()||1e-6;d.divideScalar(D);const s=Math.max(1,D/((l1+l2)*.998)),A=l1*s,C=l2*s,x=(A*A-C*C+D*D)/(2*D),w=p.clone().sub(a);
   w.addScaledVector(d,-w.dot(d));if(w.lengthSq()<1e-8)w.set(0,0,.01);return a.clone().addScaledVector(d,x).addScaledVector(w.normalize(),Math.sqrt(Math.max(0,A*A-x*x)))}
-const span=(B,a,b)=>B.R[a][0].distanceTo(B.R[b][0])*SCALE;
+const span=(B,a,b)=>B.R[a][0].distanceTo(B.R[b][0])*B.z;
 wear=p=>{
   const B=p.body;if(!B)return;p.g.updateMatrixWorld(true);
-  const M=p.g.matrixWorld.clone(),q=p.g.quaternion.clone();if(p.face<0){M.multiply(new THREE.Matrix4().makeRotationY(Math.PI));q.multiply(flip)}M.scale(new V(SCALE,SCALE,SCALE));
+  const M=p.g.matrixWorld.clone(),q=p.g.quaternion.clone();if(p.face<0){M.multiply(new THREE.Matrix4().makeRotationY(Math.PI));q.multiply(flip)}M.scale(new V(B.z,B.z,B.z));
   for(const b of['root','hips','spine','chest','neck','head'])B.at[b].copy(M);
   const w=(b,i=0)=>B.R[b][i].clone().applyMatrix4(M);
-  p.arms.forEach(m=>{const s=m.s*p.face>0?'.L':'.R',hand=m.h.getWorldPosition(new V()),el=m.e.getWorldPosition(new V()),sh=w('upperarm'+s),l1=span(B,'upperarm'+s,'forearm'+s),l2=span(B,'forearm'+s,'hand'+s);
-    const wrist=hand.clone().addScaledVector(hand.clone().sub(el).normalize(),-PALM),over=sh.distanceTo(wrist)-(l1+l2)*.97;
+  p.arms.forEach(m=>{const s=m.s*p.face>0?'.L':'.R',hand=m.h.getWorldPosition(new V()),el=m.e.getWorldPosition(new V()),sh=w('upperarm'+s),l1=span(B,'upperarm'+s,'forearm'+s),l2=span(B,'forearm'+s,'hand'+s),hl=B.R['hand'+s][0].distanceTo(B.R['hand'+s][1])*B.z;
+    const wrist=hand.clone().addScaledVector(hand.clone().sub(el).normalize(),-hl*.668),over=sh.distanceTo(wrist)-(l1+l2)*.97;
     if(over>0)sh.addScaledVector(wrist.clone().sub(sh).normalize(),Math.min(.16,over)); // the shoulder leans into a long reach
-    const e=bend(sh,wrist,el,l1,l2),qa=lay(B,'upperarm'+s,sh,e,q),qf=lay(B,'forearm'+s,e,wrist,qa),hl=B.R['hand'+s][0].distanceTo(B.R['hand'+s][1])*SCALE;
+    const e=bend(sh,wrist,el,l1,l2),qa=lay(B,'upperarm'+s,sh,e,q),qf=lay(B,'forearm'+s,e,wrist,qa);
     lay(B,'hand'+s,wrist,wrist.clone().addScaledVector(hand.clone().sub(wrist).normalize(),hl),qf)});
   p.legs.forEach((l,i)=>{const s=(i?1:-1)*p.face>0?'.L':'.R',knee=l.knee.getWorldPosition(new V()),fq=p.g.quaternion.clone().multiply(l.quaternion).multiply(l.knee.quaternion);
-    const sole=l.knee.localToWorld(new V(0,-1.27,0)),out=(B.R['foot'+s][0].x*SCALE*p.face-l.position.x),up=new V(0,1,0).applyQuaternion(fq),side=new V(1,0,0).applyQuaternion(fq);
-    const ank=sole.addScaledVector(up,SOLE).addScaledVector(side,out).addScaledVector(new V(0,0,B.R['foot'+s][0].z*SCALE*p.face).applyQuaternion(fq),1),hip=w('thigh'+s),fwd=new V(0,0,p.face*.6).applyQuaternion(p.g.quaternion);
+    const sole=l.knee.localToWorld(new V(0,-1.27,0)),out=(B.R['foot'+s][0].x*B.z*p.face-l.position.x),up=new V(0,1,0).applyQuaternion(fq),side=new V(1,0,0).applyQuaternion(fq);
+    const ank=sole.addScaledVector(up,SOLE*B.z/SCALE).addScaledVector(side,out).addScaledVector(new V(0,0,B.R['foot'+s][0].z*B.z*p.face).applyQuaternion(fq),1),hip=w('thigh'+s),fwd=new V(0,0,p.face*.6).applyQuaternion(p.g.quaternion);
     const kn=bend(hip,ank,knee.addScaledVector(fwd,1),span(B,'thigh'+s,'shin'+s),span(B,'shin'+s,'foot'+s)),qt=lay(B,'thigh'+s,hip,kn,q);lay(B,'shin'+s,kn,ank,qt);
-    const f=fq.clone();if(p.face<0)f.multiply(flip);const[h,t]=B.R['foot'+s];lay(B,'foot'+s,ank,ank.clone().add(t.clone().sub(h).multiplyScalar(SCALE).applyQuaternion(f)),f)})};
-if(!/[?&]old\b/.test(location.search))fetch('mullet-guy.bin').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{
-  const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let o=4+n;const take=(T,c)=>{const a=new T(b,o,c);o+=a.byteLength;return a},N=H.v,BA=THREE.BufferAttribute;
+    const f=fq.clone();if(p.face<0)f.multiply(flip);const[h,t]=B.R['foot'+s];lay(B,'foot'+s,ank,ank.clone().add(t.clone().sub(h).multiplyScalar(B.z).applyQuaternion(f)),f)})};
+const cast=(p,n)=>fetch('chars/'+n+'.bin').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{
+  const hn=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hn)));let o=4+hn;const take=(T,c)=>{const a=new T(b,o,c);o+=a.byteLength;return a},N=H.v,BA=THREE.BufferAttribute;
   const pos=new BA(take(Float32Array,N*3),3),nor=new BA(take(Int8Array,N*4),4,true),col=take(Uint8Array,N*4),si=new BA(take(Uint8Array,N*4),4),sw=new BA(take(Uint8Array,N*4),4,true),idx=new BA(take(Uint16Array,H.i),1);
-  [...us,...bots].forEach((p,i)=>dress(p,i,H,{pos,nor,col,si,sw,idx}))}).catch(e=>console.warn('Character did not load, keeping the simple figures:',e));
+  dress(p,H,{pos,nor,col,si,sw,idx})}).catch(e=>console.warn('Character '+n+' did not load, keeping the simple figure:',e));
+if(!/[?&]old\b/.test(location.search))[...us,...bots].forEach((p,i)=>cast(p,CAST[i]));
 }
 // die
 const makeDie=()=>{const die=new THREE.Group();scene.add(die);const m=new THREE.MeshBasicMaterial({color:0xffffff}),b=add(box(.26,.26,.26),[mat('#fff'),mat('#f1ece2'),mat('#fff'),mat('#e4ddd0'),mat('#fff'),mat('#f1ece2')],0,0,0,die);{const e=new THREE.Mesh(box(.31,.31,.31),new THREE.MeshBasicMaterial({color:0x2b1a12,side:THREE.BackSide}));die.add(e)}
@@ -364,7 +364,7 @@ const cool=()=>{if(heat){heat=0;showHeat()}};
 // The lesson: five short steps played with the real controls.
 // You control both teammates. The computer-teammate code (both=false) is kept for a later 2v2 mode.
 const both=true;let lead=null;try{localStorage.removeItem('die-ctl')}catch(e){}
-let step5=0,passed=false;const LESSON=['Drag your left thumb to run to the yellow ring','Swipe up on the right side to toss the die','Now run at the table and swipe while you are moving','Their toss. Get behind the die and tap it when it drops off the edge','Last one. Swipe up to kick it to your other guy'];
+let step5=0,passed=false;const LESSON=['Drag your left thumb to run to the yellow ring','Swipe up on the right side to toss the die','Now run at the table and swipe while you are moving','Their toss. Get behind the die and tap it when it drops off the edge','Last one. Swipe up to kick it to your other player'];
 let learned=false;try{learned=localStorage.getItem('die-learned')==='1'}catch(e){}$('learn').className=learned?'':'first';
 let bid=0,goal=11,sets=1,rp=null,rec=[],clock=0,first=null,shift=new V();
 const over=p=>Math.abs(p[0])<=HX&&Math.abs(p[2])<=HZ;
@@ -415,7 +415,7 @@ function next(){
   if(vs)seq++;wind=vs&&turn?0:Math.random()<.22?(Math.random()<.5?-1:1)*(.4+.6*Math.random()):0;
   const gust=wind?`Breeze ${Math.round(Math.abs(wind)*9)} mph ${wind>0?'to the right →':'← to the left'}`:'';
   if(!you){st='wind';const j=!vs&&Math.random()<(turn?BOT[level].run:.5);leap=j?{bot:true}:null;wait=j?1.95:1;if(mode==='learn'){leap=null;wait=1.4;wind=0}hint([turn?mode==='catch'?'':(me>=goal&&me-them>=2?(leg?'Last toss to stay alive':'They get their last two'):leg?'Second toss, stay ready':'Their first toss'):'Your teammate throws',gust].filter(Boolean).join('. ')||(stats.seen<2?'Tap the die to catch it. Too far? Swipe up to kick.':''))}
-  else{st='aim';if(!p.dv&&(p.z<4.6||Math.abs(p.x)>4.6)){p.drv=false;p.tz=Math.max(4.7,p.z);p.tx=Math.max(-4.6,Math.min(4.6,p.x))}hint(gust||(me+them<4?leg?'Now toss with your other guy':'Swipe up to toss. Run first for a jump toss.':''))}
+  else{st='aim';if(!p.dv&&(p.z<4.6||Math.abs(p.x)>4.6)){p.drv=false;p.tz=Math.max(4.7,p.z);p.tx=Math.max(-4.6,Math.min(4.6,p.x))}hint(gust||(me+them<4?leg?'Now toss with your other player':'Swipe up to toss. Run first for a jump toss.':''))}
   if(mode==='learn'){hint((step5+1)+' of 5. '+LESSON[step5]);if(step5===3||step5===4){ctl.drv=false;ctl.tx=2.6;ctl.tz=7.6}}
   ringTo.visible=mode==='learn'&&step5===0;ringTo.position.set(.5,.06,5.7);
   paint();if(vs)vsNext();
@@ -429,7 +429,7 @@ function launch(land,h,jump,eng=0,rq=0){const p=heldBy[0],a=p.arms[heldBy[1]],f=
   // The spin bends the path but still lands on the aimed spot. Bots also allow for the breeze.
   {const t=Math.sqrt(2*(S.h-f[1])/G)+Math.sqrt(2*(S.h-T-R)/G);S.v[0]-=(eng*CURL+(p!==ctl?wind:0))*t/2}
   if(vs)vsToss();heldBy=null;leap=null;st='fly';plan=null;if(mode==='learn'&&p===ctl){if(step5===1||step5===2&&rq>.25)passed=true;else if(step5===2)call('Good toss','Next time keep running while you swipe',1500)}
-  if(!turn&&me+them<4&&mode==='match')hint(leg?'Drop back to defend':both?'Your other guy is up next':'Your teammate is up next');if(turn&&both)pickDefender();snd(260,.12,.12,'sine')}
+  if(!turn&&me+them<4&&mode==='match')hint(leg?'Drop back to defend':both?'Your other player is up next':'Your teammate is up next');if(turn&&both)pickDefender();snd(260,.12,.12,'sine')}
 // A run-up at the table is the best toss: tighter aim and a harder bounce. Standing still is the loosest.
 function myToss(land,h,eng){const p=heldBy[0],j=p.rt>0,rx=j?p.rx:0,rz=j?p.rz:0,rq=Math.max(0,Math.min(1,(-rz+Math.abs(rx)*.45)/10.5));let sc=lerp(.42,.13,rq)+.05*Math.abs(eng);if(hot3())sc*=.75;
   land=[land[0]+gauss()*sc+rx*.035,land[1]+gauss()*sc];
@@ -498,7 +498,7 @@ function boot(p,off){const mineBoot=both&&p===ctl;if(mineBoot)switchTo(partner(p
   const o=partner(p),h=Math.max(8,S.p[1]+6),e=.35+off*1.3,tx=o.x+gauss()*e,tz=o.z+(p.face<0?-.5:.5)+gauss()*e,vy=Math.sqrt(2*G*(h-S.p[1])),t=vy/G+Math.sqrt(2*(h-3.2)/G);
   S.v=[(tx-S.p[0])/t,vy,(tz-S.p[2])/t];S.kicked=S.touch=p;S.bod=9;S.skid=false;S.spin=[14,9,-11];tries=0;plan=null;burst(300,.12,.8,.7);snd(120,.12,.4);if(p===ctl||mineBoot){buzz(20);if(mode==='learn'&&step5===4)passed=true}
   if(vs)bump('kick');
-  if(o===ctl){S.mine=true;call(mineBoot?'Good kick!':'Kicked to you!',mineBoot?'Now catch it with your other guy':'Only you can catch it',1100)}
+  if(o===ctl){S.mine=true;call(mineBoot?'Good kick!':'Kicked to you!',mineBoot?'Now catch it with your other player':'Only you can catch it',1100)}
   else{if(p===ctl){S.mine=true;call('Good kick!','Your teammate has to catch it',900)}
     const m=meet(S);if(!m.done){const d=Math.hypot(o.x-m.p[0],o.z-m.p[2]);plan={who:o,t:m.t,at:[...m.p],get:d<8&&Math.random()<.76-.07*d};o.sp=11;o.tx=m.p[0]+(o.x>m.p[0]?.9:-.9);o.tz=m.p[2]+(o.face<0?.6:-.6)}}}
 const KICK=3.7; // feet: how far a lunging kick reaches

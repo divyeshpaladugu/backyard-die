@@ -288,12 +288,18 @@ const mark=flat(new THREE.RingGeometry(.13,.21,24),0xe0431f,.95),foot=flat(new T
 /* ---------- game ---------- */
 let S=null,st='menu',mode='match',me=0,them=0,turn=0,leg=0,wait=0,slow=1,after=null,plan=null,throwAt=null,heldBy=null,tries=0,lock=0,stats={seen:0,got:0,sink:0},tapAt=null,trail=[],swipe=null,joy=null,ctl=us[1],leap=null,keys={},W=1,H=1,D=1;
 // Shoulder camera. side: 1 right, -1 left, 0 picks the shoulder nearer the middle of the table. d distance, h height, f field of view, for aiming, the die in the air, and the die loose after a bounce.
-const CAM={side:0,off:3.1,aim:{d:6.8,h:8.3,f:62},air:{d:8.5,h:8.5,f:64},loose:{d:4.4,h:7,f:53},settle:{d:6,h:8.3,f:42},track:.58,own:.32,trackLoose:.72,turn:9,zoom:3.5};
+const CAM={side:0,off:3.1,aim:{d:6.8,h:8.3,f:62},air:{d:8.5,h:8.5,f:64},loose:{d:4.4,h:7,f:53},track:.58,own:.32,trackLoose:.72,turn:9,zoom:3.5};
 // Defending: wide while the die goes up, then in tight behind the shoulder as it falls.
 // track, trackLoose: how much the view follows the die before and after the bounce. lead: how much of that is aimed at the landing spot. follow: how fast the camera moves. keep: how far your own player may drift from center. when: falling speed that starts the zoom.
 const GD={off:1.5,air:{d:7.2,h:7.8,f:64},drop:{d:4.7,h:7.2,f:62},loose:{d:4.7,h:7.2,f:62},track:.35,trackLoose:.6,lead:0,follow:7,keep:.32,when:12,zoom:5};
 let co=3.1;
-let sd=-1,want=-1,cd=6.8,ch=8.3;
+let sd=-1,want=-1,cd=6.8,ch=8.3,nf=62;
+// Die resting on the table: glide to a view above it and glide back. The normal camera keeps running underneath and the two are blended,
+// both always face the far side, so the picture can never spin around.
+const TV={in:.6,out:.6,up:6.1,back:2.9,f:46},tq=new THREE.Quaternion(),tp=new THREE.Vector3(),tm=new THREE.Matrix4(),tableAt=new THREE.Vector3();let tv=0,tb=2.9; // tb: how far back it sits, almost straight above when a cup is in front of the die
+function stays(){ // will it come to rest here, or slide off the edge?
+  if(!S||st==='menu'||rp)return false;if(S.done)return S.done==='table'||S.done==='back';
+  if(S.set===null)return false;if(S.stay===undefined){const c=copy(S);for(let i=0;i<900&&!c.done&&c.set!==null;i++)step(c,1/240);S.stay=c.done==='table'}return S.stay}
 const shoulder=()=>st!=='menu';
 // Bot levels. catch: added to their catch odds, cup: how often they aim at a cup, miss: aim error, run: how often they run up, spin: how often they spin it.
 const BOT=[{catch:-.2,cup:.2,miss:1.35,run:.25,spin:.15,kick:.2},{catch:0,cup:.38,miss:1,run:.5,spin:.4,kick:.4},{catch:.1,cup:.55,miss:.72,run:.85,spin:.65,kick:.6}];
@@ -652,12 +658,13 @@ function draw(dt){
   // See through your own players once the die is loose, so the catch is never hidden.
   let hides=false;if(shoulder()&&turn&&S&&S.first&&!S.done&&!rp){ // is your own body between the camera and the die?
     const ax=S.p[0]-eye.x,az=S.p[2]-eye.z,t=((ctl.x-eye.x)*ax+(ctl.z-eye.z)*az)/(ax*ax+az*az||1);hides=t>0&&t<.97&&Math.hypot(eye.x+ax*t-ctl.x,eye.z+az*t-ctl.z)<.75&&eye.y+(S.p[1]-eye.y)*t<5.5}
-  for(const p of us){const f=turn&&S&&S.first&&!S.done&&!shoulder()?.6:hides&&p===ctl?.18:shoulder()&&p!==ctl&&Math.hypot(p.x-eye.x,p.z-eye.z)<Math.hypot(ctl.x-eye.x,ctl.z-eye.z)+1.5?.25:1;if(p.fade!==f){p.fade+=(f-p.fade)*Math.min(1,dt*16);if(Math.abs(p.fade-f)<.02)p.fade=f;p.ms.forEach(m=>{m.transparent=p.fade<1;m.opacity=p.fade})}}
+  const inWay=p=>{if(tv<.25||!S)return false;const c=cam.position,ax=tableAt.x-c.x,az=tableAt.z-c.z,t=Math.max(0,Math.min(1,((p.x-c.x)*ax+(p.z-c.z)*az)/(ax*ax+az*az||1)));return Math.hypot(c.x+ax*t-p.x,c.z+az*t-p.z)<1&&c.y+(tableAt.y-c.y)*t<6.4};
+  for(const p of us){const f=inWay(p)?.18:turn&&S&&S.first&&!S.done&&!shoulder()?.6:hides&&p===ctl?.18:shoulder()&&p!==ctl&&Math.hypot(p.x-eye.x,p.z-eye.z)<Math.hypot(ctl.x-eye.x,ctl.z-eye.z)+1.5?.25:1;if(p.fade!==f){p.fade+=(f-p.fade)*Math.min(1,dt*16);if(Math.abs(p.fade-f)<.02)p.fade=f;p.ms.forEach(m=>{m.transparent=p.fade<1;m.opacity=p.fade})}}
   mark.visible=markOn&&!rp&&(st==='aim'||st==='leap');
   moveCups(rp?dt*rp.rate:dt);
   const k=S&&!S.done,def=turn&&st!=='menu',loose=k&&turn&&S.first,wide=st==='aim'||st==='leap'||(def&&!loose&&st!=='rest')?Math.sign(ctl.x)*Math.max(0,Math.abs(ctl.x)-2.3):0,tx=loose?w[0]*.55:wide+(k?w[0]*.18:0),ty=k?2.6+Math.max(-1.2,(w[1]-3)*.4):2.6,tz=k&&S.first&&turn?2:def?.6:-.4;
-  const mine=st==='aim'||st==='leap'||st==='rest'&&heldBy&&heldBy[0]===ctl&&leg&&mode==='match',Q=GD,guard=turn&&!mine,falling=k&&S.v[1]<-Q.when,phase=S&&S.set!==null?CAM.settle:mine?CAM.aim:guard?loose?Q.loose:falling?Q.drop:Q.air:CAM.air,E=n=>1-Math.exp(-dt*n);
-  const fov=shoulder()?phase.f:56;if(!rp&&Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*E(guard?Q.zoom:CAM.zoom);cam.updateProjectionMatrix()}
+  const mine=st==='aim'||st==='leap'||st==='rest'&&heldBy&&heldBy[0]===ctl&&leg&&mode==='match',Q=GD,guard=turn&&!mine,falling=k&&S.v[1]<-Q.when,phase=mine?CAM.aim:guard?loose?Q.loose:falling?Q.drop:Q.air:CAM.air,E=n=>1-Math.exp(-dt*n);
+  const fov=shoulder()?phase.f:56;if(!rp)nf+=(fov-nf)*E(guard?Q.zoom:CAM.zoom);
   if(rp){const c=CUPS[rp.cup],a=Math.sign(c[0]),b=Math.sign(c[1]);
 const q=Math.max(0,Math.min(1,1-(rp.end-rp.at)/.6)),e=q*q*(3-2*q); // wide from the side, pushing in as the die drops
     cam.fov=64-e*18;cam.updateProjectionMatrix();
@@ -667,11 +674,10 @@ const q=Math.max(0,Math.min(1,1-(rp.end-rp.at)/.6)),e=q*q*(3-2*q); // wide from 
     if(CAM.side)want=CAM.side;else if(st!=='fly'&&st!=='leap'&&Math.abs(ctl.x)>.9)want=ctl.x>0?-1:1;
     sd+=(want-sd)*E(4);const z=guard?Q.zoom:CAM.zoom;cd+=(phase.d-cd)*E(z);ch+=(phase.h-ch)*E(z);co+=((guard?Q.off:CAM.off)-co)*E(z);
     let ax=ctl.x,az=ctl.z+1,n=Math.hypot(ax,az)||1;ax/=n;az/=n;
-    const o=co*sd,go=new V(ctl.x+ax*cd+az*o,ch,ctl.z+az*cd-ax*o),f=S&&S.set!==null?.85:k?(loose?Q.trackLoose:turn?Q.track:CAM.own):0,at=new V(0,2.7,-.6);
-    if(S&&(k||S.set!==null)){const see=new V(w[0],Math.max(.8,w[1]),w[2]);
+    const o=co*sd,go=new V(ctl.x+ax*cd+az*o,ch,ctl.z+az*cd-ax*o),f=k?(loose?Q.trackLoose:turn?Q.track:CAM.own):0,at=new V(0,2.7,-.6);
+    if(k){const see=new V(w[0],Math.max(.8,w[1]),w[2]);
       if(guard&&!loose&&Q.lead&&S.v[1]<0){const v=S.v[1],t=(v+Math.sqrt(v*v+2*G*Math.max(0,w[1]-T-R)))/G;see.lerp(new V(w[0]+S.v[0]*t,T,w[2]+S.v[2]*t),Q.lead)}
       at.lerp(see,f)}
-    if(S&&S.set>.5){let x=ctl.x-w[0],z=ctl.z-w[2],m=Math.hypot(x,z)||1;go.set(w[0]+x/m*2.6,T+6.2,w[2]+z/m*2.6);at.set(w[0],T,w[2])} // it is settling: look down so the top number is readable
     eye.lerp(go,E(guard?Q.follow:6));look.lerp(at,E(k?CAM.turn:7));
     if(guard&&Q.keep){ // never let the view swing so far that your own player leaves the shot
       const yaw=v=>Math.atan2(v.x-eye.x,-(v.z-eye.z)),me=yaw(ctl),now=yaw(look),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),off=wrap(now-me);
@@ -679,7 +685,14 @@ const q=Math.max(0,Math.min(1,1-(rp.end-rp.at)/.6)),e=q*q*(3-2*q); // wide from 
   }else{
   const L=1-Math.exp(-dt*(loose||wide?9:5));eye.x+=((loose?w[0]*.5:wide)-eye.x)*L;look.x+=(tx-look.x)*L;look.y+=(ty-look.y)*L;look.z+=(tz-look.z)*L;
   eye.y+=((def?11:9.6)-eye.y)*L*.5;eye.z+=(camZ+(def?2.2:st==='aim'||st==='leap'?.8:0)-eye.z)*L*.5}
-  cam.position.copy(eye);cam.lookAt(st==='menu'?new V(0,-1.2,0):look);cam.updateMatrixWorld();
+  cam.position.copy(eye);cam.lookAt(st==='menu'?new V(0,-1.2,0):look);
+  if(rp||st==='menu')tv=0;else{
+    const on=stays();tv=Math.max(0,Math.min(1,tv+(on?dt/TV.in:-dt/TV.out)));
+    if(on)tableAt.lerp(die.position,tableAt.on?E(10):1);tableAt.on=tv>0;
+    {const hid=CUPS.some(c=>c[1]>tableAt.z&&c[1]-tableAt.z<1.7&&Math.abs(c[0]-tableAt.x)<.8);if(on)tb+=((hid?.9:TV.back)-tb)*(tv<.15?1:E(6))}
+    if(tv>0){const e=tv*tv*(3-2*tv);tp.set(tableAt.x*.85,T+TV.up,tableAt.z+tb);tq.setFromRotationMatrix(tm.lookAt(tp,tableAt,cam.up));cam.position.lerp(tp,e);cam.quaternion.slerp(tq,e)}
+    const e=tv*tv*(3-2*tv),f=nf+(TV.f-nf)*e;if(Math.abs(cam.fov-f)>.01){cam.fov=f;cam.updateProjectionMatrix()}}
+  cam.updateMatrixWorld();
   ren.render(scene,cam);overlay();
 }
 let last=0;const loop=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!paused)tick(mode==='learn'&&turn&&S&&S.first&&!S.done?dt*.55:dt);draw(dt);requestAnimationFrame(loop)};

@@ -1,0 +1,54 @@
+# Light, sky and a quick preview from the game's own camera: python look.py out.png [eye x y z  look x y z  fov  w h  samples]
+import sys, bpy, math
+ARGS = list(sys.argv)
+import numpy as np
+from mathutils import Vector as V, Matrix
+import os
+HERE = os.path.dirname(os.path.abspath(__file__)); CACHE = os.path.join(HERE, '../../cache/yard.blend')
+if '--build' in sys.argv or not os.path.exists(CACHE):      # model once, then every render and bake opens the saved scene
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    import yard
+    for k in ('HARD', 'SOFT', 'FAR', 'TUFT'):
+        for o in getattr(yard, k): o['kind'] = k
+    os.makedirs(os.path.dirname(CACHE), exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(CACHE))
+    print('built', {k: sum(len(p.vertices)-2 for o in getattr(yard, k) for p in o.data.polygons) for k in ('HARD', 'SOFT', 'FAR', 'TUFT')})
+    if '--build' in sys.argv: sys.exit()
+else: bpy.ops.wm.open_mainfile(filepath=os.path.abspath(CACHE))
+from kit import *
+import kit
+from place import *
+kit.MATS['clay'] = bpy.data.materials['clay']
+of = lambda k: [o for o in bpy.data.objects if o.get('kind') == k]
+sc = bpy.context.scene; sc.render.engine = 'CYCLES'
+try:
+    p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'METAL'; p.get_devices()
+    for d in p.devices: d.use = True
+    sc.cycles.device = 'CPU' if '--cpu' in ARGS else 'GPU'
+except Exception as e: print('no GPU', e)
+SUNCOL, SUNPOW, SKY = (1, .80, .56), 1.2, .78
+L = bpy.data.lights.new('sun', 'SUN'); L.energy = SUNPOW*math.pi; L.color = SUNCOL; L.angle = .035
+sun = bpy.data.objects.new('sun', L); sc.collection.objects.link(sun); b = V((SUN.x, -SUN.z, SUN.y)); sun.rotation_mode = 'QUATERNION'; sun.rotation_quaternion = b.to_track_quat('Z', 'Y')
+w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; n = w.node_tree; bg = n.nodes['Background']
+tc = n.nodes.new('ShaderNodeTexCoord'); sx = n.nodes.new('ShaderNodeSeparateXYZ'); cr = n.nodes.new('ShaderNodeValToRGB')
+n.links.new(tc.outputs['Generated'], sx.inputs[0]); n.links.new(sx.outputs[2], cr.inputs[0]); n.links.new(cr.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = SKY
+E = cr.color_ramp.elements; E[0].position = 0; E[0].color = (*lin('#f6e2bd'), 1); E[1].position = .75; E[1].color = (*lin('#9fc0da'), 1)
+for p, c in ((.12, '#f3e3c6'), (.32, '#cfdbdd')): e = E.new(p); e.color = (*lin(c), 1)
+sc.view_settings.view_transform = 'Standard'
+GRASS, DIRT = '#8aa352', '#b08e6b'
+gm = bpy.data.materials.new('g'); gm.use_nodes = True
+def ground_preview():
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=170, y_segments=200, size=.5)
+    for v in bm.verts: v.co = V((v.co.x*34, .0, -v.co.y*40+3))
+    g, d = lin(GRASS), lin(DIRT); return obj('gp', bm, lambda p, n: g+(d-g)*dirt(p.x, p.z), True)
+VIEWS = {'aim': ((3.32, 8.3, 12.16), (-.16, 2.44, -1.2), 62), 'aim2': ((-3.54, 8.31, 12.14), (.16, 2.45, -1.16), 62), 'def': ((2.45, 7.8, 14.24), (.66, 4.4, -.25), 64),
+    'wide': ((0, 26, 34), (0, 0, -3), 60), 'dog': ((3, 5, -5), (7, 2, -14), 50), 'house': ((-9, 7, 6), (17, 4, 3), 60)}
+def stand_ins():
+    out = [box((x, 1.2, z), (.36, 2.4, .36), '#e6ddcb') for z in (-3.75, 3.75) for x in (-1.8, 1.8)]+[box((0, 2.2, 0), (4, .6, 8), '#e6ddcb')]
+    return out
+if __name__ == '__main__':                                 # python look.py outdir view view ...
+    bpy.data.objects['ground'].hide_render = True; ground_preview(); stand_ins()
+    c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); sc.collection.objects.link(o); sc.camera = o; c.sensor_fit = 'VERTICAL'
+    sc.cycles.samples = 24; sc.cycles.use_denoising = True
+    for k in sys.argv[2:]:
+        e, t = [V((p[0], -p[2], p[1])) for p in VIEWS[k][:2]]; c.angle = math.radians(VIEWS[k][2]); o.location = e; o.rotation_euler = (t-e).to_track_quat('-Z', 'Y').to_euler()
+        sc.render.resolution_x, sc.render.resolution_y = (390, 844) if k in ('aim', 'aim2', 'def') else (900, 640); sc.render.filepath = f'{sys.argv[1]}/{k}.png'; bpy.ops.render.render(write_still=True)

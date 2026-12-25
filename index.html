@@ -409,8 +409,8 @@ let S=null,st='menu',mode='match',me=0,them=0,turn=0,leg=0,wait=0,slow=1,after=n
 // Shoulder camera. side: 1 right, -1 left, 0 picks the shoulder nearer the middle of the table. d distance, h height, f field of view, for aiming, the die in the air, and the die loose after a bounce.
 const CAM={side:0,off:3.1,aim:{d:6.8,h:8.3,f:62},air:{d:8.5,h:8.5,f:64},loose:{d:4.4,h:7,f:53},track:.58,own:.32,trackLoose:.72,turn:9,zoom:3.5};
 // Defending: wide while the die goes up, then in tight behind the shoulder as it falls.
-// track, trackLoose: how much the view follows the die before and after the bounce. lead: how much of that is aimed at the landing spot. follow: how fast the camera moves. keep: how far your own player may drift from center. when: falling speed that starts the zoom.
-const GD={off:1.5,air:{d:7.2,h:7.8,f:64},drop:{d:4.7,h:7.2,f:62},loose:{d:4.7,h:7.2,f:62},track:.35,trackLoose:.6,lead:0,follow:7,keep:.32,when:12,zoom:5};
+// track, trackLoose: how much the view follows the die before and after the bounce. lead: how much of that is aimed at the landing spot. follow: how fast the camera moves, far: the same after a mid-play switch, which also keeps the same shoulder so your new player is in view at once. keep: how far your own player may drift from center. when: falling speed that starts the zoom.
+const GD={off:1.5,air:{d:7.2,h:7.8,f:64},drop:{d:4.7,h:7.2,f:62},loose:{d:4.7,h:7.2,f:62},track:.35,trackLoose:.6,lead:0,follow:7,far:12,keep:.32,when:12,zoom:5};
 let co=3.1;
 let sd=-1,want=-1,cd=6.8,ch=8.3,nf=62;
 function stays(){ // will it come to rest here, or slide off the edge?
@@ -554,13 +554,25 @@ function grab(x,y,sure){
   p.grab={arm,t:0,T:hit.t,from:p.g.localToWorld(new V(p.arms[arm].s*.68,2.45,p.face*.35)),to,far:none,last:9,ex,ey,y0:S.p[1]};p.crT=hit.cr;if(vs)send({k:'grab',i:us.indexOf(p),arm,T:hit.t,to:to.toArray(),cr:hit.cr});if(hit.dive)dive(p,hit.w,hit.t);
 }
 // Kick save: the foot has to meet the die, and then only the other teammate may catch it.
-// Switching happens once, as they toss. Testing showed a second switch after a wild bounce does not catch any more.
-const SW={n:0};
+// Control moves to your other player on its own as they toss, and once more if the die comes off the table far from you but near him (see cross).
+// gap: he must have this many more seconds to spare than you. easy: with this much time to spare you keep it anyway. lead: how far ahead, in seconds, your own running counts.
+const SW={n:0,far:0,gap:.2,easy:.7,lead:.2};
 function switchTo(p,why){if(p===ctl)return;const o=ctl;if(!o.dv){o.tx=o.x;o.tz=o.z;if(turn&&!o.grab){o.sp=9.5;o.tx=o.hx;o.tz=7.4}}o.crT=0;if(!o.grab&&!o.kick)rest(o);
-  p.ux=o.ux*.5;p.uz=o.uz*.5;p.drv=false;p.tx=p.x;p.tz=p.z;ctl=p;pend=null;SW.n++;want=p.x>0?-1:1;say(p,'You',.8);snd(640,.05,.12);buzz(10)}
+  p.ux=o.ux*.5;p.uz=o.uz*.5;p.drv=false;p.tx=p.x;p.tz=p.z;ctl=p;pend=null;SW.n++;if(why!=='far')want=p.x>0?-1:1;say(p,'You',.8);snd(640,.05,.12);buzz(10)}
 function pickDefender(){ // whoever is closer to where the toss should come off the table
   const v=S.v[1],t=(v+Math.sqrt(v*v+2*G*Math.max(0,S.p[1]-T)))/G+.4,x=S.p[0]+(S.v[0]+(S.wind+S.eng*CURL)*t/2)*t,z=Math.max(5,S.p[2]+S.v[2]*t),o=partner(ctl),d=p=>Math.hypot(p.x-x,p.z-z);
   if(d(o)+.4<d(ctl))switchTo(o,'toss')}
+// The die just came off the table or a cup. Seconds each defender has to spare for a standing catch if he runs flat out from now on.
+function cross(){
+  if(!both||!turn||mode==='learn'||!S.ok||S.done||S.touch||S.far||ctl.dv||ctl.grab||ctl.kick)return;
+  const a=ctl,b=partner(a),c=copy(S);if(b.dv)return;let mine=-9,his=-9,at=null;
+  for(let i=0;i<720&&!c.done;i++){step(c,1/240);
+    if(c.ev==='table'||c.ev==='cup')return; // it touches down again first, so wait for that bounce
+    if(c.done||!past(c.p)||c.p[1]>5.2||c.p[1]<.6)continue;
+    const left=p=>c.t-S.t-Math.max(0,Math.hypot(c.p[0]-p.x-p.vx*SW.lead,c.p[2]-p.z-p.vz*SW.lead)-1.9)/12.5,h=left(b);mine=Math.max(mine,left(a));if(h>his){his=h;at=[...c.p]}}
+  if(!at||mine>=SW.easy||his<=mine+SW.gap)return;
+  S.far=true;SW.far++;switchTo(b,'far');
+  b.tx=at[0]+(b.x>at[0]?.9:-.9);b.tz=Math.max(4.7,at[2]+.5)} // he is already on his way until your thumb takes over
 const partner=p=>us.includes(p)?us[0]===p?us[1]:us[0]:bots[0]===p?bots[1]:bots[0];
 const swing=(p,w,T)=>{const c=p.g.worldToLocal(new V(...w));p.kick={t:0,T,leg:c.x>0?1:0,to:new V(...w)}};
 function boot(p,off){const mineBoot=both&&p===ctl;if(mineBoot)switchTo(partner(p),'kick'); // off: how far from the middle of the foot, a poor kick flies wide
@@ -845,6 +857,7 @@ function tick(dt){clock2+=dt;
       if(S.first&&!S.seen){S.seen=true;hint();if(S.land&&S.by===ctl){mark.position.set(S.land[0],T+.012,S.land[1]);markOn=true}
         if(S.ok&&!S.low&&!S.done)defend()}
       if(S.ev==='cup'&&S.ok&&!S.low&&!S.done)defend();
+      if((S.ev==='table'||S.ev==='cup')&&!S.low)cross();
       if(plan&&!plan.dove&&!plan.kick&&S.t>plan.t-.27&&!plan.who.dv){const q=plan.who,D=Math.hypot(q.x-plan.at[0],q.z-plan.at[2]);if(D>2.5&&D<8){plan.dove=true;dive(q,plan.at,.27)}}
       if(plan&&!plan.kick&&!plan.hand&&S.t>plan.t-.3){plan.hand=true;const q=plan.who,at=new V(...plan.at);if(!plan.get)at.add(new V((Math.random()<.5?-1:1)*.6,-.25,0)); // a miss is a hand in the wrong place
         const arm=nearer(q,at);freeHand(q,arm);q.grab={auto:true,arm,t:0,T:Math.max(.05,plan.t-S.t),from:palm(q,arm),to:at,miss:!plan.get};q.crT=q.dv?0:clamp(3.3-at.y,0,1.1)}
@@ -929,7 +942,7 @@ const q=Math.max(0,Math.min(1,1-(rp.end-rp.at)/.6)),e=q*q*(3-2*q); // wide from 
     if(k){const see=new V(w[0],Math.max(.8,w[1]),w[2]);
       if(guard&&!loose&&Q.lead&&S.v[1]<0){const v=S.v[1],t=(v+Math.sqrt(v*v+2*G*Math.max(0,w[1]-T-R)))/G;see.lerp(new V(w[0]+S.v[0]*t,T,w[2]+S.v[2]*t),Q.lead)}
       at.lerp(see,f)}
-    eye.lerp(go,E(guard?Q.follow:6));look.lerp(at,E(k?CAM.turn:7));
+    eye.lerp(go,E(guard?loose&&S.far?Q.far:Q.follow:6));look.lerp(at,E(k?CAM.turn:7));
     if(guard&&Q.keep){ // never let the view swing so far that your own player leaves the shot
       const yaw=v=>Math.atan2(v.x-eye.x,-(v.z-eye.z)),me=yaw(ctl),now=yaw(look),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),off=wrap(now-me);
       if(Math.abs(off)>Q.keep){const y=me+Math.sign(off)*Q.keep,R=Math.hypot(look.x-eye.x,look.z-eye.z);look.x=eye.x+Math.sin(y)*R;look.z=eye.z-Math.cos(y)*R}}

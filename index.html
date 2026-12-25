@@ -185,8 +185,8 @@ function person(x,z,shirt,skin,hat,face){
   add(cyl(.15,.17,.35),S,0,4.3,0,g);add(sph(.42,18),S,0,4.75,0,g);
   const k=mat(hat);add(new THREE.SphereGeometry(.45,18,10,0,7,0,1.45),k,0,4.82,0,g);add(box(.6,.06,.45),k,0,4.86,face*.5,g);
   for(const e of[-.15,.15])add(sph(.05,8),mat('#22150f'),e,4.72,face*.39,g);
-  const arms=[-1,1].map(s=>{const a=add(cyl(.125,.11,1),S,0,0,0,g),f=add(cyl(.11,.09,1),S,0,0,0,g),e=add(sph(.115,8),S,0,0,0,g),sl=add(cyl(.17,.17,1),C,0,0,0,g),h=add(sph(.17,10),S,0,0,0,g);return{s,a,f,e,sl,h,to:new V(s*.65,2.7,face*.25),cur:new V(s*.65,2.7,face*.25)}});
-  g.position.set(x,0,z);const ms=[];g.traverse(o=>o.material&&ms.push(o.material));return{toss:null,jx:0,jz:0,land:0,hip:[0,0],kn:[0,0],lean:0,twist:0,hold:-1,kick:null,ms,fade:1,y:0,air:0,vx:0,vz:0,ux:0,uz:0,sp:9.5,dv:null,grab:null,cr:0,crT:0,yaw:0,g,x,z,tx:x,tz:z,hx:x,hz:z,face,legs,arms,w:0};
+  const arms=[-1,1].map(s=>{const a=add(cyl(.125,.11,1),S,0,0,0,g),f=add(cyl(.11,.09,1),S,0,0,0,g),e=add(sph(.115,8),S,0,0,0,g),sl=add(cyl(.17,.17,1),C,0,0,0,g),h=add(sph(.17,10),S,0,0,0,g);return{s,a,f,e,sl,h,to:new V(s*.65,2.7,face*.25),cur:new V(s*.65,2.7,face*.25),pn:new V(0,1,0),pf:new V(0,0,face),pw:0}});
+  g.position.set(x,0,z);const ms=[];g.traverse(o=>o.material&&ms.push(o.material));return{pose:{pitch:0,roll:0,yaw:0,wide:0,sink:0,sx:0,step:0,sX:0,sZ:0,sL:0,hy:0,hp:0},set:0,got:null,ph:Math.random()*6.28,toss:null,jx:0,jz:0,land:0,hip:[0,0],kn:[0,0],lean:0,twist:0,hold:-1,kick:null,ms,fade:1,y:0,air:0,vx:0,vz:0,ux:0,uz:0,sp:9.5,dv:null,grab:null,cr:0,crT:0,yaw:0,g,x,z,tx:x,tz:z,hx:x,hz:z,face,legs,arms,w:0};
 }
 // Dive: the body tips over from the feet while flying forward, slides, then gets up.
 const TIP=.34,DOWN=.95,UPT=1.4;
@@ -236,43 +236,94 @@ function limb(p,dt){
   if(p.dv){const v=p.dv;g.quaternion.setFromAxisAngle(new V(v.dz,0,-v.dx),tilt(v.t)).multiply(new THREE.Quaternion().setFromAxisAngle(UP,p.yaw))}
   else{const c=Math.cos(p.yaw),n=Math.sin(p.yaw);g.rotation.set((p.vx*n+p.vz*c)*(p.air?.008:.019)+p.lean*F,p.yaw+p.twist,-(p.vx*c-p.vz*n)*.016,'YXZ')}
   g.updateMatrixWorld(true);
-  for(const m of p.arms){
-    const G=p.grab;if(G&&p.arms[G.arm]===m){const u=Math.min(1,G.t/G.T);m.to.copy(g.worldToLocal(G.from.clone().lerp(G.to,u*(2-u))));m.cur.copy(m.to)}
-    else if(p.toss){const Q=p.toss,me=p.arms[Q.arm]===m,u=Q.t/Q.T;
-      if(me){ // the arm drops behind the hip, whips under and up, and follows through overhead
-        const e=Math.max(0,(u-.32)/.68),th=u<.32?lerp(-.3,-1,u/.32):u<1?lerp(-1,2.05,e*e*(3-2*e)):2.05+.8*(1-Math.exp(-(Q.t-Q.T)*13));
-        m.to.set(m.s*lerp(.6,.4,Math.min(1,u)),3.98-Math.cos(th)*2.05,F*Math.sin(th)*2.05);m.cur.lerp(m.to,1-Math.exp(-dt*48))}
-      else if(p.hold<0)m.to.set(m.s*(Q.jump?1.75:1.2),Q.jump?4.45:3.4,F*(u<1?.75:.1))} // the other arm goes out for balance
-    let aim=m.to;if(!p.toss&&!G&&run>2&&!p.dv&&!p.air&&m.rest&&m.rest.equals(m.to)){const f=Math.sin(p.w+(m.s>0?0:Math.PI))*Math.min(1,run/9);aim=new V(m.s*.62,3.05+.45*Math.max(0,f),F*(.45+1.05*f))} // pump the arms on a run
-    m.cur.lerp(aim,1-Math.exp(-dt*16));const sh=new V(m.s*.52,3.98,0),d=m.cur.clone().sub(sh);
-    const L=Math.max(.5,Math.min(d.length(),ARM));d.normalize();const hand=sh.clone().addScaledVector(d,L),B=1.09,pole=new V(m.s*.55,-.65,-F*.75);
-    pole.addScaledVector(d,-pole.dot(d)).normalize();const el=sh.clone().addScaledVector(d,L/2).addScaledVector(pole,Math.sqrt(Math.max(0,B*B-L*L/4)));
-    const bone=(o,x,y)=>{const v=y.clone().sub(x),l=v.length();o.quaternion.setFromUnitVectors(UP,v.normalize());o.scale.y=l;o.position.copy(x).addScaledVector(v,l/2)};
-    bone(m.a,sh,el);bone(m.f,el,hand);bone(m.sl,sh,sh.clone().lerp(el,.6));m.e.position.copy(el);m.h.position.copy(hand);m.h.scale.setScalar(G&&p.arms[G.arm]===m?1.45:1)}
+  carry(p,dt,run);
   g.updateMatrixWorld(true);
 }
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const nearer=(p,w)=>p.g.worldToLocal(w.clone()).x>0?1:0; // the hand on the die's side
+// A die already in the catching hand passes to the other one first.
+function freeHand(p,arm){if(p.hold!==arm)return;p.hold=1-arm;if(first&&first.p===p&&first.arm===arm){first.arm=1-arm;first.fly=.3}}
+// Where the reaching hand is for the rules. The drawn hand swings around this path and meets it at the die.
+const SHO=m=>new V(m.s*.52,3.98,0);
+function handAt(p,G){const u=Math.min(1,G.t/G.T),sh=SHO(p.arms[G.arm]),d=p.g.worldToLocal(G.from.clone().lerp(G.to,u*(2-u))).sub(sh),L=clamp(d.length(),.5,ARM);return sh.addScaledVector(d.normalize(),L)}
+// How to catch it: reach up like a baseball, swat down on it, or scoop it from below.
+function catchHow(p,G){if(p.dv)return'dive';const y=G.to.y,d=p.g.worldToLocal(G.to.clone()),flat=Math.hypot(d.x,d.z);
+  if(y>4.15)return'over';return y>2.2&&y<3.9&&flat<1.75&&G.T>.13&&Math.abs(Math.floor(G.to.x*37+G.to.z*23))%2?'swat':'scoop'}
+// Who is waiting on a toss, and how sharp they are: 0 relaxed, 1 set.
+function onGuard(p){if(st==='menu'||st==='replay'||us.includes(p)!==!!turn)return 0;if(st==='fly'&&S&&!S.done)return S.first?1:.92;return st==='wind'||st==='aim'||st==='leap'?.8:0}
+function carry(p,dt,run){
+  const F=p.face,g=p.g,G=p.grab,P=p.pose,now=clock2,f=new V(0,0,F),want=onGuard(p);p.set+=(want-p.set)*(1-Math.exp(-dt*(want>p.set?7:3.5)));
+  const A=p.set*(p.dv||p.air?0:1)*(1-.75*Math.min(1,run/6)),still=1-Math.min(1,run/3),beat=now*(5.2+.5*Math.sin(p.ph))+p.ph,slow=now*1.5+p.ph;
+  // A quick split step as the die leaves the hand and again when it bounces.
+  const since=S&&!S.done&&st==='fly'&&want?Math.min(S.t,S.first?S.t-(S.t1??(S.t1=S.t)):9):9,hop=since<.3?Math.sin(since/.3*Math.PI):0;
+  const T={pitch:.05+.36*A+.02*Math.sin(slow)*still,roll:(.022*(1-A)*Math.sin(slow*.5)+.035*A*Math.sin(beat*.5))*still,yaw:0,wide:.05+.3*A,sink:.03+.27*A+.035*A*Math.sin(beat)*still+.13*hop*A,sx:(.07*(1-A)*Math.sin(slow*.5)+.1*A*Math.sin(beat*.5))*still,step:0};
+  if(p.toss||p.air){T.pitch=p.air?.06:.02;T.wide=.05;T.sink=0}
+  if(p.dv)Object.assign(T,{pitch:-.1,roll:0,wide:.05,sink:0,sx:0});
+  let fast=12;
+  p.arms.forEach((m,i)=>{
+    const s=m.s,out=new V(s,0,0),mine=G&&G.arm===i,own=heldBy&&heldBy[0]===p&&heldBy[1]===i;let aim=m.to,rate=16,pn=null,pf=null,pw=0,turnRate=14;
+    if(mine){ // reaching for the die
+      if(!G.how)G.how=catchHow(p,G);
+      const u=Math.min(1,G.t/G.T),k=Math.min(1,G.T/.2),late=Math.max(0,G.t-G.T),at=handAt(p,G),h=new V(at.x-s*.35,0,at.z);if(h.length()<.35)h.copy(f);h.normalize();aim=at.clone();turnRate=34;pw=1;
+      if(G.how==='scoop'){const w=u<.5?ease(u*2):1-ease(u*2-1);aim.y+=-.95*k*w+late*6;aim.addScaledVector(h,-.4*k*w);pn=new V(0,1,0).addScaledVector(h,-.25+.45*w);pf=h.clone().multiplyScalar(.9);pf.y=-.2-.75*w}
+      else if(G.how==='swat'){const w=u<.5?ease(u*2):1-(u*2-1)**2,e=ease((u-.5)*2);aim.y+=1.55*k*w-late*7;aim.addScaledVector(h,-.25*k*w);pn=f.clone().multiplyScalar(.8*(1-e));pn.y=-.55-.45*e;pf=h.clone().multiplyScalar(.55+.45*e);pf.y=.85*(1-e)-.12*e}
+      else if(G.how==='over'){const w=Math.sin(u*Math.PI);aim.y-=.35*k*w;aim.addScaledVector(f,.2*k*w-late*3);pn=f.clone().multiplyScalar(.85);pn.y=.45;pf=new V(s*.22,1,F*-.05)}
+      else{pn=new V(0,1,0).applyQuaternion(g.quaternion.clone().invert())}
+      aim.y=Math.max(aim.y,.22-g.position.y);m.cur.copy(aim);
+      if(G.how!=='dive'){const y=G.to.y,e=ease(G.t/(G.T*.8)),q=(a,b)=>lerp(a,b,e);fast=20;
+        T.pitch=q(T.pitch,G.how==='over'?-.1:clamp(.16+(3.6-y)*.2+Math.max(0,at.z*F-.6)*.16,.12,.72));T.roll=q(T.roll,-at.x*F*.12*(G.how==='over'?.7:1));T.yaw=q(0,-s*F*(G.how==='over'?.22:.34));T.sink=q(T.sink,G.how==='over'?0:.12);
+        T.step=e;P.sL=i;P.sX=clamp(at.x-s*.3,-.7,.7)*.6;P.sZ=clamp(at.z*F,0,1.2)*.45}}
+    else if(p.got&&p.got.arm===i){ // it is in the hand: finish the swing, then bring it in and show it
+      const q=p.got;q.t+=dt;const at=g.worldToLocal(q.at.clone()),h=q.how;rate=q.t<.06?60:q.t<.2?20:11;pw=1;turnRate=16;
+      if(q.t<.2){aim=at;const w=ease(q.t/.12);if(h==='scoop'){aim.y+=.55*w;pn=new V(0,1,0);pf=new V(-s*.1,.15,F)}else if(h==='swat'){aim.y=Math.max(.3-g.position.y,aim.y-.5*w);pn=new V(0,-1,0);pf=new V(-s*.2,-.15,F)}else{aim.addScaledVector(f,-.4*w);aim.y-=.15*w;pn=new V(0,.35,F);pf=new V(s*.2,1,0)}}
+      else{aim=m.to;pn=new V(-s*.5,.85,-F*.25);pf=new V(-s*.15,.45,F*.9)}
+      if(q.t<.35){T.pitch=lerp(h==='over'?-.06:.3,.06,ease(q.t/.35));T.yaw=-s*F*.3*(1-ease(q.t/.35))}
+      if(q.t>.9)p.got=null}
+    else if(p.toss){const Q=p.toss,u=Q.t/Q.T;
+      if(Q.arm===i){ // the arm drops behind the hip, whips under and up, and follows through overhead
+        const e=Math.max(0,(u-.32)/.68),th=u<.32?lerp(-.3,-1,u/.32):u<1?lerp(-1,2.05,e*e*(3-2*e)):2.05+.8*(1-Math.exp(-(Q.t-Q.T)*13));
+        m.to.set(s*lerp(.6,.4,Math.min(1,u)),3.98-Math.cos(th)*2.05,F*Math.sin(th)*2.05);m.cur.lerp(m.to,1-Math.exp(-dt*48));
+        pn=new V(-s*.15,Math.sin(th),F*Math.cos(th));pf=new V(0,-Math.cos(th),F*Math.sin(th));pw=1;turnRate=40;T.pitch=u<1?lerp(.2,-.04,ease(u)):-.1;T.yaw=-s*F*(u<1?lerp(-.35,.25,ease(u)):.3)}
+      else if(p.hold<0)m.to.set(s*(Q.jump?1.75:1.2),Q.jump?4.45:3.4,F*(u<1?.75:.1))} // the other arm goes out for balance
+    else{const free=m.rest&&m.rest.equals(m.to),holds=p.hold===i&&!own;
+      if(run>2&&!p.dv&&!p.air&&free){const w=Math.sin(p.w+(s>0?0:Math.PI))*Math.min(1,run/9);aim=new V(s*.62,3.05+.45*Math.max(0,w),F*(.45+1.05*w))} // pump the arms on a run
+      else if((free||holds)&&!p.dv){ // hanging loose, or out in front and open when a toss is coming
+        const loose=holds?new V(s*.6,2.75,F*.75):new V(s*(.74+.02*Math.sin(slow+s)),2.2,F*(.2+.05*Math.sin(slow*.7+s*1.3))),hot=S&&S.first&&want?1:0,
+          set=new V(s*(.72+.05*Math.sin(beat*.5+s)),2.62+.14*hot+.05*Math.sin(beat+s*.8),F*(1.38+.05*Math.sin(beat*.5+s*2)));if(holds)set.set(s*.5,2.8,F*1.15);
+        aim=loose.lerp(set,A);rate=9;pw=Math.max(A*.95,holds?.8:0);pn=new V(-s*.55,.8,F*.12);pf=new V(-s*.18,-.1+.25*hot,F)}
+      else if(own){pn=new V(-s*.35,.9,0);pf=new V(-s*.1,.1,F);pw=.85}}
+    // turn the palm
+    const K=1-Math.exp(-dt*turnRate);m.pw+=(pw-m.pw)*K;if(pn){m.pn.lerp(pn.normalize(),m.pw<.05?1:K).normalize();if(pf)m.pf.lerp(pf.normalize(),m.pw<.05?1:K).normalize();else m.pf.copy(m.cur).sub(SHO(m)).normalize()}
+    if(!mine)m.cur.lerp(aim,1-Math.exp(-dt*rate));
+    const sh=SHO(m),d=m.cur.clone().sub(sh),L=Math.max(.5,Math.min(d.length(),ARM));d.normalize();const hand=sh.clone().addScaledVector(d,L),B=1.09,pole=new V(s*(.55+(mine&&G.how==='swat'?.6:0)),-.65,-F*.75);
+    pole.addScaledVector(d,-pole.dot(d)).normalize();const el=sh.clone().addScaledVector(d,L/2).addScaledVector(pole,Math.sqrt(Math.max(0,B*B-L*L/4)));
+    const bone=(o,x,y)=>{const v=y.clone().sub(x),l=v.length();o.quaternion.setFromUnitVectors(UP,v.normalize());o.scale.y=l;o.position.copy(x).addScaledVector(v,l/2)};
+    bone(m.a,sh,el);bone(m.f,el,hand);bone(m.sl,sh,sh.clone().lerp(el,.6));m.e.position.copy(el);m.h.position.copy(hand)});
+  const E=1-Math.exp(-dt*fast);for(const k in T)P[k]+=(T[k]-P[k])*E}
 const palm=(p,a)=>p.arms[a].h.getWorldPosition(new V());
 const reach=(p,arm,w)=>p.arms[arm].to.copy(p.g.worldToLocal(new V(w[0],w[1],w[2])));
 const rest=p=>p.arms.forEach((m,i)=>{if(p.hold===i){m.to.set(m.s*.62,2.95,p.face*.75);m.rest=null}else{m.to.set(m.s*.68,2.45,p.face*.35);m.rest=m.to.clone()}}); // a held die stays in hand
-const idle=(p,def)=>{p.sp=9.5;p.grab=null;p.crT=0;p.ux=p.uz=0;p.toss=null;p.tx=p.hx;p.tz=def===true&&p.face<0?7.4:p.hz;rest(p)};
+const idle=(p,def)=>{p.sp=9.5;p.grab=null;p.crT=0;p.ux=p.uz=0;p.toss=null;p.got=null;p.tx=p.hx;p.tz=def===true&&p.face<0?7.4:p.hz;rest(p)};
 const us=[person(-2.95,4.7,'#d8321f','#b97a50','#fff6e4',-1),person(2.95,4.7,'#d8321f','#e8b48c','#2b1a12',-1)];
 const bots=[person(-2.4,-4.9,'#1f5fbf','#e2aa80','#f2b632',1),person(2.4,-4.9,'#1f5fbf','#8a5636','#fff6e4',1)];
 // The 3D character. The old figures still do all the moving and catching, and this body is posed over them every frame.
-let wear=()=>{};
+let wear=()=>{},recast=()=>{};const shuffle=()=>{const a=[1,2,3,4];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 {
 const SCALE=3,SOLE=.427; // model meters to feet, ankle to ground
-const CAST=[2,1,3,4],TEAM=['#d8321f','#1f5fbf'],SHIRT='#c4402f',lin=c=>new THREE.Color(c).convertSRGBToLinear(); // 1 mullet and visor, 2 long hair and hanging sunglasses, 3 backwards hat and sunglasses strap, 4 camo hat and beard
-function dress(p,H,A){
-  const g=new THREE.BufferGeometry(),n=H.v,rgb=new Float32Array(n*3),to=lin(TEAM[p.face<0?0:1]),from=lin(SHIRT),L=x=>x<.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);
+const TEAM=['#d8321f','#1f5fbf'],SHIRT='#c4402f',lin=c=>new THREE.Color(c).convertSRGBToLinear(); // 1 mullet and visor, 2 long hair and hanging sunglasses, 3 backwards hat and sunglasses strap, 4 camo hat and beard
+const crew={}; // each character is one mesh, with a coat of paint per team
+function paintFor(C,team){
+  if(C.geo[team])return C.geo[team];const{H,A}=C,g=new THREE.BufferGeometry(),n=H.v,rgb=new Float32Array(n*3),to=lin(TEAM[team]),from=lin(SHIRT),L=x=>x<.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);
   for(let i=0;i<n;i++){const s=A.col[i*4+3]===2;['r','g','b'].forEach((c,j)=>{const v=L(A.col[i*4+j]/255);rgb[i*3+j]=s?Math.min(1,v*to[c]/from[c]):v})}
   g.setAttribute('position',A.pos);g.setAttribute('normal',A.nor);g.setAttribute('skinIndex',A.si);g.setAttribute('skinWeight',A.sw);g.setIndex(A.idx);g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
-  const m=new THREE.MeshLambertMaterial({vertexColors:true,skinning:true}),o=new THREE.SkinnedMesh(g,m),bones=H.bones.map(()=>new THREE.Bone());
-  o.bind(new THREE.Skeleton(bones,bones.map(()=>new THREE.Matrix4())),new THREE.Matrix4());o.frustumCulled=false;o.castShadow=o.receiveShadow=true;
-  if(p.fade<1){m.transparent=true;m.opacity=p.fade}
-  scene.add(o);p.ms.push(m);p.g.traverse(q=>{if(q.isMesh)q.visible=false});
-  const R={};for(const b in H.rest)R[b]=H.rest[b].map(a=>new V(...a));
-  p.body={o,R,z:SCALE*H.size,at:Object.fromEntries(H.bones.map((b,i)=>[b,bones[i].matrixWorld]))};
-}
+  return C.geo[team]=g}
+function hire(H,A){
+  const m=new THREE.MeshLambertMaterial({vertexColors:true,skinning:true}),bones=H.bones.map(()=>new THREE.Bone()),R={};for(const b in H.rest)R[b]=H.rest[b].map(a=>new V(...a));
+  const C={H,A,m,geo:[]},o=new THREE.SkinnedMesh(paintFor(C,0),m);o.bind(new THREE.Skeleton(bones,bones.map(()=>new THREE.Matrix4())),new THREE.Matrix4());o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.visible=false;scene.add(o);
+  C.body={o,R,z:SCALE*H.size,at:Object.fromEntries(H.bones.map((b,i)=>[b,bones[i].matrixWorld]))};return C}
+function dress(p,n){const C=crew[n];if(!C)return;
+  if(p.body)p.ms=p.ms.filter(m=>m!==p.body.o.material);else p.g.traverse(q=>{if(q.isMesh)q.visible=false});
+  C.body.o.geometry=paintFor(C,p.face<0?0:1);C.body.o.visible=true;C.m.transparent=p.fade<1;C.m.opacity=p.fade;p.ms.push(C.m);p.body=C.body}
 const gq=new THREE.Quaternion(),flip=new THREE.Quaternion().setFromAxisAngle(UP,Math.PI);
 // Put one bone from a to b. The bone swings from its parent's turn, and stretches only if the reach is longer than the limb.
 function lay(B,name,a,b,q0){
@@ -286,26 +337,42 @@ function bend(a,c,p,l1,l2){
   const d=c.clone().sub(a),D=d.length()||1e-6;d.divideScalar(D);const s=Math.max(1,D/((l1+l2)*.998)),A=l1*s,C=l2*s,x=(A*A-C*C+D*D)/(2*D),w=p.clone().sub(a);
   w.addScaledVector(d,-w.dot(d));if(w.lengthSq()<1e-8)w.set(0,0,.01);return a.clone().addScaledVector(d,x).addScaledVector(w.normalize(),Math.sqrt(Math.max(0,A*A-x*x)))}
 const span=(B,a,b)=>B.R[a][0].distanceTo(B.R[b][0])*B.z;
-wear=p=>{
-  const B=p.body;if(!B)return;p.g.updateMatrixWorld(true);
-  const M=p.g.matrixWorld.clone(),q=p.g.quaternion.clone();if(p.face<0){M.multiply(new THREE.Matrix4().makeRotationY(Math.PI));q.multiply(flip)}M.scale(new V(B.z,B.z,B.z));
-  for(const b of['root','hips','spine','chest','neck','head'])B.at[b].copy(M);
-  const w=(b,i=0)=>B.R[b][i].clone().applyMatrix4(M);
-  p.arms.forEach(m=>{const s=m.s*p.face>0?'.L':'.R',hand=m.h.getWorldPosition(new V()),el=m.e.getWorldPosition(new V()),sh=w('upperarm'+s),l1=span(B,'upperarm'+s,'forearm'+s),l2=span(B,'forearm'+s,'hand'+s),hl=B.R['hand'+s][0].distanceTo(B.R['hand'+s][1])*B.z;
-    const wrist=hand.clone().addScaledVector(hand.clone().sub(el).normalize(),-hl*.668),over=sh.distanceTo(wrist)-(l1+l2)*.97;
-    if(over>0)sh.addScaledVector(wrist.clone().sub(sh).normalize(),Math.min(.16,over)); // the shoulder leans into a long reach
-    const e=bend(sh,wrist,el,l1,l2),qa=lay(B,'upperarm'+s,sh,e,q),qf=lay(B,'forearm'+s,e,wrist,qa);
-    lay(B,'hand'+s,wrist,wrist.clone().addScaledVector(hand.clone().sub(wrist).normalize(),hl),qf)});
+const eul=new THREE.Euler(),about=(B,from,b,x,y,z)=>{const c=B.R[b][0];return B.at[b].copy(from).multiply(new THREE.Matrix4().makeTranslation(c.x,c.y,c.z)).multiply(new THREE.Matrix4().makeRotationFromEuler(eul.set(x,y,z,'YXZ'))).multiply(new THREE.Matrix4().makeTranslation(-c.x,-c.y,-c.z))};
+wear=(p,dt)=>{
+  const B=p.body;if(!B)return;p.g.updateMatrixWorld(true);const P=p.pose,F=p.face;
+  const M=p.g.matrixWorld.clone(),q=p.g.quaternion.clone();M.multiply(new THREE.Matrix4().makeTranslation(P.sx,-P.sink,-F*Math.max(0,P.pitch)*.55));if(p.face<0){M.multiply(new THREE.Matrix4().makeRotationY(Math.PI));q.multiply(flip)}M.scale(new V(B.z,B.z,B.z));
+  // The back bends at the hips, waist and chest, and the head follows the die.
+  B.at.root.copy(M);about(B,M,'hips',P.pitch*.35,P.yaw*.15,P.roll*.3);about(B,B.at.hips,'spine',P.pitch*.35,P.yaw*.4,P.roll*.4);about(B,B.at.spine,'chest',P.pitch*.3,P.yaw*.45,P.roll*.3);
+  const qc=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(B.at.chest)),eye_=B.R.head[0].clone().lerp(B.R.head[1],.45).applyMatrix4(B.at.chest),see=die.position.clone().sub(eye_).applyQuaternion(qc.clone().invert());
+  let hy=clamp(Math.atan2(see.x,see.z),-1.05,1.05),hp=clamp(-Math.atan2(see.y,Math.hypot(see.x,see.z)),-.95,.5);if(Math.hypot(see.x,see.z)<.5||p.dv)hy*=.3;const kh=1-Math.exp(-dt*11);P.hy+=(hy-P.hy)*kh;P.hp+=(hp-P.hp)*kh;
+  about(B,B.at.chest,'neck',P.hp*.15,P.hy*.3,0);about(B,B.at.neck,'head',P.hp*.85,P.hy*.7,0);
+  const w=(b,i=0)=>B.R[b][i].clone().applyMatrix4(M),wc=b=>B.R[b][0].clone().applyMatrix4(B.at.chest);
+  p.arms.forEach(m=>{const s=m.s*p.face>0?'.L':'.R',side=s==='.L'?1:-1,hand=m.h.getWorldPosition(new V()),el=m.e.getWorldPosition(new V()),sh=wc('upperarm'+s),l1=span(B,'upperarm'+s,'forearm'+s),l2=span(B,'forearm'+s,'hand'+s),[h0,h1]=B.R['hand'+s],hl=h0.distanceTo(h1)*B.z;
+    const fd=hand.clone().sub(el).normalize(),n=m.pn.clone().applyQuaternion(p.g.quaternion);if(m.pw>.01)fd.lerp(m.pf.clone().applyQuaternion(p.g.quaternion),m.pw*.85).normalize();n.addScaledVector(fd,-n.dot(fd)).normalize();
+    const wrist=hand.clone().addScaledVector(fd,-hl*.668).addScaledVector(n,-.13*m.pw),over=sh.distanceTo(wrist)-(l1+l2)*.97;
+    if(over>0)sh.addScaledVector(wrist.clone().sub(sh).normalize(),Math.min(.3,over)); // the shoulder leans into a long reach
+    const e=bend(sh,wrist,el,l1,l2),qa=lay(B,'upperarm'+s,sh,e,qc),qf=lay(B,'forearm'+s,e,wrist,qa);
+    // Turn the palm to where it should face, sharing the twist with the forearm.
+    const r=h1.clone().sub(h0).normalize(),r0=new V(-side,0,0);r0.addScaledVector(r,-r0.dot(r)).normalize();
+    const qh=new THREE.Quaternion().setFromUnitVectors(r.clone().applyQuaternion(qf),fd).multiply(qf),n0=r0.applyQuaternion(qh),a=Math.atan2(n0.clone().cross(n).dot(fd),n0.dot(n))*m.pw;
+    qh.premultiply(new THREE.Quaternion().setFromAxisAngle(fd,a));
+    const fa=wrist.clone().sub(e).normalize();lay(B,'forearm'+s,e,wrist,new THREE.Quaternion().setFromAxisAngle(fa,a*.55).multiply(qf));
+    lay(B,'hand'+s,wrist,wrist.clone().addScaledVector(fd,hl),qh)});
   p.legs.forEach((l,i)=>{const s=(i?1:-1)*p.face>0?'.L':'.R',knee=l.knee.getWorldPosition(new V()),fq=p.g.quaternion.clone().multiply(l.quaternion).multiply(l.knee.quaternion);
     const sole=l.knee.localToWorld(new V(0,-1.27,0)),out=(B.R['foot'+s][0].x*B.z*p.face-l.position.x),up=new V(0,1,0).applyQuaternion(fq),side=new V(1,0,0).applyQuaternion(fq);
-    const ank=sole.addScaledVector(up,SOLE*B.z/SCALE).addScaledVector(side,out).addScaledVector(new V(0,0,B.R['foot'+s][0].z*B.z*p.face).applyQuaternion(fq),1),hip=w('thigh'+s),fwd=new V(0,0,p.face*.6).applyQuaternion(p.g.quaternion);
-    const kn=bend(hip,ank,knee.addScaledVector(fwd,1),span(B,'thigh'+s,'shin'+s),span(B,'shin'+s,'foot'+s)),qt=lay(B,'thigh'+s,hip,kn,q);lay(B,'shin'+s,kn,ank,qt);
-    const f=fq.clone();if(p.face<0)f.multiply(flip);const[h,t]=B.R['foot'+s];lay(B,'foot'+s,ank,ank.clone().add(t.clone().sub(h).multiplyScalar(B.z).applyQuaternion(f)),f)})};
-const cast=(p,n)=>fetch('chars/'+n+'.bin').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{
+    const o_=i?1:-1,go=P.step>.01&&P.sL===i?P.step:0,ank=sole.addScaledVector(side,o_*P.wide+P.sX*go).addScaledVector(new V(0,0,p.face).applyQuaternion(p.g.quaternion),P.sZ*go).addScaledVector(up,SOLE*B.z/SCALE).addScaledVector(side,out).addScaledVector(new V(0,0,B.R['foot'+s][0].z*B.z*p.face).applyQuaternion(fq),1),hip=w('thigh'+s),fwd=new V(0,0,p.face*.6).applyQuaternion(p.g.quaternion);
+    const kn=bend(hip,ank,knee.addScaledVector(fwd,1).addScaledVector(side,o_*P.wide*1.5),span(B,'thigh'+s,'shin'+s),span(B,'shin'+s,'foot'+s)),qt=lay(B,'thigh'+s,hip,kn,q);lay(B,'shin'+s,kn,ank,qt);
+    const f=fq.clone().multiply(new THREE.Quaternion().setFromAxisAngle(UP,o_*p.face*P.wide*.9));if(p.face<0)f.multiply(flip);const[h,t]=B.R['foot'+s];lay(B,'foot'+s,ank,ank.clone().add(t.clone().sub(h).multiplyScalar(B.z).applyQuaternion(f)),f)})};
+const load=n=>fetch('chars/'+n+'.bin').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{
   const hn=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hn)));let o=4+hn;const take=(T,c)=>{const a=new T(b,o,c);o+=a.byteLength;return a},N=H.v,BA=THREE.BufferAttribute;
   const pos=new BA(take(Float32Array,N*3),3),nor=new BA(take(Int8Array,N*4),4,true),col=take(Uint8Array,N*4),si=new BA(take(Uint8Array,N*4),4),sw=new BA(take(Uint8Array,N*4),4,true),idx=new BA(take(Uint16Array,H.i),1);
-  dress(p,H,{pos,nor,col,si,sw,idx})}).catch(e=>console.warn('Character '+n+' did not load, keeping the simple figure:',e));
-if(!/[?&]old\b/.test(location.search))[...us,...bots].forEach((p,i)=>cast(p,CAST[i]));
+  crew[n]=hire(H,{pos,nor,col,si,sw,idx});const i=roles.indexOf(n);dress([...us,...bots][i],n)}).catch(e=>console.warn('Character '+n+' did not load, keeping the simple figure:',e));
+let roles=[1,2,3,4];
+// Who plays where: a new random order every game. The first two are your team.
+// With a character missing, that player falls back to the simple figure.
+recast=order=>{roles=order||shuffle();const all=[...us,...bots];for(const n in crew)crew[n].body.o.visible=false;
+  all.forEach((p,i)=>{if(crew[roles[i]])dress(p,roles[i]);else if(p.body){p.ms=p.ms.filter(m=>m!==p.body.o.material);p.body=null;p.g.traverse(q=>{if(q.isMesh)q.visible=true})}});return roles};
+recast();if(!/[?&]old\b/.test(location.search))[1,2,3,4].forEach(load);
 }
 // die
 const makeDie=()=>{const die=new THREE.Group();scene.add(die);const m=new THREE.MeshBasicMaterial({color:0xffffff}),b=add(box(.26,.26,.26),[mat('#fff'),mat('#f1ece2'),mat('#fff'),mat('#e4ddd0'),mat('#fff'),mat('#f1ece2')],0,0,0,die);{const e=new THREE.Mesh(box(.31,.31,.31),new THREE.MeshBasicMaterial({color:0x2b1a12,side:THREE.BackSide}));die.add(e)}
@@ -386,7 +453,7 @@ function menu(t,m){paused=false;$('resume').hidden=true;$('heat').hidden=true;ri
 const view=v=>['solo','room','vsLive','vsOver'].forEach(i=>$(i).hidden=i!==v); // which part of the menu shows
 const sound=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
 let home=0; // which team tosses first in a set
-function begin(m,g,t0=0){heat=0;showHeat();bubs=[];$('heat').hidden=m==='learn';paused=false;$('resume').hidden=true;goal=g||11;sets=1;rp=null;rec=[];sound();
+function begin(m,g,t0=0,order){recast(order);heat=0;showHeat();bubs=[];$('heat').hidden=m==='learn';paused=false;$('resume').hidden=true;goal=g||11;sets=1;rp=null;rec=[];sound();
   mode=m;me=them=0;turn=home=t0;leg=0;S=null;heldBy=null;stats={seen:0,got:0,sink:0};markOn=false;$('menu').hidden=true;if(m==='catch')ctl.tz=8.4;next()}
 $('play').onclick=()=>begin('match',11);$('quick').onclick=()=>begin('match',7);$('learn').onclick=()=>{step5=0;passed=false;begin('learn')};$('prac').onclick=()=>begin('catch');
 // The menu pauses a match, so the camera can be changed without losing the game.
@@ -420,7 +487,7 @@ function next(){
   ringTo.visible=mode==='learn'&&step5===0;ringTo.position.set(.5,.06,5.7);
   paint();if(vs)vsNext();
 }
-let swapDice=false,markOn=false;
+let swapDice=false,markOn=false,clock2=0;
 const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/.75;
 function handPos(){return palm(...heldBy).toArray()}
 function launch(land,h,jump,eng=0,rq=0){const p=heldBy[0],a=p.arms[heldBy[1]],f=palm(p,heldBy[1]).toArray();
@@ -446,9 +513,9 @@ function score(n,a,b){if(mode==='match'){turn?them+=n:me+=n}paint();call(a,b);fi
 function finish(t){st='rest';wait=vs?Math.min(t,1.3):t;hint();after=()=>{if(mode==='learn'){if(passed){step5++;passed=false}next();return}if(leg){leg=0;turn=1-turn;if(turn===home)sets++}else{leg=1;swapDice=true}next()}}
 function caught(p,byMe){let S0='';if(vs&&byMe)send({k:'got',seq,t:S.t,i:us.indexOf(p),arm:p.grab?p.grab.arm:0});
   for(const q of[...us,...bots])if(q!==p&&!q.grab)rest(q);
-  const w=[...S.p],G=p.grab,dove=!!p.dv,arm=G?G.arm:p.hold>=0?1-p.hold:p.g.worldToLocal(new V(...w)).x>0?1:0,K=S.kicked;heldBy=[p,arm];p.grab=null;p.crT=0;
+  const w=[...S.p],G=p.grab,dove=!!p.dv,arm=G?G.arm:nearer(p,new V(...w)),K=S.kicked;freeHand(p,arm);heldBy=[p,arm];p.got=dove?null:{arm,t:0,at:new V(...w),how:G&&G.how||'scoop'};shift.copy(p.got?p.got.at:palm(p,arm)).sub(palm(p,arm));p.grab=null;p.crT=0;
   if(!leg){p.hold=arm;first={p,arm}}
-  p.arms[arm].to.set(p.arms[arm].s*.4,dove?6.2:5.7,p.face*(dove?.1:.3));S=null;snd(200,.09,.4,'square');
+  p.arms[arm].to.set(p.arms[arm].s*(dove?.4:.5),dove?6.2:3.75,p.face*(dove?.1:1.15));S=null;snd(200,.09,.4,'square');
   if(K){const mineK=K===ctl||byMe;if(both&&turn)S0='Kicked it with one, caught it with the other';if(turn&&mineK){stats.seen++;stats.got++}paint();call(turn?'Kick save!':foes()+' kick-saved it',turn?byMe?S0||'He kicked it, you caught it':'You kicked it, he caught it':'One kicked, the other caught');finish(turn&&byMe?1.1:1.6);if(turn&&mineK){heatUp();buzz([25,40,45])}if(mode==='learn'&&step5===3&&byMe)passed=true;return}
   if(byMe){stats.seen++;stats.got++;paint();call('Caught!',dove?'Full-out dive':tries?'Off the bobble':'Clean one-hander');heatUp();buzz(35);if(mode==='learn'&&step5===3)passed=true;finish(dove?1.25:.85);return}
   else if(turn)call('Teammate got it',dove?'Laid out for it':'He had that side');
@@ -481,7 +548,7 @@ function grab(x,y,sure){
     if(!hit&&!p.dv&&D<DIVE&&t>.18&&D-ARM*.9<10*t)hit={t,w:[...c.p],cr:0,dive:true}}
   if(!sure&&(!hit||hit.dive)){pend={x,y,t:.09};return}
   const none=!hit;if(none){const e=copy(S);for(let i=0;i<60&&!e.done;i++)step(e,1/240);hit={t:.25,w:[...e.p],cr:.4,dive:!p.dv}}
-  const to=new V(...hit.w).add(off),arm=p.hold>=0?1-p.hold:p.g.worldToLocal(to.clone()).x>0?1:0; // the hand holding the first die is busy
+  const to=new V(...hit.w).add(off),arm=nearer(p,to);freeHand(p,arm);
   p.grab={arm,t:0,T:hit.t,from:palm(p,arm),to,far:none,last:9,ex,ey,y0:S.p[1]};p.crT=hit.cr;if(vs)send({k:'grab',i:us.indexOf(p),arm,T:hit.t,to:to.toArray(),cr:hit.cr});if(hit.dive)dive(p,hit.w,hit.t);
 }
 // Kick save: the foot has to meet the die, and then only the other teammate may catch it.
@@ -526,7 +593,7 @@ const whyOf=G=>G.far?'Too far away, get closer first':Math.hypot(G.ex,G.ey)>24?a
 function feel(dt,was){ // is the hand on the die?
   const p=ctl,G=p.grab;if(!G)return;
   if(S&&!S.done&&st==='fly'&&turn&&was&&G.t>G.T*.45&&past(S.p)){
-    const h=palm(p,G.arm),a=new V(...was),b=new V(...S.p),d=new THREE.Line3(a,b).closestPointToPoint(h,true,new V()).distanceTo(h);
+    const h=p.g.localToWorld(handAt(p,G)),a=new V(...was),b=new V(...S.p),d=new THREE.Line3(a,b).closestPointToPoint(h,true,new V()).distanceTo(h);
     if(d<HANDR*(hot3()?1.15:1)){caught(p,true);return}
     if(d>G.last&&G.last<GRAZE&&!tries){tries++;plan=null;S.touch=p;S.v[1]=8+Math.random()*3;S.v[0]=S.v[0]*.25+(Math.random()-.5)*4;S.v[2]=S.v[2]*.2+(Math.random()-.5)*2;p.grab=null;p.crT=0;rest(p);if(vs)bump('bobble');snd(330,.07,.3);call('Bobbled!','Still alive',600);return}
     G.last=d}
@@ -659,7 +726,7 @@ function onMsg(m){if(!m||!conn)return;heard=performance.now();
   if(m.k==='p'){send({k:'q',t:m.t});return}
   if(m.k==='q'){const v=performance.now()-m.t;pings.push(v);all.push(v);if(pings.length>9)pings.shift();$('ping').textContent=Math.round(rtt())+' ms';return}
   if(m.k==='hi'){if(m.v!==1)drop('The two phones have different versions','Refresh the page on both, then try again.');else if(role==='host'&&!vs)vsStart(0);return}
-  if(m.k==='start'){vsBegin(m.home);return}
+  if(m.k==='start'){vsBegin(m.home,m.cast);return}
   if(m.k==='bye'){drop('They left','The other player left the match.');return}
   if(m.k==='full'){drop('That match is full','Two people are already playing with that code.');return}
   if(!vs)return;
@@ -674,12 +741,12 @@ function onMsg(m){if(!m||!conn)return;heard=performance.now();
   if(m.k==='swing'){if(m.seq!==seq||st!=='wind')return;p.toss={t:0,T:m.T,arm:1-m.arm,jump:m.jump};if(m.jump){p.x=-m.x;p.z=-m.z;p.air=AIR;p.cr=.3;p.jx=-m.jx;p.jz=-m.jz;snd(150,.1,.15)}return}
   if(m.k==='toss'){if(m.seq!==seq||st!=='wind')return;
     S={...m.s,ev:null,hit:null,mir:true,by:p,touch:null,kicked:null};flip(S);heldBy=null;leap=null;plan=null;st='fly';pickDefender();snd(260,.12,.12,'sine');return}
-  if(m.k==='grab'){p.grab={arm:1-m.arm,t:0,T:m.T,from:palm(p,1-m.arm),to:new V(...turned(m.to)),last:9};p.crT=m.cr;return}
+  if(m.k==='grab'){freeHand(p,1-m.arm);p.grab={arm:1-m.arm,t:0,T:m.T,from:palm(p,1-m.arm),to:new V(...turned(m.to)),last:9};p.crT=m.cr;return}
   if(m.k==='dive'){p.x=-m.x;p.z=-m.z;dive(p,turned(m.w),m.t);return}
   if(m.k==='swingleg'){p.x=-m.x;p.z=-m.z;swing(p,turned(m.w),m.T);p.kick.vx=-m.vx;p.kick.vz=-m.vz}}
-const vsStart=h=>{send({k:'start',home:1-h});vsBegin(h)};
-function vsBegin(h){vs={over:false};seq=foeSet=mSeen=0;foeBid=foeAim=foeSum=null;evq=[];log=[];all=[];told=false;for(const p of bots){p.net=null;p.x=p.hx;p.z=p.hz}
-  $('ping').hidden=false;if(document.activeElement)document.activeElement.blur();begin('match',11,h)}
+const vsStart=h=>{const cast=shuffle();send({k:'start',home:1-h,cast:[...cast].reverse()});vsBegin(h,cast)}; // the other phone sees the table turned around
+function vsBegin(h,cast){vs={over:false};seq=foeSet=mSeen=0;foeBid=foeAim=foeSum=null;evq=[];log=[];all=[];told=false;for(const p of bots){p.net=null;p.x=p.hx;p.z=p.hz}
+  $('ping').hidden=false;if(document.activeElement)document.activeElement.blur();begin('match',11,h,cast)}
 function vsReport(got){ // what the test is for: did lag cost anyone catches?
   if(!got)send({k:'sum',got:stats.got,seen:stats.seen});if(!vs.over||st!=='menu')return;
   const s=[...all].sort((a,b)=>a-b),q=f=>Math.round(s[Math.min(s.length-1,Math.floor(s.length*f))]||0);
@@ -748,7 +815,7 @@ function overlay(){
   if(st!=='menu'&&!rp){const c=base(),x=joy?joy.x:0,y=joy?joy.y:0;c2.globalAlpha=joy?1:.5;c2.fillStyle='rgba(43,26,18,.38)';c2.strokeStyle='rgba(255,248,234,.85)';c2.lineWidth=3;c2.beginPath();c2.arc(c.x,c.y,c.r,0,7);c2.fill();c2.stroke();
     c2.fillStyle=joy?'#d8321f':'#fff8ea';c2.beginPath();c2.arc(c.x+x*c.r*.62,c.y+y*c.r*.62,25,0,7);c2.fill();c2.stroke();c2.globalAlpha=1}
 }
-function tick(dt){
+function tick(dt){clock2+=dt;
   if(rp){playReplay(dt);return}
   if(lock>0)lock-=dt;if(tapAt&&(tapAt.t-=dt)<=0)tapAt=null;const was=S&&[...S.p];
   if(st!=='menu')control(dt);if(vs)vsTick(dt);
@@ -777,6 +844,8 @@ function tick(dt){
         if(S.ok&&!S.low&&!S.done)defend()}
       if(S.ev==='cup'&&S.ok&&!S.low&&!S.done)defend();
       if(plan&&!plan.dove&&!plan.kick&&S.t>plan.t-.27&&!plan.who.dv){const q=plan.who,D=Math.hypot(q.x-plan.at[0],q.z-plan.at[2]);if(D>2.5&&D<8){plan.dove=true;dive(q,plan.at,.27)}}
+      if(plan&&!plan.kick&&!plan.hand&&S.t>plan.t-.3){plan.hand=true;const q=plan.who,at=new V(...plan.at);if(!plan.get)at.add(new V((Math.random()<.5?-1:1)*.6,-.25,0)); // a miss is a hand in the wrong place
+        const arm=nearer(q,at);freeHand(q,arm);q.grab={auto:true,arm,t:0,T:Math.max(.05,plan.t-S.t),from:palm(q,arm),to:at,miss:!plan.get};q.crT=q.dv?0:clamp(3.3-at.y,0,1.1)}
       if(plan&&plan.get&&S.t>=plan.t){caught(plan.who,false);break}
     }
     if(S&&S.done&&!S.low&&st==='fly')settle(dt);
@@ -789,6 +858,7 @@ function tick(dt){
   if(turn&&S&&S.first&&past(S.p))S.near=Math.min(S.near??99,Math.hypot(S.p[0]-ctl.x,S.p[2]-ctl.z));
   if(S&&S.by&&S.t>.35&&!S.down&&!S.by.toss){S.down=true;if(!S.by.grab)rest(S.by)}
   if(ctl.grab)ctl.grab.t+=dt;
+  for(const p of[...us,...bots])if(p.grab&&p.grab.auto&&(p.grab.t+=dt)>p.grab.T+.16){p.grab=null;p.crT=0;rest(p)}
   // Teammate and bots shout a guess too.
   if(!vs&&S&&S.set!==null&&!bid&&S.by!==ctl&&!S.shout&&S.set>.35&&mode==='match'){S.shout=true;if(Math.random()<.75){bid=1+Math.floor(Math.random()*6);call((us.includes(S.by)?'Teammate':'Bot')+' calls '+bid,'',900)}}
   $('pad').hidden=!(canCall()||(bid&&S&&S.by===ctl&&S.set!==null&&!S.done));
@@ -799,7 +869,7 @@ function tick(dt){
 // Every tick of a toss is recorded, so a sink can be shown again in slow motion from beside the cup.
 const parts=p=>p.parts||(p.parts=[p.g,...p.legs,...p.legs.map(l=>l.knee),...p.arms.flatMap(a=>[a.a,a.f,a.e,a.sl,a.h])]);
 function record(dt){clock+=dt;const P=[];for(const p of[...us,...bots])for(const o of parts(p))P.push(o.position.toArray(),o.quaternion.toArray(),o.scale.toArray());
-  rec.push({t:clock,P,die:S?[...S.p]:handPos(),d2:die2.position.toArray(),q:die.quaternion.toArray(),tip:cups.map(c=>[c.userData.tx,c.userData.tz,c.userData.tip])});while(rec.length&&clock-rec[0].t>3)rec.shift()}
+  rec.push({t:clock,P,die:S?[...S.p]:handPos(),d2:die2.position.toArray(),q:die.quaternion.toArray(),tip:cups.map(c=>[c.userData.tx,c.userData.tz,c.userData.tip]),B:[...us,...bots].map(p=>[{...p.pose},p.arms.map(m=>[m.pn.toArray(),m.pf.toArray(),m.pw])])});while(rec.length&&clock-rec[0].t>3)rec.shift()}
 function startReplay(go,cup){
   if(rec.length<20){go();return}
   rp={go,cup,die:rec[0].die,i:0,at:Math.max(rec[0].t,clock-.95),end:clock,hold:0,rate:.5,hit:false,eye:eye.clone(),look:look.clone(),fov:cam.fov};
@@ -808,6 +878,7 @@ function endReplay(){const x=rp;rp=null;if(!x)return;eye.copy(x.eye);look.copy(x
 function playReplay(dt){
   rp.at+=dt*rp.rate;while(rp.i<rec.length-1&&rec[rp.i].t<rp.at)rp.i++;const f=rec[rp.i];let k=0;
   for(const p of[...us,...bots])for(const o of parts(p)){o.position.fromArray(f.P[k++]);o.quaternion.fromArray(f.P[k++]);o.scale.fromArray(f.P[k++])}
+  [...us,...bots].forEach((p,i)=>{const[a,b]=f.B[i];Object.assign(p.pose,a);b.forEach(([n,d,w],j)=>{const m=p.arms[j];m.pn.fromArray(n);m.pf.fromArray(d);m.pw=w})});
   rp.die=f.die;rp.d2=f.d2;die.quaternion.fromArray(f.q);trail.push([...f.die]);if(trail.length>26)trail.shift();
   if(rp.at>=rp.end){if(!rp.hit){rp.hit=true;plunk(rp.cup);noise.sink();trail.length=0}rp.hold+=dt;if(rp.hold>.9)endReplay()}}
 function defend(){
@@ -822,7 +893,7 @@ function defend(){
   const d=gap(p),time=m.t-S.t,s=p.x>m.p[0]?1:-1;odds-=.045*(S.h-10)+.09*d+(S.cup>=0?.3:0);
   plan={who:p,t:m.t,at:[...m.p],get:time*11>d-3.5&&Math.random()<odds};
   if(!plan.get&&Math.random()<(turn?.4:BOT[level].kick))plan.kick=true;
-  p.sp=11;p.tx=m.p[0]+s*.9;p.tz=turn?Math.max(4.7,m.p[2]+.6):Math.min(-4.7,m.p[2]-.6);reach(p,p.hold>=0?1-p.hold:s>0===p.face<0?0:1,m.p);
+  p.sp=11;p.tx=m.p[0]+s*.9;p.tz=turn?Math.max(4.7,m.p[2]+.6):Math.min(-4.7,m.p[2]-.6);
 }
 function draw(dt){
   const w=rp?rp.die:S?S.p:heldBy?handPos():[0,T+.13,.6];die.position.set(...w);if(heldBy&&!S&&!rp){die.position.add(shift);shift.multiplyScalar(Math.exp(-dt*11))}
@@ -866,12 +937,12 @@ const q=Math.max(0,Math.min(1,1-(rp.end-rp.at)/.6)),e=q*q*(3-2*q); // wide from 
   cam.position.copy(eye);cam.lookAt(st==='menu'?new V(0,-1.2,0):look);
   if(!rp&&Math.abs(cam.fov-nf)>.01){cam.fov=nf;cam.updateProjectionMatrix()}
   cam.updateMatrixWorld();
-  for(const p of us)wear(p);for(const p of bots)wear(p);
+  for(const p of[...us,...bots])wear(p,dt);
   ren.render(scene,cam);overlay();
 }
 let last=0;const loop=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!paused)tick(mode==='learn'&&turn&&S&&S.first&&!S.done?dt*.55:dt);draw(dt);if(vs)vsSend(dt);requestAnimationFrame(loop)};
 const start=d=>{if(d&&d.mode&&d.mode!=='learn'&&d.st!=='menu'){mode=d.mode;leg=d.leg||0;goal=d.goal||11;sets=d.sets||1;me=d.me;them=d.them;turn=d.turn;stats=d.stats;$('menu').hidden=true;next()}else paint();requestAnimationFrame(loop)};
-window.dieGame={get vs(){return vs&&{...vs,seq,foeSet,log,rtt:rtt(),peak:pings.length?Math.max(...pings):0,route}},SW,setLevel,GD,CTL,toss,step,copy,meet,past,CAM,cam,us,bots,CUPS,get s(){return{st,turn,leg,me,them,stats,S,W,H,ctl,lock,bid,heldBy,rp,sets,goal,both,heat,bubs,step5,mode,level,cups,first,die2,joy}},scr};
+window.dieGame={recast:o=>recast(o),get vs(){return vs&&{...vs,seq,foeSet,log,rtt:rtt(),peak:pings.length?Math.max(...pings):0,route}},SW,setLevel,GD,CTL,toss,step,copy,meet,past,CAM,cam,us,bots,CUPS,get s(){return{st,turn,leg,me,them,stats,S,W,H,ctl,lock,bid,heldBy,rp,sets,goal,both,heat,bubs,step5,mode,level,cups,first,die2,joy}},scr};
 const hot=window.claude&&window.claude.hot;
 hot&&hot.snapshot&&hot.snapshot(()=>({mode,me,them,turn,leg,goal,sets,stats,st}));
 hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});

@@ -535,7 +535,7 @@ function next(){
   if(!leg){first=null;for(const p of[...us,...bots])p.hold=-1}
   [partner(ctl),...bots,...(both&&turn&&!joy&&!ctl.dv?[ctl]:[])].forEach(p=>idle(p,turn===1));ctl.grab=null;ctl.crT=0;if(kept<0)rest(ctl);S=null;bid=0;hold=null;pend=null;kq=0;for(const c of cups){c.userData.goal=0;if(!c.userData.j)c.userData.lvl=1}heldBy=null;swipe=null;plan=null;tries=0;lock=0;leap=null;
   if(mode==='match'&&turn===home&&!leg&&Math.max(me,them)>=goal&&Math.abs(me-them)>=2){const w=me>them;if(vs)vs.over=true;play('lick',.8);if(w)play('cheer',.8);setTune('menu',1700);menu(w?'You win '+me+'–'+them:foes()+' win '+them+'–'+me,`${sets-1} sets each. You caught ${stats.got} of ${stats.seen} throws on your side and sank ${stats.sink}.${w||vs?'':' Try Just catch to warm up.'}`);if(vs)vsReport();return}
-  if(mode==='match'&&Math.max(me,them)>=goal-1&&tune==='match'&&!LOOPS.point.file)setTune('point'); // someone can win it soon: the music picks up and stays up
+  if(mode==='match'&&Math.max(me,them)>=goal-3&&tune==='match'&&!LOOPS.point.file)setTune('point'); // a sink could win it from here: the music picks up and stays up
   // Both teammates toss before the other side goes: you, your teammate, then each of them.
   const you=!turn&&(both||!leg),p=turn?bots[leg]:you?ctl:partner(ctl);heldBy=[p,!leg&&you&&kept>=0?kept:p.hold>=0?p.hold:p.x>0?0:1];
   // Two dice: the partner holds the second one, and after the first toss it stays wherever it ended up.

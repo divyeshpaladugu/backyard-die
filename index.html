@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Backyard die prototype</title>
-<meta name="claude:search" content="A playable 3D prototype of a backyard dice-tossing game, played against bots, 1v1 against a friend's phone, or 2v2 on four phones. The player runs with a thumb joystick, swipes to toss a die over a 10-foot string of lights, with a one-leg jump toss when running, runs behind the bots' throws and taps to reach or dive for the die after an unpredictable bounce. Has matches to 11 or 7, win by 2 over equal sets of throws, swipe spin, tipping cups, slow-motion sink replays and catch practice at real-life speed, in a sunny low-poly yard seen from third person, with an over-the-shoulder view that swaps sides and zooms with the play.">
+<meta name="claude:search" content="A playable 3D prototype of a backyard dice-tossing game, played against bots, 1v1 against a friend's phone, or 2v2 on four phones. The player runs with a thumb joystick, swipes to toss a die over a 10-foot string of lights, with a one-leg jump toss when running, runs behind the bots' throws and taps to reach or dive for the die after an unpredictable bounce. Has matches to 11 or 7, win by 2 over equal sets of throws, swipe spin, tipping cups, slow-motion sink replays and catch practice at real-life speed, in a sunny low-poly yard seen from third person, with an over-the-shoulder view that swaps sides and zooms with the play, or a wider view from further back.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Karla:wght@500;700&display=swap">
 <style>
@@ -18,7 +18,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #score span{display:flex;gap:7px;align-items:center;justify-content:center;min-width:42px;padding:0 8px 4px}#score b{font-size:21px;line-height:30px}#s1{background:var(--red)}#s2{background:var(--blue)}
 #score small{position:absolute;opacity:0;font-size:14px}#score.named small{position:static;opacity:1}
 #heat{position:absolute;left:0;right:0;bottom:0;height:4px;display:flex;gap:2px;background:var(--ink)}#heat i{flex:1}#heat i.on{background:#ffb21a}#heat.hot i.on{background:#ff5a1f}
-#menuB,#chatB{position:fixed;right:7px;width:44px;height:44px;min-height:0;padding:0;border:3px solid transparent;border-radius:14px;background:#2b1a12a6 padding-box;color:#fff;display:grid;place-items:center}#menuB{top:calc(5px + env(safe-area-inset-top));pointer-events:auto}
+#menuB,#viewB,#chatB{position:fixed;right:7px;width:44px;height:44px;min-height:0;padding:0;border:3px solid transparent;border-radius:14px;background:#2b1a12a6 padding-box;color:#fff;display:grid;place-items:center}#menuB,#viewB{top:calc(5px + env(safe-area-inset-top));pointer-events:auto}
+#viewB{right:auto;left:7px;gap:0;align-content:center;font-size:11px;line-height:12px;touch-action:none}
+#viewT{position:fixed;left:7px;top:calc(53px + env(safe-area-inset-top));padding:4px 10px;border-radius:10px;background:#2b1a12a6;color:#fff;font-size:15px;pointer-events:none;opacity:0;transition:opacity .15s}#viewT.on{opacity:1}
 #call{position:fixed;left:16px;right:16px;top:21%;text-align:center;pointer-events:none;color:#fff;text-shadow:0 3px 0 var(--ink),0 0 12px #2b1a1299;opacity:0;transition:opacity .15s}
 #call b{display:block;font-size:clamp(34px,10vw,56px)}#call.on{opacity:1}
 #hint{position:fixed;left:20px;right:20px;bottom:calc(16px + env(safe-area-inset-bottom));color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;font-size:18px;line-height:1.25;text-align:center;text-wrap:balance;pointer-events:none}
@@ -51,7 +53,7 @@ body.lefty #pad{right:auto;left:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <canvas id="gl"></canvas><canvas id="fx" aria-label="Game table"></canvas>
-<div id="top"><div id="score"><span id="s1"><small>You</small><b id="n1">0</b></span><span id="s2"><small>Bots</small><b id="n2">0</b></span><div id="heat" hidden><i></i><i></i><i></i><i></i><i></i></div></div><button id="menuB" aria-label="Menu" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="4" y="3" width="4.4" height="14" rx="1.4"/><rect x="11.6" y="3" width="4.4" height="14" rx="1.4"/></svg></button></div>
+<div id="top"><div id="score"><span id="s1"><small>You</small><b id="n1">0</b></span><span id="s2"><small>Bots</small><b id="n2">0</b></span><div id="heat" hidden><i></i><i></i><i></i><i></i><i></i></div></div><button id="viewB" aria-label="Change view" hidden><svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M2.5 6.5h5l2-3h5l2 3h5v12h-19z"/><circle cx="12" cy="12" r="3.4"/></svg>View</button><div id="viewT" role="status"></div><button id="menuB" aria-label="Menu" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="4" y="3" width="4.4" height="14" rx="1.4"/><rect x="11.6" y="3" width="4.4" height="14" rx="1.4"/></svg></button></div>
 <div id="call" role="status"><b id="c1"></b><span id="c2"></span></div>
 <div id="pad" hidden><span id="padT">Staying? Call it</span><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div>
 <div id="hint" role="status" hidden></div>
@@ -460,6 +462,9 @@ const CAM={side:0,off:3.1,aim:{d:6.8,h:8.3,f:62},air:{d:8.5,h:8.5,f:64},loose:{d
 const GD={off:1.5,air:{d:7.2,h:7.8,f:64},drop:{d:4.7,h:7.2,f:62},loose:{d:4.7,h:7.2,f:62},track:.35,trackLoose:.6,lead:0,follow:7,far:12,keep:.32,when:12,zoom:5,
   // Once one of you has kicked or bobbled it, the same shoulder camera swings around to face the die and the guy it came from, not the table.
   pass:{d:6.5,h:7.5,f:66,off:1.2,face:1,track:.6,own:.8,swing:6,follow:8,look:14,keep:0,mix:.5}};
+// The far view: high and well behind the team, nearly still. x, z: how much of your own running it follows. see: how far it turns toward the die. edge: how close to the side of the screen you or the die may get, 1 is the very edge. tap: feet, see grab.
+const WIDE={d:19,h:10.5,f:60,x:.55,z:.4,see:.45,follow:4,turn:6,edge:.8,tap:7.5};
+let farView=false;try{farView=localStorage.getItem('die-view')==='far'}catch(e){}
 let co=3.1;
 let sd=-1,want=-1,cd=6.8,ch=8.3,nf=62,pa=0,pb=0; // pa: which way the turned camera faces, pb: how far it has turned, 0 to 1
 function stays(){ // will it come to rest here, or slide off the edge?
@@ -527,7 +532,7 @@ const hint=t=>{$('hint').hidden=!t;$('hint').textContent=t||''};
 // Tips show only for the first few tosses this phone makes. After that the text is kept for what you need: whose toss, the breeze, waiting.
 let tips=0;try{tips=+localStorage.getItem('die-tips')||0}catch(e){}const fresh=()=>tips<4;
 const foes=()=>vs?'They':'Bots';
-const paint=()=>{const c=mode==='catch';$('s1').firstChild.textContent=c?'Caught ':'You ';$('s2').firstChild.textContent=c?'Thrown ':vs?'Them ':'Bots ';$('n1').textContent=c?stats.got:me;$('n2').textContent=c?stats.seen:them;$('score').classList.toggle('named',c);$('menuB').hidden=st==='menu';$('score').style.visibility=mode==='learn'?'hidden':st==='menu'&&!me&&!them&&!stats.seen?'hidden':''};
+const paint=()=>{const c=mode==='catch';$('s1').firstChild.textContent=c?'Caught ':'You ';$('s2').firstChild.textContent=c?'Thrown ':vs?'Them ':'Bots ';$('n1').textContent=c?stats.got:me;$('n2').textContent=c?stats.seen:them;$('score').classList.toggle('named',c);$('menuB').hidden=st==='menu';$('viewB').hidden=st==='menu'||mode==='learn';$('score').style.visibility=mode==='learn'?'hidden':st==='menu'&&!me&&!them&&!stats.seen?'hidden':''};
 function menu(t,m){paused=false;if(playing())setTune('menu');$('resume').hidden=true;$('heat').hidden=true;ringTo.visible=false;bubs=[];rp=null;st='menu';S=null;first=null;pend=null;kq=0;$('pad').hidden=true;$('menu').hidden=false;view(vs?'vsOver':'solo');$('vsTeams').hidden=!four();$('play').textContent=t&&mode==='match'&&!vs?'Play again':'Play';head(t,m);hint();[...us,...bots].forEach(p=>idle(p));paint()}
 // The menu is one floating card. view picks what is on it, and 'solo' means whichever of paused, first visit or home fits.
 const VIEWS=['firstV','homeV','botsV','palsV','gearV','pausedV','room','vsLive','vsOver'],SUBS=['botsV','palsV','gearV'];let on_='',back='solo';
@@ -544,7 +549,7 @@ let home=0; // which team tosses first in a set
 const note=(...a)=>window.track&&window.track(...a),BOT_NAMES=['easy','normal','hard'],kind=()=>mode==='learn'?'lesson':mode==='catch'?'catch':four()?'2v2':vs?'1v1':'bots';
 function begin(m,g,t0=0,order,from){recast(order);heat=0;showHeat();bubs=[];$('heat').hidden=m==='learn';paused=false;$('resume').hidden=true;goal=g||11;sets=1;rp=null;rec=[];sound();setTune('match');
   mode=m;me=them=0;turn=home=t0;leg=0;S=null;heldBy=null;stats={seen:0,got:0,sink:0};markOn=false;$('menu').hidden=true;if(m==='catch')ctl.tz=8.4;if(from)({me,them,turn,leg,sets}=from);
-  note(from&&from.again?'back':'start',{kind:kind(),goal:m==='match'?goal:null,bots:m==='match'&&!vs?BOT_NAMES[level]:null});next()}
+  note(from&&from.again?'back':'start',{kind:kind(),goal:m==='match'?goal:null,bots:m==='match'&&!vs?BOT_NAMES[level]:null,view:farView?'far':'close'});next()}
 $('play').onclick=$('play2').onclick=()=>{meet_();begin('match',len)};$('learn').onclick=$('learn2').onclick=()=>{step5=0;passed=false;begin('learn')};$('prac').onclick=()=>{meet_();begin('catch')};$('skip').onclick=()=>{meet_();view('solo')};
 $('again').onclick=()=>{if(mode==='learn')$('learn').onclick();else begin(mode,goal)};$('quit').onclick=()=>menu();$('rulesB').onclick=()=>{const v=$('rules').hidden;$('rules').hidden=!v;$('rulesB').setAttribute('aria-expanded',v)};$('rules').textContent=HOW;
 // The menu pauses a match, so the camera can be changed without losing the game.
@@ -632,7 +637,8 @@ function grab(x,y,sure){
   // Aim error, forgiving the few hundredths of a second a finger trails a moving die.
   let ex=1e9,ey=0;for(const t of[-.03,0,.03,.06,.09]){const q=scr([0,1,2].map(i=>S.p[i]-S.v[i]*t)),a=x-q.x,b=y-q.y;if(Math.hypot(a,b)<Math.hypot(ex,ey)){ex=a;ey=b}}
   if(Math.hypot(ex,ey)>130){lock=.12;S.why=aimed(ex,ey);call('Missed',S.why,700);return}
-  const dep=cam.position.distanceTo(new V(...S.p)),k=2*dep*Math.tan(cam.fov*Math.PI/360)/H,
+  // The far view shrinks everything, so there a finger's miss counts as if the die were as near as in the close view.
+  const real=cam.position.distanceTo(new V(...S.p)),dep=farView?Math.min(real,WIDE.tap):real,k=2*dep*Math.tan(cam.fov*Math.PI/360)/H,
     off=new V(1,0,0).applyQuaternion(cam.quaternion).multiplyScalar(ex*k).add(new V(0,1,0).applyQuaternion(cam.quaternion).multiplyScalar(-ey*k));
   const c=copy(S),sh=p.dv?p.g.localToWorld(new V(0,3.98,0)):null;let hit=null;
   for(let t=1/120;t<.75;t+=1/120){step(c,1/120);if(c.done)break;if(t<.07||c.p[1]<.2||!past(c.p)||ahead(c.p)<-.4)continue;
@@ -1069,6 +1075,8 @@ press($('chatB'),()=>{if(!guarding())chatOpen(true)});press($('chatX'),()=>chatO
 document.querySelectorAll('[data-c]').forEach(b=>press(b,()=>chatSay(b.dataset.c)));
 fx.addEventListener('pointerdown',e=>{if(lefty?e.clientX<W/2:e.clientX>W/2)chatOpen(false)});$('menuB').addEventListener('click',()=>chatOpen(false));
 chatReset();
+let viewT=0;press($('viewB'),()=>{farView=!farView;try{localStorage.setItem('die-view',farView?'far':'close')}catch(e){}
+  $('viewT').textContent=farView?'Far view':'Close view';$('viewT').classList.add('on');clearTimeout(viewT);viewT=setTimeout(()=>$('viewT').classList.remove('on'),1400);note('view',{to:farView?'far':'close'})});
 
 /* ---------- drawing ---------- */
 const scr=p=>{const v=new V(p[0],p[1],p[2]).project(cam);return{x:(v.x+1)/2*W,y:(1-v.y)/2*H}};
@@ -1188,18 +1196,27 @@ function draw(dt){
   const over=S&&!S.done&&Math.abs(w[0])<HX&&Math.abs(w[2])<HZ;dot.visible=!!S&&!S.done;dot.position.set(w[0],over?T+.016:.03,w[2]);
   foot.visible=st!=='menu'&&!rp;foot.position.set(ctl.x,.05,ctl.z);foot.scale.setScalar(turn?ARM/.88:1);foot.material.opacity=turn?.45:.85;
   // See through your own players once the die is loose, so the catch is never hidden.
-  let hides=false;if(shoulder()&&S&&(turn&&S.first&&!S.done||stays())&&!rp){ // is your own body between the camera and the die?
-    const ax=S.p[0]-eye.x,az=S.p[2]-eye.z,t=((ctl.x-eye.x)*ax+(ctl.z-eye.z)*az)/(ax*ax+az*az||1);hides=t>0&&t<.97&&Math.hypot(eye.x+ax*t-ctl.x,eye.z+az*t-ctl.z)<.75&&eye.y+(S.p[1]-eye.y)*t<5.5}
-  for(const p of us){const f=turn&&S&&S.first&&!S.done&&!shoulder()?.6:hides&&p===ctl?.18:shoulder()&&p!==ctl&&Math.hypot(p.x-eye.x,p.z-eye.z)<Math.hypot(ctl.x-eye.x,ctl.z-eye.z)+1.5?.25:1;if(p.fade!==f){p.fade+=(f-p.fade)*Math.min(1,dt*16);if(Math.abs(p.fade-f)<.02)p.fade=f;p.ms.forEach(m=>{m.transparent=p.fade<1;m.opacity=p.fade})}}
+  const loose1=shoulder()&&S&&(turn&&S.first&&!S.done||stays())&&!rp,hides=q=>{ // is his body between the camera and the die?
+    if(!loose1)return false;const ax=S.p[0]-eye.x,az=S.p[2]-eye.z,t=((q.x-eye.x)*ax+(q.z-eye.z)*az)/(ax*ax+az*az||1);return t>0&&t<.97&&Math.hypot(eye.x+ax*t-q.x,eye.z+az*t-q.z)<.75&&eye.y+(S.p[1]-eye.y)*t<5.5};
+  for(const p of us){const f=turn&&S&&S.first&&!S.done&&!shoulder()?.6:(farView||p===ctl)&&hides(p)?.18:shoulder()&&!farView&&p!==ctl&&Math.hypot(p.x-eye.x,p.z-eye.z)<Math.hypot(ctl.x-eye.x,ctl.z-eye.z)+1.5?.25:1;if(p.fade!==f){p.fade+=(f-p.fade)*Math.min(1,dt*16);if(Math.abs(p.fade-f)<.02)p.fade=f;p.ms.forEach(m=>{m.transparent=p.fade<1;m.opacity=p.fade})}}
   mark.visible=markOn&&!rp&&(st==='aim'||st==='leap');
   moveCups(rp?dt*rp.rate:dt);
   const rests=stays(),k=S&&(!S.done||rests),def=turn&&st!=='menu',loose=k&&turn&&S.first,wide=st==='aim'||st==='leap'||(def&&!loose&&st!=='rest')?Math.sign(ctl.x)*Math.max(0,Math.abs(ctl.x)-2.3):0,tx=loose?w[0]*.55:wide+(k?w[0]*.18:0),ty=k?2.6+Math.max(-1.2,(w[1]-3)*.4):2.6,tz=k&&S.first&&turn?2:def?.6:-.4;
   const mine=st==='aim'||st==='leap'||st==='rest'&&heldBy&&heldBy[0]===ctl&&leg&&mode==='match',Q=GD,guard=turn&&!mine,falling=k&&S.v[1]<-Q.when,phase=mine?CAM.aim:guard?loose?(S.kicked||S.touch)&&Q.pass.face?Q.pass:Q.loose:falling?Q.drop:Q.air:CAM.air,E=n=>1-Math.exp(-dt*n);
-  const fov=shoulder()?phase.f:56;if(!rp)nf+=(fov-nf)*E(guard?Q.zoom:CAM.zoom);
+  const fov=!shoulder()?56:farView?WIDE.f:phase.f;if(!rp)nf+=(fov-nf)*E(guard?Q.zoom:CAM.zoom);
   if(rp){const c=CUPS[rp.cup],a=Math.sign(c[0]),b=Math.sign(c[1]);
 const q=Math.max(0,Math.min(1,1-(rp.end-rp.at)/.6)),e=q*q*(3-2*q); // wide from the side, pushing in as the die drops
     cam.fov=64-e*18;cam.updateProjectionMatrix();
     eye.set(c[0]-a*(9-e*4.2),5.4-e*.3,c[1]-b*(3.4-e*.9));look.set(c[0],T+CH,c[1]).lerp(new V(rp.die[0],Math.min(rp.die[1],11.5),rp.die[2]),rp.hit?0:.46)}
+  else if(shoulder()&&farView){
+    const Q=WIDE,go=new V(ctl.x*Q.x,Q.h,Q.d+(ctl.z-7)*Q.z),at=new V(ctl.x*.3,2.7,-.6);
+    if(k)at.lerp(new V(w[0],Math.max(.8,w[1]),w[2]),Q.see);
+    eye.lerp(go,E(Q.follow));look.lerp(at,E(Q.turn));
+    // Turn just enough to keep you in the shot, then the die. When both cannot fit, the die wins.
+    const up=Math.tan(cam.fov*Math.PI/360)*Q.edge,U=Math.atan(up),A=Math.atan(up*cam.aspect),R=Math.hypot(look.x-eye.x,look.z-eye.z),yaw=v=>Math.atan2(v.x-eye.x,eye.z-v.z);
+    let y=yaw(look),t=Math.atan2(look.y-eye.y,R);y=clamp(y,yaw(ctl)-A,yaw(ctl)+A);
+    if(k){const d=new V(...w),b=yaw(d),e=Math.atan2(d.y-eye.y,Math.hypot(d.x-eye.x,d.z-eye.z));y=clamp(y,b-A,b+A);t=clamp(t,e-U,e+U)}
+    look.set(eye.x+Math.sin(y)*R,eye.y+Math.tan(t)*R,eye.z-Math.cos(y)*R)}
   else if(shoulder()){
     // Swap shoulders only between plays, and only once he is clearly across the middle.
     if(CAM.side)want=CAM.side;else if(st!=='fly'&&st!=='leap'&&Math.abs(ctl.x)>.9)want=ctl.x>0?-1:1;
@@ -1227,7 +1244,7 @@ const q=Math.max(0,Math.min(1,1-(rp.end-rp.at)/.6)),e=q*q*(3-2*q); // wide from 
 }
 let last=0;const loop=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!paused)tick(mode==='learn'&&turn&&S&&S.first&&!S.done?dt*.55:dt);draw(dt);if(vs)vsSend(dt);requestAnimationFrame(loop)};
 const start=d=>{if(d&&d.mode&&d.mode!=='learn'&&d.st!=='menu'){mode=d.mode;leg=d.leg||0;goal=d.goal||11;sets=d.sets||1;me=d.me;them=d.them;turn=d.turn;stats=d.stats;$('menu').hidden=true;next()}else paint();requestAnimationFrame(loop)};
-window.dieGame={get ears(){return{heard:plays,on:Object.keys(on),tune,music,sfx,state:ac&&ac.state,bufs:Object.keys(bufs)}},recast:o=>recast(o),get vs(){return vs&&{...vs,seq,foeSet,log,rtt:rtt(),peak:pings.length?Math.max(...pings):0,route}},SW,setLevel,GD,CTL,toss,step,copy,meet,past,CAM,cam,us,bots,CUPS,get s(){return{st,turn,leg,me,them,stats,S,W,H,ctl,lock,bid,heldBy,rp,sets,goal,both,heat,bubs,step5,mode,level,cups,first,die2,joy}},scr};
+window.dieGame={get ears(){return{heard:plays,on:Object.keys(on),tune,music,sfx,state:ac&&ac.state,bufs:Object.keys(bufs)}},recast:o=>recast(o),get vs(){return vs&&{...vs,seq,foeSet,log,rtt:rtt(),peak:pings.length?Math.max(...pings):0,route}},SW,setLevel,GD,WIDE,CTL,toss,step,copy,meet,past,CAM,cam,us,bots,CUPS,get s(){return{st,turn,leg,me,them,stats,S,W,H,ctl,lock,bid,heldBy,rp,sets,goal,both,heat,bubs,step5,mode,level,cups,first,die2,joy,far:farView}},scr};
 const hot=window.claude&&window.claude.hot;
 hot&&hot.snapshot&&hot.snapshot(()=>({mode,me,them,turn,leg,goal,sets,stats,st}));
 hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});

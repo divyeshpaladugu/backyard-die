@@ -17,7 +17,7 @@ const old=get('die-bots')!==null; // the game saved this before counting existed
 let id=get('die-visitor');const fresh=!id;
 if(fresh){id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');put('die-visitor',id);put('die-day1',today());put('die-old',old?1:0);put('die-from',from||(Q.has('join')?'invite':'direct'))}
 const n=k=>+get(k)||0,up=k=>{const v=n(k)+1;put(k,v);return v};
-let visit=n('die-visits'),match=null,done=0,play=0,open=0,touched=Date.now(),late=[];
+let visit=n('die-visits'),match=null,done=0,play=0,wide=0,open=0,touched=Date.now(),late=[];
 
 function post(b){const body=btoa(unescape(encodeURIComponent(JSON.stringify(b))));
   fetch(TO,{method:'POST',headers:{'Content-Type':'text/plain'},body,keepalive:true}).then(r=>{if(r.status>=500)throw 0}).catch(()=>{if(late.length<50)late.push(b)})}
@@ -28,9 +28,9 @@ function arrive(){const last=n('die-seen');if(visit&&Date.now()-last<AWAY)return
   send('visit',{first:visit===1,away_days:last?Math.round((Date.now()-last)/864e4)/10:null,phone:matchMedia('(pointer:coarse)').matches,saves:get('die-visitor')===id})}
 
 const now=()=>{const g=window.dieGame,m=document.getElementById('menu');return g?{s:g.s,on:g.s.st!=='menu'&&(!!g.vs||m.hidden)}:{on:false}};
-function flush(){if(play+open<1)return;const{s}=now(),p={play_s:play,menu_s:open};
-  if(match&&s)Object.assign(p,match,{us:s.me,them:s.them,step:match.kind==='lesson'?s.step5+1:null});play=open=0;send('time',p)}
-setInterval(()=>{if(document.hidden||Date.now()-touched>IDLE)return;now().on?play++:open++;put('die-seen',Date.now());if(play+open>=EVERY)flush()},1000);
+function flush(){if(play+open<1)return;const{s}=now(),p={play_s:play,far_s:wide,menu_s:open}; // far_s: how much of play_s was in the far view
+  if(match&&s)Object.assign(p,match,{us:s.me,them:s.them,step:match.kind==='lesson'?s.step5+1:null});play=wide=open=0;send('time',p)}
+setInterval(()=>{if(document.hidden||Date.now()-touched>IDLE)return;const g=now();if(g.on){play++;if(g.s.far)wide++}else open++;put('die-seen',Date.now());if(play+open>=EVERY)flush()},1000);
 for(const k of['pointerdown','pointermove','keydown'])addEventListener(k,()=>{if(Date.now()-n('die-seen')>=AWAY)arrive();touched=Date.now()},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{touched=Date.now();arrive()}});addEventListener('pagehide',flush);
 

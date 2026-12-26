@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Backyard die prototype</title>
-<meta name="claude:search" content="A playable 3D prototype of a backyard dice-tossing game, played against bots or 1v1 against a friend's phone. The player runs with a thumb joystick, swipes to toss a die over a 10-foot string of lights, with a one-leg jump toss when running, runs behind the bots' throws and taps to reach or dive for the die after an unpredictable bounce. Has matches to 11 or 7, win by 2 over equal sets of throws, swipe spin, tipping cups, slow-motion sink replays and catch practice at real-life speed, in a sunny low-poly yard seen from third person, with an over-the-shoulder view that swaps sides and zooms with the play.">
+<meta name="claude:search" content="A playable 3D prototype of a backyard dice-tossing game, played against bots, 1v1 against a friend's phone, or 2v2 on four phones. The player runs with a thumb joystick, swipes to toss a die over a 10-foot string of lights, with a one-leg jump toss when running, runs behind the bots' throws and taps to reach or dive for the die after an unpredictable bounce. Has matches to 11 or 7, win by 2 over equal sets of throws, swipe spin, tipping cups, slow-motion sink replays and catch practice at real-life speed, in a sunny low-poly yard seen from third person, with an over-the-shoulder view that swaps sides and zooms with the play.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Karla:wght@500;700&display=swap">
 <style>
@@ -22,7 +22,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #call b{display:block;font-size:clamp(34px,10vw,56px)}#call.on{opacity:1}
 #hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(68px + env(safe-area-inset-top));background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;text-align:center;width:max-content;max-width:calc(100% - 32px);pointer-events:none}
 #hint.low{top:auto;bottom:calc(20px + env(safe-area-inset-bottom))}
-#menu{position:fixed;left:0;right:0;bottom:0;background:var(--ply);padding:22px 20px calc(22px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;max-width:560px;margin:auto}
+#menu{position:fixed;left:0;right:0;bottom:0;background:var(--ply);padding:22px 20px calc(22px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;max-width:560px;max-height:100%;overflow-y:auto;margin:auto}
 h1{margin:0 0 8px;font-size:clamp(32px,9vw,44px)}
 #menu p{margin:0 0 14px;font-weight:500}
 #learn{width:100%;margin:0 0 8px;background:#fff8ea}#learn.first{background:var(--red);color:#fff}#learn.first+.go #play{background:var(--ink)}
@@ -31,11 +31,12 @@ h1{margin:0 0 8px;font-size:clamp(32px,9vw,44px)}
 #resume{width:100%;margin:0 0 8px;background:var(--red);color:#fff}
 #resume:not([hidden])~.go #play{background:var(--ink)}
 .go{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.go button{padding:10px 4px}#quick{background:var(--ink);color:#fff}
-#friend{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:8px;align-items:center;margin-top:8px}#friend button,#vsOver button,#vsLive button,#room button{background:var(--ink);color:#fff}
+#friend{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px;align-items:center;margin-top:8px}#friend button,#vsOver button,#vsLive button,#room button{background:var(--ink);color:#fff}
 #room{text-align:center}#code{display:block;font:400 clamp(48px,16vw,72px)/1.1 'Bowlby One',Impact,sans-serif;letter-spacing:.08em}#room form{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 8px}
 #room input{font:400 30px/1 'Bowlby One',Impact,sans-serif;letter-spacing:.15em;text-transform:uppercase;text-align:center;border:3px solid var(--ink);border-radius:12px;background:#fff8ea;color:var(--ink);min-height:56px;width:100%;-webkit-user-select:text;user-select:text}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#menu .hot{background:var(--red)}#menu .plain{background:#fff8ea;color:var(--ink)}#ping{display:block;font-size:12px;line-height:1}
-#aud{display:flex;gap:8px;justify-content:center;margin-top:10px}#aud button{background:none;color:var(--ink);border:2px solid #2b1a1255;min-height:44px;padding:6px 16px;font-size:15px}#aud [aria-pressed=false]{opacity:.55}
+#aud{display:flex;gap:8px;justify-content:center;margin-top:10px}#aud button{flex:1 1 0;white-space:nowrap;background:none;color:var(--ink);border:2px solid #2b1a1255;min-height:44px;padding:6px 4px;font-size:15px}#aud [aria-pressed=false]{opacity:.55}
+#lobby{margin:0 0 8px}#menu #nameIn{font:700 18px/1 Karla,system-ui,sans-serif;letter-spacing:0;text-transform:none;min-height:46px;margin:0 0 8px}#lobby .two{margin:0 0 8px}#room #lobby [data-s]{background:#fff8ea;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#room #lobby [data-s].me{background:var(--ink);color:#fff}#room #lobby [data-s].free{background:none;border:2px dashed #2b1a1266}#go4{width:100%}#go4:disabled{opacity:.45}#room.four #code{font-size:clamp(38px,12vw,54px)}#vsTeams{grid-column:1/-1}
 #play{background:var(--red);color:#fff}#prac{background:var(--blue);color:#fff}
 #pad{position:fixed;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,54px);gap:6px;background:var(--ink);color:#fff;padding:8px;border-radius:14px;text-align:center}
 #pad span{grid-column:1/-1}#pad button{padding:0;min-height:50px;background:#fff8ea;color:var(--ink);font-size:22px}#pad [aria-pressed=true]{background:var(--red);color:#fff}
@@ -44,6 +45,7 @@ h1{margin:0 0 8px;font-size:clamp(32px,9vw,44px)}
 .said{position:fixed;left:0;top:0;padding:7px 13px;border-radius:12px;border:2.5px solid var(--ink);background:#fff8ea;white-space:nowrap;pointer-events:none;will-change:transform}#mine{left:auto;right:14px;top:calc(122px + env(safe-area-inset-top));background:var(--red);color:#fff}#theirs:not(.free):after{content:'';position:absolute;left:var(--tip,50%);bottom:-8px;width:11px;height:11px;margin-left:-5px;background:inherit;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 .vs #hint:not(.low){left:calc(50% - 31px);max-width:calc(100% - 90px)}
 [hidden]{display:none!important}
+body.lefty #pad{right:auto;left:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <canvas id="gl"></canvas><canvas id="fx" aria-label="Game table"></canvas>
@@ -61,11 +63,11 @@ h1{margin:0 0 8px;font-size:clamp(32px,9vw,44px)}
 <button id="resume" hidden>Resume match</button>
 <button id="learn">Learn it in 30 seconds</button>
 <div class="go"><button id="play">Play to 11</button><button id="quick">Quick to 7</button><button id="prac">Just catch</button></div>
-<div id="friend"><span>1v1 a friend</span><button id="hostB">Host</button><button id="joinB">Join</button></div></div>
-<div id="room" hidden><b id="code" hidden></b><p id="roomMsg" role="status"></p><form id="joinF" hidden><input id="codeIn" aria-label="Room code" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="hot">Join</button></form><div class="two"><button id="share" class="hot">Send the link</button><button id="roomX" class="plain">Back</button></div></div>
+<div id="friend"><span>Friends</span><button id="hostB">1v1</button><button id="host4B">2v2</button><button id="joinB">Join</button></div></div>
+<div id="room" hidden><b id="code" hidden></b><p id="roomMsg" role="status"></p><form id="joinF" hidden><input id="codeIn" aria-label="Room code" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="hot">Join</button></form><div id="lobby" hidden><input id="nameIn" aria-label="Your name" placeholder="Your name" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false"><div class="two"><span>Team 1</span><span>Team 2</span><button data-s="0"></button><button data-s="2"></button><button data-s="1"></button><button data-s="3"></button></div><button id="go4" class="hot">Start</button></div><div class="two"><button id="share" class="hot">Send the link</button><button id="roomX" class="plain">Back</button></div></div>
 <div id="vsLive" class="two" hidden><button id="vsKeep" class="hot">Keep playing</button><button id="vsQuit">Leave match</button></div>
-<div id="vsOver" class="two" hidden><button id="vsAgain" class="hot">Rematch</button><button id="vsDone">Leave</button></div>
-<div id="aud"><button id="musB"></button><button id="sfxB"></button></div>
+<div id="vsOver" class="two" hidden><button id="vsAgain" class="hot">Rematch</button><button id="vsDone">Leave</button><button id="vsTeams" class="plain" hidden>Change teams</button></div>
+<div id="aud"><button id="musB"></button><button id="sfxB"></button><button id="leftB"></button></div>
 </section>
 <div id="chat" role="group" aria-label="Quick chat" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -203,7 +205,7 @@ const tilt=t=>t<TIP?1.38*Math.sin(t/TIP*Math.PI/2):t<DOWN?1.38:1.38*Math.max(0,.
 // How the body is held through a dive, from 0 to 1 each: laid out in the air, flat on the grass, pushing back up.
 const diving=v=>{const up=ease((v.t-DOWN+.12)/.3)*(1-ease((v.t-UPT+.16)/.16));return{air:ease(v.t/.16)*(1-ease((v.t-.36)/.2)),flat:ease((v.t-.36)/.2)*(1-ease((v.t-DOWN+.12)/.3)),up}};
 function dive(p,w,t){const dx=w[0]-p.x,dz=w[2]-p.z,D=Math.hypot(dx,dz)||1,need=Math.min(D,DIVE)-ARM*.9;
-  if(vs&&us.includes(p))send({k:'dive',i:us.indexOf(p),x:p.x,z:p.z,w:[...w],t});
+  if(vs&&us.includes(p)&&(both||p===ctl))send({k:'dive',i:us.indexOf(p),x:p.x,z:p.z,w:[...w],t});
   p.dv={t:0,dx:dx/D,dz:dz/D,v:Math.max(2,Math.min(12,(need-3.98*Math.sin(tilt(t)))/t))};play('toss',.45,.75)}
 const blocked=(x,z)=>Math.abs(x)<2.4&&Math.abs(z)<4.35;
 // Players are solid. Whoever is moving gives way, and they slide around each other instead of passing through.
@@ -468,8 +470,8 @@ const showHeat=()=>{$('heat').className=hot3()?'hot':'';[...$('heat').children].
 const heatUp=()=>{if(mode==='learn')return;heat=Math.min(5,heat+1);showHeat();if(heat===3)$('c2').textContent+='. Heating up!';if(heat===5)$('c2').textContent+='. On fire!'};
 const cool=()=>{if(heat){heat=0;showHeat()}};
 // The lesson: five short steps played with the real controls.
-// You control both teammates. The computer-teammate code (both=false) is kept for a later 2v2 mode.
-const both=true;let lead=null;try{localStorage.removeItem('die-ctl')}catch(e){}
+// both: you control both teammates. It is off in a 2v2, where your teammate is on another phone.
+let both=true,lead=null;try{localStorage.removeItem('die-ctl')}catch(e){}
 let step5=0,passed=false;const LESSON=['Drag your left thumb to run to the yellow ring','Swipe up on the right side to toss the die','Now run at the table and swipe while you are moving','Their toss. Get behind the die and tap it when it drops off the edge','Last one. Swipe up to kick it to your other player'];
 let learned=false;try{learned=localStorage.getItem('die-learned')==='1'}catch(e){}$('learn').className=learned?'':'first';
 let bid=0,goal=11,sets=1,rp=null,rec=[],clock=0,first=null,shift=new V();
@@ -514,11 +516,11 @@ let callT;const call=(a,b='',ms=1500)=>{$('c1').textContent=a;$('c2').textConten
 const hint=t=>{$('hint').classList.toggle('low',!!t&&t.startsWith('Replay'));$('hint').hidden=!t;$('hint').textContent=t||''};
 const foes=()=>vs?'They':'Bots';
 const paint=()=>{const c=mode==='catch';$('s1').firstChild.textContent=c?'Caught ':'You ';$('s2').firstChild.textContent=c?'Thrown ':vs?'Them ':'Bots ';$('n1').textContent=c?stats.got:me;$('n2').textContent=c?stats.seen:them;$('s3').textContent=c?'':'Set '+sets;$('s3').style.display=c?'none':'';$('score').style.visibility=mode==='learn'?'hidden':st==='menu'&&!me&&!them&&!stats.seen?'hidden':''};
-function menu(t,m){paused=false;if(playing())setTune('menu');$('resume').hidden=true;$('heat').hidden=true;ringTo.visible=false;bubs=[];rp=null;st='menu';S=null;first=null;pend=null;kq=0;$('pad').hidden=true;$('menu').hidden=false;view(vs?'vsOver':'solo');if(t){$('ttl').textContent=t;$('msg').textContent=m}hint();[...us,...bots].forEach(p=>idle(p));paint()}
+function menu(t,m){paused=false;if(playing())setTune('menu');$('resume').hidden=true;$('heat').hidden=true;ringTo.visible=false;bubs=[];rp=null;st='menu';S=null;first=null;pend=null;kq=0;$('pad').hidden=true;$('menu').hidden=false;view(vs?'vsOver':'solo');$('vsTeams').hidden=!four();if(t){$('ttl').textContent=t;$('msg').textContent=m}hint();[...us,...bots].forEach(p=>idle(p));paint()}
 const view=v=>['solo','room','vsLive','vsOver'].forEach(i=>$(i).hidden=i!==v); // which part of the menu shows
 let home=0; // which team tosses first in a set
-function begin(m,g,t0=0,order){recast(order);heat=0;showHeat();bubs=[];$('heat').hidden=m==='learn';paused=false;$('resume').hidden=true;goal=g||11;sets=1;rp=null;rec=[];sound();setTune('match');
-  mode=m;me=them=0;turn=home=t0;leg=0;S=null;heldBy=null;stats={seen:0,got:0,sink:0};markOn=false;$('menu').hidden=true;if(m==='catch')ctl.tz=8.4;next()}
+function begin(m,g,t0=0,order,from){recast(order);heat=0;showHeat();bubs=[];$('heat').hidden=m==='learn';paused=false;$('resume').hidden=true;goal=g||11;sets=1;rp=null;rec=[];sound();setTune('match');
+  mode=m;me=them=0;turn=home=t0;leg=0;S=null;heldBy=null;stats={seen:0,got:0,sink:0};markOn=false;$('menu').hidden=true;if(m==='catch')ctl.tz=8.4;if(from)({me,them,turn,leg,sets}=from);next()}
 $('play').onclick=()=>begin('match',11);$('quick').onclick=()=>begin('match',7);$('learn').onclick=()=>{step5=0;passed=false;begin('learn')};$('prac').onclick=()=>begin('catch');
 // The menu pauses a match, so the camera can be changed without losing the game.
 let paused=false;const pause=v=>{if(vs){view('vsLive');$('menu').hidden=!v;if(v){$('ttl').textContent='Menu';$('msg').textContent='The match keeps going while this is open.'}return}
@@ -529,26 +531,26 @@ const restSpot=()=>S&&S.done==='sink'?new V(CUPS[S.cup][0],T+.16+(CH-.1)*.6,CUPS
 function next(){
   if(mode==='catch')turn=1;
   if(mode==='learn'){leg=0;turn=step5>2?1:0;if(step5>4){learned=true;try{localStorage.setItem('die-learned','1')}catch(e){}$('learn').className='';ringTo.visible=false;menu('You are ready','Two extras: curve your swipe to spin the die, and if your toss stays on the table, call its number to throw again.');return}}
-  const again=S&&S.dir<0&&!turn&&!leg,got=turn||leg||again?null:heldBy&&us.includes(heldBy[0])?heldBy[0]:us.find(p=>p.hold>=0)||null; // your guy already holding a die throws first
-  if(mode==='learn')ctl=lead=us[1];else if(!turn){if(!leg&&!again)lead=got||us[1];ctl=leg?partner(lead):lead}
+  const again=S&&S.dir<0&&!turn&&!leg,up=four()?whoTosses():null,got=up?up===ctl&&!leg&&(heldBy&&heldBy[0]===ctl||ctl.hold>=0)?ctl:null:turn||leg||again?null:heldBy&&us.includes(heldBy[0])?heldBy[0]:us.find(p=>p.hold>=0)||null; // your guy already holding a die throws first
+  if(mode==='learn')ctl=lead=us[1];else if(!turn&&!up){if(!leg&&!again)lead=got||us[1];ctl=leg?partner(lead):lead}
   const kept=got&&got===ctl?heldBy&&heldBy[0]===got?heldBy[1]:got.hold:-1,was=restSpot(),was2=die2.position.clone();
   if(!leg){first=null;for(const p of[...us,...bots])p.hold=-1}
-  [partner(ctl),...bots,...(both&&turn&&!joy&&!ctl.dv?[ctl]:[])].forEach(p=>idle(p,turn===1));ctl.grab=null;ctl.crT=0;if(kept<0)rest(ctl);S=null;bid=0;hold=null;pend=null;kq=0;for(const c of cups){c.userData.goal=0;if(!c.userData.j)c.userData.lvl=1}heldBy=null;swipe=null;plan=null;tries=0;lock=0;leap=null;
+  [partner(ctl),...bots,...((both||up)&&turn&&!joy&&!ctl.dv?[ctl]:[])].forEach(p=>idle(p,turn===1));ctl.grab=null;ctl.crT=0;if(kept<0)rest(ctl);S=null;bid=0;hold=null;pend=null;kq=0;for(const c of cups){c.userData.goal=0;if(!c.userData.j)c.userData.lvl=1}heldBy=null;swipe=null;plan=null;tries=0;lock=0;leap=null;
   if(mode==='match'&&turn===home&&!leg&&Math.max(me,them)>=goal&&Math.abs(me-them)>=2){const w=me>them;if(vs)vs.over=true;play('lick',.8);if(w)play('cheer',.8);setTune('menu',1700);menu(w?'You win '+me+'–'+them:foes()+' win '+them+'–'+me,`${sets-1} sets each. You caught ${stats.got} of ${stats.seen} throws on your side and sank ${stats.sink}.${w||vs?'':' Try Just catch to warm up.'}`);if(vs)vsReport();return}
   if(mode==='match'&&Math.max(me,them)>=goal-3&&tune==='match'&&!LOOPS.point.file)setTune('point'); // a sink could win it from here: the music picks up and stays up
   // Both teammates toss before the other side goes: you, your teammate, then each of them.
-  const you=!turn&&(both||!leg),p=turn?bots[leg]:you?ctl:partner(ctl);heldBy=[p,!leg&&you&&kept>=0?kept:p.hold>=0?p.hold:p.x>0?0:1];
+  const you=up?up===ctl:!turn&&(both||!leg),p=up||(turn?bots[leg]:you?ctl:partner(ctl));yours=you;heldBy=[p,!leg&&you&&kept>=0?kept:p.hold>=0?p.hold:p.x>0?0:1];
   // Two dice: the partner holds the second one, and after the first toss it stays wherever it ended up.
   if(!leg){const q=turn?bots[1]:partner(p);q.hold=q.x>0?0:1;first={p:q,arm:q.hold};rest(q);shift.copy(was).sub(palm(...heldBy))}
   else if(swapDice){die2.position.copy(was);die2.quaternion.copy(die.quaternion);die2.scale.copy(die.scale);shift.copy(was2).sub(palm(...heldBy));p.hold=-1;
     if(first&&first.pick){ // it died on the table: the side that just defended picks it up
-      const q=turn?partner(ctl):near(bots,die2.position.toArray());q.hold=q.x>0?0:1;first={p:q,arm:q.hold,fly:.55};rest(q)}}
+      const q=up?turn?us[1]:foe(1):turn?partner(ctl):near(bots,die2.position.toArray());q.hold=q.x>0?0:1;first={p:q,arm:q.hold,fly:.55};rest(q)}}
   swapDice=false;
-  if(vs)seq++;wind=vs&&turn?0:Math.random()<.22?(Math.random()<.5?-1:1)*(.4+.6*Math.random()):0;
+  if(vs)seq++;wind=vs&&!you?0:Math.random()<.22?(Math.random()<.5?-1:1)*(.4+.6*Math.random()):0;
   const gust=wind?`Breeze ${Math.round(Math.abs(wind)*9)} mph ${wind>0?'to the right →':'← to the left'}`:'';
-  if(!you){st='wind';const j=!vs&&Math.random()<(turn?BOT[level].run:.5);leap=j?{bot:true}:null;wait=j?1.95:1;if(mode==='learn'){leap=null;wait=1.4;wind=0}hint([turn?mode==='catch'?'':(me>=goal&&me-them>=2?(leg?'Last toss to stay alive':'They get their last two'):leg?'Second toss, stay ready':'Their first toss'):'Your teammate throws',gust].filter(Boolean).join('. ')||(stats.seen<2?'Tap the die to catch it. Too far? Swipe up to kick.':''))}
-  else{st='aim';if(!p.dv&&(p.z<4.6||Math.abs(p.x)>4.6)){p.drv=false;p.tz=Math.max(4.7,p.z);p.tx=Math.max(-4.6,Math.min(4.6,p.x))}hint(gust||(me+them<4?leg?'Now toss with your other player':'Swipe up to toss. Run first for a jump toss.':''))}
-  if(mode==='learn'){hint((step5+1)+' of 5. '+LESSON[step5]);if(step5===3||step5===4){ctl.drv=false;ctl.tx=2.6;ctl.tz=7.6}}
+  if(!you){st='wind';const j=!vs&&Math.random()<(turn?BOT[level].run:.5);leap=j?{bot:true}:null;wait=j?1.95:1;if(mode==='learn'){leap=null;wait=1.4;wind=0}hint([turn?mode==='catch'?'':(me>=goal&&me-them>=2?(leg?'Last toss to stay alive':'They get their last two'):up?nameOf(up)+' is tossing':leg?'Second toss, stay ready':'Their first toss'):up?nameOf(up)+' is tossing':'Your teammate throws',gust].filter(Boolean).join('. ')||(stats.seen<2?'Tap the die to catch it. Too far? Swipe up to kick.':''))}
+  else{st='aim';if(!p.dv&&(p.z<4.6||Math.abs(p.x)>4.6)){p.drv=false;p.tz=Math.max(4.7,p.z);p.tx=Math.max(-4.6,Math.min(4.6,p.x))}if(up)buzz(20);hint(up?['Your toss',gust||(me+them<4?'Swipe up. Run first for a jump toss':'')].filter(Boolean).join('. '):gust||(me+them<4?leg?'Now toss with your other player':'Swipe up to toss. Run first for a jump toss.':''))}
+  if(mode==='learn'){hint((step5+1)+' of 5. '+hand(LESSON[step5]));if(step5===3||step5===4){ctl.drv=false;ctl.tx=2.6;ctl.tz=7.6}}
   ringTo.visible=mode==='learn'&&step5===0;ringTo.position.set(.5,.06,5.7);
   paint();if(vs)vsNext();
 }
@@ -575,15 +577,16 @@ function botThrow(){let l;if(Math.random()<(turn?BOT[level].cup:.38)){const c=CU
   const slip=mode==='match'&&Math.random()<.02;if(slip)l=[(Math.random()<.5?-1:1)*1.62+gauss()*.3,3.6+gauss()*.3];
   launch([Math.max(-1.9,Math.min(1.9,l[0])),Math.max(.5,Math.min(3.9,l[1]))*(turn?1:-1)*(slip?-1:1)],Math.random()<.04?9.2:10.6+Math.random()*3,!!leap)}
 function score(n,a,b){if(mode==='match'){turn?them+=n:me+=n}paint();call(a,b);finish(1.7)}
-function finish(t){st='rest';wait=vs?Math.min(t,1.3):t;hint();after=()=>{if(mode==='learn'){if(passed){step5++;passed=false}next();return}if(leg){leg=0;turn=1-turn;if(turn===home)sets++}else{leg=1;swapDice=true}next()}}
+function finish(t){open4=false;st='rest';wait=vs?Math.min(t,1.3):t;hint();after=()=>{if(mode==='learn'){if(passed){step5++;passed=false}next();return}if(leg){leg=0;turn=1-turn;if(turn===home)sets++}else{leg=1;swapDice=true}next()}}
 function caught(p,byMe){let S0='';if(vs&&byMe)send({k:'got',seq,t:S.t,i:us.indexOf(p),arm:p.grab?p.grab.arm:0});
   for(const q of[...us,...bots])if(q!==p&&!q.grab)rest(q);
   const w=[...S.p],G=p.grab,dove=!!p.dv,arm=G?G.arm:nearer(p,new V(...w)),K=S.kicked;freeHand(p,arm);heldBy=[p,arm];p.got=dove?null:{arm,t:0,at:new V(...w),how:G&&G.how||'scoop'};shift.copy(p.got?p.got.at:palm(p,arm)).sub(palm(p,arm));p.grab=null;p.crT=0;
   if(!leg){p.hold=arm;first={p,arm}}
   p.arms[arm].to.set(p.arms[arm].s*(dove?.4:.5),dove?5.6:3.75,p.face*(dove?.1:1.15));S=null;play('catch',.85);
-  if(K){const mineK=K===ctl||byMe;if(both&&turn)S0='Kicked it with one, caught it with the other';if(turn&&mineK){stats.seen++;stats.got++}paint();call(turn?'Kick save!':foes()+' kick-saved it',turn?byMe?S0||'He kicked it, you caught it':'You kicked it, he caught it':'One kicked, the other caught');finish(turn&&byMe?1.1:1.6);if(turn&&mineK){heatUp();buzz([25,40,45])}if(mode==='learn'&&step5===3&&byMe)passed=true;return}
-  if(byMe){stats.seen++;stats.got++;paint();call('Caught!',dove?'Full-out dive':tries?'Off the bobble':'Clean one-hander');heatUp();buzz(35);if(mode==='learn'&&step5===3)passed=true;finish(dove?1.25:.85);return}
-  else if(turn)call('Teammate got it',dove?'Laid out for it':'He had that side');
+  if(vs&&vs.four){vs.got[leg]=turn?us.indexOf(p):1-bots.indexOf(p)}
+  if(K){const mineK=K===ctl||byMe;if(four()&&turn)S0=`${byMe?nameOf(partner(ctl)):'You'} kicked it, ${byMe?'you':nameOf(p)} caught it`;if(both&&turn)S0='Kicked it with one, caught it with the other';if(turn&&mineK){stats.seen++;stats.got++}paint();call(turn?'Kick save!':foes()+' kick-saved it',turn?S0||(byMe?'He kicked it, you caught it':'You kicked it, he caught it'):'One kicked, the other caught');finish(turn&&byMe?1.1:1.6);open4=byMe&&four();if(turn&&mineK){heatUp();buzz([25,40,45])}if(mode==='learn'&&step5===3&&byMe)passed=true;return}
+  if(byMe){stats.seen++;stats.got++;paint();call('Caught!',dove?'Full-out dive':tries?'Off the bobble':'Clean one-hander');heatUp();buzz(35);if(mode==='learn'&&step5===3)passed=true;finish(dove?1.25:.85);open4=four();return}
+  else if(turn)call(four()?nameOf(p)+' got it':'Teammate got it',dove?'Laid out for it':four()?'':'He had that side');
   else call(foes()+' caught it',dove?'With a dive':'Try a corner, or hit a cup');finish(1.6)}
 // A tap sends your player's real hand to where the die will be. The catch only counts if the hand gets there.
 let pend=null,kq=0,touch=null;
@@ -593,10 +596,11 @@ function grab(x,y,sure){
   if(st!=='fly'||!turn||!S||S.done||lock>0||ctl.grab)return;
   if(!S.first){ // a tap while it is still in the air is a call, so your teammate stays off it
     if(both&&mode!=='learn'){switchTo(partner(ctl),'tap');return}
+    if(four()){if(!S.called){S.called=true;say(ctl,'Mine!');send({k:'mine'});noise.tick();buzz(15)}return}
     if(mode==='match'&&!S.called){S.called=true;S.claim='you';say(ctl,'Mine!');const m=partner(ctl);if(m!==S.by){m.tx=m.hx;m.tz=7.4;say(m,'Yours!',.9)}noise.tick();buzz(15)}
     else if(mode==='learn')call('Too early','Wait for it to bounce',800);return}
   if(!S.ok)return;
-  if(S.kicked===ctl){lock=.15;call('Not yours','You kicked it, he has to catch',700);return}
+  if(S.kicked===ctl){lock=.15;call('Not yours',four()?'You kicked it, they have to catch':'You kicked it, he has to catch',700);return}
   if(!past(S.p)){lock=.25;call('Over the table','You can only grab it past the edge',700);return}
   const p=ctl,ahead=w=>{const q=p.g.quaternion,f=new V(0,0,p.face).applyQuaternion(q);return p.dv?1:(w[0]-p.x)*f.x+(w[2]-p.z)*f.z};
   if(ahead(S.p)<-.4){lock=.2;call('Behind you','Get back behind it',800);return}
@@ -644,10 +648,11 @@ function boot(p,off){S.from=[p.x,p.z];const mineBoot=both&&p===ctl;if(mineBoot)s
   if(vs)bump('kick');
   if(o===ctl){S.mine=true;call(mineBoot?'Good kick!':'Kicked to you!',mineBoot?'Now catch it with your other player':'Only you can catch it',1100)}
   else{if(p===ctl){S.mine=true;call('Good kick!','Your teammate has to catch it',900)}
+    if(vs)return; // a real person on another phone goes for it
     const m=meet(S);if(!m.done){const d=Math.hypot(o.x-m.p[0],o.z-m.p[2]);plan={who:o,t:m.t,at:[...m.p],get:d<8&&Math.random()<.76-.07*d};o.sp=11;o.tx=m.p[0]+(o.x>m.p[0]?.9:-.9);o.tz=m.p[2]+(o.face<0?.6:-.6)}}}
 const KICK=3.7; // feet: how far a lunging kick reaches
 function wantKick(){pend=null;if(st!=='fly'||!turn||!S||S.done||ctl.dv||ctl.kick)return;
-  if(S.kicked){call('One kick only',S.kicked===ctl?'He has to catch it':'Catch this one',600);return}
+  if(S.kicked){call('One kick only',S.kicked===ctl?four()?'Your teammate has to catch it':'He has to catch it':'Catch this one',600);return}
   if(ctl.grab){ctl.grab=null;ctl.crT=0;rest(ctl)}lock=0;kq=.32;tryKick(0)}
 function tryKick(dt){ // keep the swipe alive for a moment, so a slightly early one still works
   if(kq<=0)return;const p=ctl;if(st!=='fly'||!S||S.done||S.kicked||p.dv){kq=0;return}
@@ -679,7 +684,7 @@ function feel(dt,was){ // is the hand on the die?
   if(G.t>G.T+.16){p.grab=null;p.crT=0;rest(p);lock=.08;if(S&&!S.done&&st==='fly'){S.why=whyOf(G);call(G.far?'Too far':'Missed',S.why,800)}}
 }
 // The die bounces off a body like it would in the yard, and it stays alive.
-function bodies(){for(const p of us){if(p.dv||S.bod>2)continue;const x=S.p[0]-p.x,z=S.p[2]-p.z,q=Math.hypot(x,z)||.01;
+function bodies(){for(const p of us){if(p.dv||S.bod>2||!both&&vs&&p!==ctl)continue;const x=S.p[0]-p.x,z=S.p[2]-p.z,q=Math.hypot(x,z)||.01;
   if(q<.6&&S.p[1]>.3&&S.p[1]<5&&S.v[0]*x+S.v[2]*z<0){const n=(S.v[0]*x+S.v[2]*z)/q;S.v[0]=(S.v[0]-1.5*n*x/q)*.6;S.v[2]=(S.v[2]-1.5*n*z/q)*.6;S.v[1]=S.v[1]*.35+3.2;S.bod=(S.bod||0)+1;S.touch=p;if(vs)bump('body');play('catch',.5,.7);call('Off the body','Still alive',600);if(plan&&turn)plan=null}}}
 const near=(a,p)=>Math.hypot(a[0].x-p[0],a[0].z-p[2])<Math.hypot(a[1].x-p[0],a[1].z-p[2])?a[0]:a[1];
 function settle(dt){if(vs&&!vsSettle(dt))return;if(S.done==='sink')plunk(S.cup);resolve()}
@@ -699,7 +704,7 @@ function resolve(){
   else{
     const who=s.by===ctl?'You':us.includes(s.by)?'Your teammate':'They',hit=bid&&bid===s.face;
     score(0,hit?(s.by===ctl?'Called it!':who+' called it'):'It stayed on a '+s.face,hit?`It is a ${s.face}. ${s.by===ctl?'Throw again':'Another throw'}`:bid?who+' called '+bid+', no rethrow':'No call, no points');
-    if(hit){after=next;play('lick',.5)}
+    if(hit){after=next;if(vs)vs.again=true;play('lick',.5)}
   }
   if(s.by===ctl){if(n>0){heatUp();buzz(n===3?[60,50,120]:30)}else if(!s.ok||own)cool()}
   if(turn&&s.mine&&(n===1||n===2)){cool();buzz(12)}
@@ -709,15 +714,20 @@ function resolve(){
 
 /* ---------- input ---------- */
 const fx=$('fx'),c2=fx.getContext('2d');
-const stick=()=>({x:Math.min(84,W*.21),y:H-112,r:54});
-// The joystick starts wherever the left thumb lands. near: a touch this close to a loose die is always a catch, even on the joystick side.
+const flag=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}},setFlag=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
+let lefty=flag('die-lefty'),knowsJoy=flag('die-joy'); // knowsJoy: has run with the joystick before, so it only shows under the thumb from now on
+const setLefty=v=>{lefty=v;joy=null;document.body.classList.toggle('lefty',v);$('leftB').textContent=v?'Lefty on':'Lefty off';$('leftB').setAttribute('aria-pressed',v)};setLefty(lefty);$('leftB').onclick=()=>{setLefty(!lefty);setFlag('die-lefty',lefty)};
+const hand=t=>lefty?t.replace(/\b(left|right)\b/g,w=>w==='left'?'right':'left'):t; // the lesson's words, for whichever hand
+const teachJoy=()=>mode==='learn'&&step5===0;
+const stick=()=>({x:lefty?W-Math.min(84,W*.21):Math.min(84,W*.21),y:H-112,r:54});
+// The joystick starts wherever the running thumb lands: left, or right for a lefty. near: a touch this close to a loose die is always a catch, even on the joystick side.
 const CTL={near:70};
 const base=()=>joy?{x:joy.cx,y:joy.cy,r:54}:stick();
 const loose=()=>turn&&st==='fly'&&S&&S.first&&S.ok&&!S.done;
 const letGo=e=>{const j=joy;joy=null;if(loose()&&e&&e.timeStamp-j.t<240&&j.sy-e.clientY>45&&j.sy-e.clientY>Math.abs(e.clientX-j.sx))wantKick()}; // a quick flick up with the left thumb kicks too
-const steer=(x,y)=>{const c=base(),dx=(x-c.x)/c.r,dy=(y-c.y)/c.r,q=Math.max(1,Math.hypot(dx,dy));joy.x=dx/q;joy.y=dy/q};
+const steer=(x,y)=>{const c=base(),dx=(x-c.x)/c.r,dy=(y-c.y)/c.r,q=Math.max(1,Math.hypot(dx,dy));joy.x=dx/q;joy.y=dy/q;if(!knowsJoy&&q>=1&&!teachJoy()){knowsJoy=true;setFlag('die-joy',true)}};
 fx.onpointerdown=e=>{e.preventDefault();if(st==='menu'||paused||vs&&!$('menu').hidden)return;if(rp){if(rp.hold||rp.i>8)endReplay();return}try{fx.setPointerCapture(e.pointerId)}catch(_){}
-  const x=e.clientX,y=e.clientY,c=stick(),die_=turn&&S&&S.first?scr(S.p):null,onDie=die_&&!S.done&&Math.hypot(die_.x-x,die_.y-y)<CTL.near,zone=x<W*.5&&y>H*.28;
+  const x=e.clientX,y=e.clientY,c=stick(),die_=turn&&S&&S.first?scr(S.p):null,onDie=die_&&!S.done&&Math.hypot(die_.x-x,die_.y-y)<CTL.near,zone=(lefty?x>W*.5:x<W*.5)&&y>H*.28;
   if(!joy&&!onDie&&zone){joy={id:e.pointerId,x:0,y:0,cx:x,cy:y,sx:x,sy:y,t:e.timeStamp};steer(x,y);return}
   if(turn){if(touch)return;touch={id:e.pointerId,x,y,t:e.timeStamp};grab(x,y);return}
   if(!swipe&&st==='aim'){const q={x,y,t:e.timeStamp};swipe={id:e.pointerId,a:q,pts:[q]}}};
@@ -728,7 +738,7 @@ fx.onpointerup=e=>{if(joy&&e.pointerId===joy.id){letGo(e);return}
   if(touch&&e.pointerId===touch.id){touch=null;if(pend){const q=pend;pend=null;grab(q.x,q.y,true)}return}
   if(!swipe||e.pointerId!==swipe.id)return;const s=swipe,q={x:e.clientX,y:e.clientY,t:e.timeStamp};swipe=null;
   if(st!=='aim')return;
-  if(mode==='learn'&&step5===0){hint('First, drag your left thumb to run to the yellow ring');return}
+  if(mode==='learn'&&step5===0){hint(hand('First, drag your left thumb to run to the yellow ring'));return}
   const dy=s.a.y-q.y,dx=q.x-s.a.x;if(dy<Math.max(40,H*.07)){hint('Swipe up, a bit longer');return}
   if(ctl.dv||ctl.z<4.4){hint(ctl.dv?'Get up first':'Get behind the table first');return}
   const o=s.pts.find(p=>q.t-p.t<170)||s.a,sp=Math.max(0,(o.y-q.y)/H)/Math.max(.03,(q.t-o.t)/1000);
@@ -760,26 +770,28 @@ fx.onpointercancel=e=>{if(joy&&joy.id===e.pointerId)joy=null;else{swipe=null;tou
 // The thrower's phone plays the flight slightly slower, just enough for that verdict to arrive in time to be shown.
 // Everything sent is seen from the sender's side of the table, so the receiver turns it around.
 const Q=new URLSearchParams(location.search),LAG=Math.min(1000,+Q.get('lag')||0); // ?lag=80 adds 80 ms each way, to feel a worse connection
+let club=null,yours=false,open4=false; // club: the 2v2 room. yours: this toss is thrown on this phone. open4: you caught it here, and the host has not confirmed it yet
+const four=()=>!!(vs&&vs.four),ours=m=>!!club&&m.f>>1===club.seat>>1;
 let peer=null,conn=null,fast=null,role='',code='',seq=0,foeSet=0,foeBid=null,foeAim=null,evq=[],hold=null,log=[],pings=[],all=[],heard=0,sentAt=0,since=0,told=false,mN=0,mSeen=0,route='',foeSum=null,beat=0,retry=0,due=0;
 const rtt=()=>pings.length?[...pings].sort((a,b)=>a-b)[pings.length>>1]:60,worst=()=>pings.length?Math.max(...pings):60;
 const later=f=>{if(!LAG){f();return}const now=performance.now();due=Math.max(due,now+LAG*(.85+Math.random()*.4));setTimeout(f,due-now)};
-const send=m=>later(()=>{if(conn&&conn.open)conn.send(m)});
-const quick=m=>later(()=>{if(fast&&fast.readyState==='open')fast.send(JSON.stringify(m))});
-const foe=i=>bots[1-i],turned=w=>[-w[0],w[1],-w[2]];
+const send=m=>club&&club.host?hostIn(club.seat,m):later(()=>{if(conn&&conn.open)conn.send(m)});
+const quick=m=>club&&club.host?hostIn(club.seat,m):later(()=>{if(fast&&fast.readyState==='open')fast.send(JSON.stringify(m))});
+const foe=i=>bots[1-i];
 const SENT=['p','v','dir','h','wind','eng','rq','tip','kick','spin','seed','first','ok','cup','done','t','hits','set','face','skid','shot','jump'];
-function pack(){const c=copy(S),o={touch:S.touch?1:0,kicked:S.kicked?1:0};if(c.mir)flip(c);for(const f of SENT)if(c[f]!==undefined)o[f]=c[f];return o}
-const unpack=o=>Object.assign(S,o,{touch:o.touch?bots[0]:null,kicked:o.kicked?bots[0]:null,stay:undefined,hit:null});
-const bump=how=>send({k:'bump',seq,t:S.t,how,s:pack()});
+function pack(){const c=copy(S),o={touch:S.touch?1+Math.max(0,us.indexOf(S.touch)):0,kicked:S.kicked?1+Math.max(0,us.indexOf(S.kicked)):0};if(c.mir)flip(c);for(const f of SENT)if(c[f]!==undefined)o[f]=c[f];return o}
+const unpack=o=>{const by=n=>n?turn?us[n-1]:foe(n-1):null;Object.assign(S,o,{touch:by(o.touch),kicked:by(o.kicked),stay:undefined,hit:null});if(S.mir)flip(S)}; // touch, kicked: which defender, counted from 1
+const bump=how=>{const was=S.ver||'';if(four())S.ver=club.seat+':'+ ++club.n;send({k:'bump',seq,t:S.t,how,s:pack(),base:was,ver:S.ver})};
 function vsNext(){ // both phones just moved on to the same toss
   since=0;told=false;evq=[];
-  if(!turn){send({k:'aim',seq,turn,leg,sets,me,them,i:us.indexOf(ctl),arm:heldBy[1],wind});return}
+  if(yours){send({k:'aim',seq,turn,leg,sets,me,them,i:us.indexOf(ctl),arm:heldBy[1],wind});return}
   if(foeAim&&foeAim.seq===seq)takeAim()}
-function takeAim(){const a=foeAim,p=foe(a.i),arm=1-a.arm,old=palm(...heldBy);foeAim=null;
+function takeAim(){const a=foeAim,m8=ours(a),side=m8?us:bots,p=m8?us[a.i]:foe(a.i),arm=m8?a.arm:1-a.arm,old=palm(...heldBy);foeAim=null;if(m8)[a.me,a.them]=[a.them,a.me];
   if(a.me!==them||a.them!==me||a.leg!==leg){log.push({seq,off:[me,them,leg,a.them,a.me,a.leg]});me=a.them;them=a.me;leg=a.leg;paint()} // should never happen
-  for(const b of bots)b.hold=-1;heldBy=[p,arm];shift.add(old.sub(palm(p,arm)));wind=-a.wind;
+  for(const b of side)b.hold=-1;heldBy=[p,arm];shift.add(old.sub(palm(p,arm)));wind=m8?a.wind:-a.wind;
   if(!leg){const q=partner(p);q.hold=q.x>0?0:1;first={p:q,arm:q.hold};rest(q)}
-  if(wind)hint(`${leg?'Second toss, stay ready':'Their first toss'}. Breeze ${Math.round(Math.abs(wind)*9)} mph ${wind>0?'to the right →':'← to the left'}`)}
-function vsToss(){const f=S.p[1],t=(Math.sqrt(2*(S.h-f)/G)+Math.sqrt(2*(S.h-T-R)/G));S.rate=t/(t+Math.min(.45,(rtt()+worst())/2000+.035));send({k:'toss',seq,i:us.indexOf(heldBy[0]),s:pack()})}
+  if(wind)hint(`${four()?nameOf(p)+' is tossing':leg?'Second toss, stay ready':'Their first toss'}. Breeze ${Math.round(Math.abs(wind)*9)} mph ${wind>0?'to the right →':'← to the left'}`)}
+function vsToss(){const f=S.p[1],t=(Math.sqrt(2*(S.h-f)/G)+Math.sqrt(2*(S.h-T-R)/G));S.rate=t/(t+Math.min(four()?.6:.45,four()?wayBack():(rtt()+worst())/2000+.035));send({k:'toss',seq,i:us.indexOf(heldBy[0]),s:pack(),rate:S.rate})}
 function hear(done){ // the defender's phone said what happened to the die: show it when our die gets to that moment
   while(evq.length&&S&&st==='fly'&&(done||evq[0].t<=S.t+1e-6)){const e=evq.shift();
     if(e.k==='bump'){unpack(e.s);if(!S.done)done=false;e.how==='kick'?play('kick',.9):play('catch',.5,e.how==='bobble'?1.3:.7);
@@ -790,67 +802,76 @@ function hear(done){ // the defender's phone said what happened to the die: show
   return false}
 function vsSettle(dt){ // true: this phone may score it now
   if(!turn){S.late=(S.late||0)+dt;hear(true);return false}
+  if(four()){S.late=(S.late||0)+dt;const b=foeBid&&foeBid.seq===seq?foeBid.n:0; // the host scores it once both defenders have missed
+    if(!S.sent&&!(S.done==='table'&&S.ok&&!S.touch&&!(foeBid&&foeBid.seq===seq)&&S.late<2)){S.sent=true;send({k:'miss',seq,t:S.t,ver:S.ver||'',s:pack(),bid:b})}return false}
   if(S.done==='table'&&S.ok&&!S.touch){ // did the thrower call the number?
     if(!(foeBid&&foeBid.seq===seq)&&(S.late=(S.late||0)+dt)<2)return false;bid=foeBid&&foeBid.seq===seq?foeBid.n:0}
   log.push({seq,r:S.done});send({k:'res',seq,t:S.t,s:pack(),bid});return true}
 function vsTick(dt){since+=dt;
-  if(turn&&st==='wind'&&!told&&since>.5&&!ctl.dv){told=true;send({k:'set',seq})}
+  if(!yours&&st==='wind'&&!told&&since>.5&&!ctl.dv){told=true;send({k:'set',seq})}
   if(hold&&st==='aim'&&foeSet>=seq){const f=hold;hold=null;hint();if(!ctl.dv&&ctl.z>=4.4)f()}
-  if(!turn&&S&&S.set>LOCK&&!S.asked){S.asked=true;send({k:'bid',seq,n:bid})}
-  for(const p of bots){const n=p.net;if(p.grab&&p.grab.T&&(p.grab.t+=dt)>p.grab.T+.16){p.grab=null;p.crT=0;rest(p)}
+  if(yours&&S&&S.set>LOCK&&!S.asked){S.asked=true;send({k:'bid',seq,n:bid})}
+  for(const p of four()?[...bots,partner(ctl)]:bots){const n=p.net;if(p.grab&&p.grab.T&&(p.grab.t+=dt)>p.grab.T+.16){p.grab=null;p.crT=0;rest(p)}
     if(!n||p.air||p.dv||p.kick)continue;const x=n[0]+n[2]*.05,z=n[1]+n[3]*.05,d=Math.hypot(x-p.x,z-p.z);if(d>4){p.x=x;p.z=z}p.tx=x;p.tz=z;p.sp=Math.max(1.5,d*14)}
-  const gone=performance.now()-heard;if(gone>3000){vs.quiet=true;hint('Waiting for the other phone')}else if(vs.quiet){vs.quiet=false;hint()}}
-function vsSend(dt){sentAt+=dt;if(sentAt<.033||st==='menu')return;sentAt=0;quick({k:'m',n:++mN,a:us.map(p=>[p.x,p.z,p.vx,p.vz].map(v=>Math.round(v*100)/100))})}
-function onMsg(m){if(!m||!conn)return;heard=performance.now();
-  if(m.k==='p'){send({k:'q',t:m.t});return}
+  const away=four()&&club.off.length?club.off.map(i=>club.names[i]).join(' and '):performance.now()-heard>3000&&!(club&&club.host)?four()?'the host':'the other phone':'';if(away){vs.quiet=true;hint('Waiting for '+away)}else if(vs.quiet){vs.quiet=false;hint()}}
+function vsSend(dt){sentAt+=dt;if(sentAt<.033||st==='menu')return;sentAt=0;quick({k:'m',n:++mN,a:(both?us:[ctl]).map(p=>[p.x,p.z,p.vx,p.vz].map(v=>Math.round(v*100)/100))})}
+function onMsg(m){if(!m||!conn&&!club)return;heard=performance.now();
+  if(m.k==='p'){if(club&&m.lag){club.lag=m.lag;club.off=m.off}send({k:'q',t:m.t});return}
   if(m.k==='q'){const v=performance.now()-m.t;pings.push(v);all.push(v);if(pings.length>9)pings.shift();$('ping').textContent=Math.round(rtt())+' ms';return}
   if(m.k==='hi'){if(m.v!==1)drop('The two phones have different versions','Refresh the page on both, then try again.');else if(role==='host'&&!vs)vsStart(0);return}
+  if(club&&clubMsg(m))return;
   if(m.k==='start'){vsBegin(m.home,m.cast);return}
   if(m.k==='bye'){drop('They left','The other player left the match.');return}
   if(m.k==='full'){drop('That match is full','Two people are already playing with that code.');return}
   if(!vs)return;
   if(m.k==='again'){if(role==='host'&&vs.over)vsStart(1-home);return}
   if(m.k==='sum'){foeSum=m;vsReport(true);return}
-  if(m.k==='chat'){chatHear(m.c);return}
-  if(m.k==='set'){foeSet=Math.max(foeSet,m.seq);return}
+  if(m.k==='chat'){chatHear(m.c,club?seated(m.f):null);return}
+  if(m.k==='set'){if(club){club.set[m.f]=m.seq;foeSet=Math.min(...club.set.filter((_,i)=>i!==club.seat));return}foeSet=Math.max(foeSet,m.seq);return}
   if(m.k==='bid'){foeBid=m;return}
   if(m.k==='aim'){foeAim=m;if(m.seq===seq&&st==='wind')takeAim();return}
+  if(m.k==='m'&&club){if(m.n>(club.seen[m.f]||0)){club.seen[m.f]=m.n;seated(m.f).net=ours(m)?m.a[0]:m.a[0].map(v=>-v)}return}
   if(m.k==='m'){if(m.n>mSeen){mSeen=m.n;m.a.forEach((a,i)=>foe(i).net=a.map(v=>-v))}return}
-  if(m.k==='bump'||m.k==='got'||m.k==='res'){if(m.seq===seq)evq.push(m);return}
-  const p=foe(m.i);
-  if(m.k==='swing'){if(m.seq!==seq||st!=='wind')return;p.toss={t:0,T:m.T,arm:1-m.arm,jump:m.jump};if(m.jump){p.x=-m.x;p.z=-m.z;p.air=AIR;p.cr=.3;p.jx=-m.jx;p.jz=-m.jz;play('toss',.3,.8)}return}
+  if(m.k==='bump'||m.k==='got'||m.k==='res'){if(m.seq===seq){if(turn&&four())ruled(m);else evq.push(m)}return}
+  const m8=ours(m),p=m8?us[m.i]:foe(m.i),A=a=>m8?a:1-a,F=m8?1:-1,turned=w=>[F*w[0],w[1],F*w[2]]; // a teammate sees the table from the same side as you
+  if(m.k==='mine'){say(seated(m.f),'Mine!');return}
+  if(m.k==='swing'){if(m.seq!==seq||st!=='wind')return;p.toss={t:0,T:m.T,arm:A(m.arm),jump:m.jump};if(m.jump){p.x=F*m.x;p.z=F*m.z;p.air=AIR;p.cr=.3;p.jx=F*m.jx;p.jz=F*m.jz;play('toss',.3,.8)}return}
   if(m.k==='toss'){if(m.seq!==seq||st!=='wind')return;
-    S={...m.s,ev:null,hit:null,mir:true,by:p,touch:null,kicked:null};flip(S);heldBy=null;leap=null;plan=null;st='fly';pickDefender();play('toss',.4);return}
-  if(m.k==='grab'){freeHand(p,1-m.arm);p.grab={arm:1-m.arm,t:0,T:m.T,from:palm(p,1-m.arm),to:new V(...turned(m.to)),last:9};p.crT=m.cr;return}
-  if(m.k==='dive'){p.x=-m.x;p.z=-m.z;dive(p,turned(m.w),m.t);return}
-  if(m.k==='swingleg'){p.x=-m.x;p.z=-m.z;swing(p,turned(m.w),m.T);p.kick.vx=-m.vx;p.kick.vz=-m.vz}}
+    S={...m.s,ev:null,hit:null,mir:!m8,by:p,touch:null,kicked:null};if(m8)S.rate=m.rate;else flip(S);heldBy=null;leap=null;plan=null;st='fly';if(both)pickDefender();play('toss',.4);return}
+  if(m.k==='grab'){const arm=A(m.arm);freeHand(p,arm);p.grab={arm,t:0,T:m.T,from:palm(p,arm),to:new V(...turned(m.to)),last:9};p.crT=m.cr;return}
+  if(m.k==='dive'){p.x=F*m.x;p.z=F*m.z;dive(p,turned(m.w),m.t);return}
+  if(m.k==='swingleg'){p.x=F*m.x;p.z=F*m.z;swing(p,turned(m.w),m.T);p.kick.vx=F*m.vx;p.kick.vz=F*m.vz}}
 const vsStart=h=>{const cast=shuffle();send({k:'start',home:1-h,cast:[...cast].reverse()});vsBegin(h,cast)}; // the other phone sees the table turned around
 function vsBegin(h,cast){vs={over:false};seq=foeSet=mSeen=0;foeBid=foeAim=foeSum=null;evq=[];log=[];all=[];told=false;for(const p of bots){p.net=null;p.x=p.hx;p.z=p.hz}
-  $('ping').hidden=false;if(document.activeElement)document.activeElement.blur();begin('match',11,h,cast)}
+  awake();$('ping').hidden=false;if(document.activeElement)document.activeElement.blur();begin('match',11,h,cast)}
+const awake=()=>{if(vs&&!document.hidden&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})};document.addEventListener('visibilitychange',awake); // the screen stays on through a match
 function vsReport(got){ // what the test is for: did lag cost anyone catches?
   if(!got)send({k:'sum',got:stats.got,seen:stats.seen});if(!vs.over||st!=='menu')return;
+  if(four()){$('msg').textContent=[`You caught ${stats.got} of ${stats.seen}`,...club.sums.map((s,i)=>s&&i!==club.seat?`${club.names[i]} ${s.got} of ${s.seen}`:'')].filter(Boolean).join(', ')+`. Lag was ${Math.round(Math.max(...club.lag))} ms at its worst.`;return}
   const s=[...all].sort((a,b)=>a-b),q=f=>Math.round(s[Math.min(s.length-1,Math.floor(s.length*f))]||0);
   $('msg').textContent=`You caught ${stats.got} of ${stats.seen}`+(foeSum?`, they caught ${foeSum.got} of ${foeSum.seen}`:'')+`. Lag was ${q(.5)} ms, ${q(.95)} ms at its worst${route?', '+route:''}.`}
-function drop(t,m){const was=vs,c=conn,p=peer;vs=null;conn=fast=peer=null;role='';clearInterval(beat);clearTimeout(retry);$('ping').hidden=true;try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}
+function drop(t,m){const was=vs,c=conn,p=peer;vs=null;if(club){clearInterval(club.beat);club=null}both=true;open4=false;for(const q of us)q.net=null;conn=fast=peer=null;role='';clearInterval(beat);clearTimeout(retry);$('ping').hidden=true;try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}
   hold=null;if(was)menu(t||'Backyard die',t?m:HOW);else{view('solo');$('ttl').textContent=t||'Backyard die';$('msg').textContent=t?m:HOW}}
-const leave=()=>{try{conn&&conn.open&&conn.send({k:'bye'})}catch(e){}const c=conn,p=peer;conn=peer=null;drop();setTimeout(()=>{try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}},300)};
+const leave=()=>{byeAll();const c=conn,p=peer;conn=peer=null;drop();setTimeout(()=>{try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}},300)};
 const roomSay=t=>$('roomMsg').textContent=t;
-function room(t){$('ttl').textContent=t;$('msg').textContent='';view('room');$('code').hidden=$('share').hidden=$('joinF').hidden=true}
+function room(t){$('ttl').textContent=t;$('msg').textContent='';view('room');$('code').hidden=$('share').hidden=$('joinF').hidden=$('lobby').hidden=true;$('room').classList.remove('four')}
 const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
-const PRE='backyard-die-1v1-',OPT=window.DIE_PEER||{};
+const PRE='backyard-die-1v1-',PRE4='backyard-die-2v2-',is4=c=>c[0]==='2', // a 2v2 code always starts with a 2, so one Join button does both
+  OPT=window.DIE_PEER||{};
+const lost=(t,m)=>{const k=code,back=club&&!club.host;drop(t,m);if(back)tryJoin(k)}; // in a 2v2 your seat is kept, so get back in right away
 function link(c){ // the two phones are connected
-  chatReset();conn=c;heard=performance.now();c.on('data',onMsg);c.on('close',()=>{if(conn===c)drop('Connection lost','The two phones stopped hearing each other.')});
+  if(is4(code))club=newClub(false);chatReset();conn=c;heard=performance.now();c.on('data',onMsg);c.on('close',()=>{if(conn===c)lost('Connection lost','The two phones stopped hearing each other.')});
   try{fast=c.peerConnection.createDataChannel('fast',{negotiated:true,id:900,ordered:false,maxRetransmits:0});fast.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(_){}}}catch(e){fast=null}
-  pings=[];clearTimeout(retry);clearInterval(beat);beat=setInterval(()=>{send({k:'p',t:performance.now()});if(performance.now()-heard>25000)drop('Connection lost','The other phone went quiet for too long.')},500);
+  pings=[];clearTimeout(retry);clearInterval(beat);beat=setInterval(()=>{send({k:'p',t:performance.now()});if(performance.now()-heard>25000)lost('Connection lost','The other phone went quiet for too long.')},500);
   setTimeout(async()=>{try{const s=await c.peerConnection.getStats();let id;s.forEach(x=>{if(x.type==='transport')id=x.selectedCandidatePairId});s.forEach(x=>{if(x.type==='candidate-pair'&&(x.id===id||!id&&x.selected)){const l=s.get(x.localCandidateId),r=s.get(x.remoteCandidateId);route=[l,r].some(y=>y&&y.candidateType==='relay')?'through a relay':'phone to phone'}})}catch(e){}},2500);
-  send({k:'hi',v:1})}
-const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
+  send(club?{k:'hi4',v:1,id:myId,name:myName()}:{k:'hi',v:1})}
+const newCode=()=>{const c=n=>Array.from({length:n},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');if(club)return'2'+c(3);let k=c(4);while(is4(k))k=c(4);return k};
 const NOLINE='Could not reach the matchmaking service. Check your connection and try again.';
 async function host(){sound();role='host';room('Host a match');roomSay('Getting a code…');
   try{await lib()}catch(e){roomSay(NOLINE);return}if(role!=='host')return;code=newCode();openHost()}
-function openHost(){if(role!=='host'||conn)return;const p=peer=new Peer(PRE+code,OPT);
-  p.on('open',()=>{if(peer!==p)return;$('code').textContent=code;$('code').hidden=$('share').hidden=false;roomSay('Your friend taps Join and types this code. The match starts by itself.')});
-  p.on('connection',c=>c.on('open',()=>{if(conn||peer!==p){c.send({k:'full'});setTimeout(()=>c.close(),1500);return}link(c)}));
+function openHost(){if(role!=='host'||conn)return;const p=peer=new Peer((club?PRE4:PRE)+code,OPT);
+  p.on('open',()=>{if(peer!==p)return;if(club){if(!vs)lobby();return}$('code').textContent=code;$('code').hidden=$('share').hidden=false;roomSay('Your friend taps Join and types this code. The match starts by itself.')});
+  p.on('connection',c=>c.on('open',()=>{if(club&&peer===p){greet(c);return}if(conn||peer!==p){c.send({k:'full'});setTimeout(()=>c.close(),1500);return}link(c)}));
   p.on('error',e=>{if(peer!==p||conn)return;if(e.type==='unavailable-id'&&$('code').hidden)code=newCode();else if($('code').hidden)roomSay(NOLINE)});
   watch()}
 // Switching to Messages to text the code puts the page to sleep, so the host keeps its spot by signing back in.
@@ -860,7 +881,7 @@ async function tryJoin(c){code=c.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.
   sound();role='join';room('Joining '+code);roomSay('Looking for the match. Your friend needs to have the game open.');
   try{await lib()}catch(e){roomSay(NOLINE);return}if(role!=='join')return;
   const p=peer=new Peer(OPT),t0=performance.now();let c1=null,found=true;const fail=t=>{if(peer!==p||conn)return;clearTimeout(retry);peer=null;p.destroy();room('Join a match');$('joinF').hidden=false;$('codeIn').value=code;roomSay(t)};
-  const go=()=>{if(peer!==p||conn)return;found=true;const c=c1=p.connect(PRE+code,{reliable:true,serialization:'json'});c.on('open',()=>{if(peer===p&&!conn)link(c)});
+  const go=()=>{if(peer!==p||conn)return;found=true;const c=c1=p.connect((is4(code)?PRE4:PRE)+code,{reliable:true,serialization:'json'});c.on('open',()=>{if(peer===p&&!conn)link(c)});
     clearTimeout(retry);retry=setTimeout(()=>{if(c1===c&&found)fail('Found your friend, but the two phones could not connect. Some networks block this. Try the same Wi-Fi, or one phone’s hotspot.')},20000)};
   p.on('open',go);
   p.on('error',e=>{if(peer!==p||conn)return;if(e.type==='peer-unavailable'){found=false;clearTimeout(retry);if(performance.now()-t0<25000)retry=setTimeout(go,2500);else fail('No match with the code '+code+'. Check it, and make sure your friend’s screen still shows it.')}else fail(NOLINE)})}
@@ -868,11 +889,104 @@ $('hostB').onclick=host;$('joinB').onclick=joinRoom;$('joinF').onsubmit=e=>{e.pr
 $('share').onclick=async()=>{const u=new URL(location.href);u.searchParams.set('join',code);u.hash='';
   try{if(navigator.share)await navigator.share({title:'Backyard die',text:'Play me in backyard die. Code '+code,url:u.href});else{await navigator.clipboard.writeText(u.href);roomSay('Link copied. Send it to your friend.')}}catch(e){if(e.name!=='AbortError')roomSay('Could not share it. Read them the code instead.')}};
 $('vsKeep').onclick=()=>pause(false);$('vsQuit').onclick=$('vsDone').onclick=leave;
-$('vsAgain').onclick=()=>{if(role==='host')vsStart(1-home);else{send({k:'again'});$('msg').textContent='Starting the rematch…'}};
-addEventListener('pagehide',e=>{if(!e.persisted&&conn&&conn.open)try{conn.send({k:'bye'})}catch(_){}});
+$('vsAgain').onclick=()=>{if(club){$('msg').textContent=club.off.length?'Waiting for '+club.off.map(i=>club.names[i]).join(' and '):'Starting the rematch…';send({k:'again'});return}if(role==='host')vsStart(1-home);else{send({k:'again'});$('msg').textContent='Starting the rematch…'}};
+addEventListener('pagehide',e=>{if(!e.persisted)byeAll()});
 if(/^[A-Za-z0-9]{4}$/.test(Q.get('join')||'')){joinRoom();$('codeIn').value=Q.get('join').toUpperCase();roomSay('Tap Join to play your friend.')}
 
-/* ---------- quick chat, 1v1 only ---------- */
+/* ---------- 2v2: four phones, one player each ---------- */
+// Seats 0 and 1 are one team, 2 and 3 the other. Odd or even says which of the two players it is, seen from that team's own side.
+// Every message goes through the host's phone, so all four get them in the same order. The host adds f, the seat it came from.
+// Each defender's phone still decides its own catches. The host settles the crossings: a catch always counts, and a point needs a miss from both defenders.
+let myId='';try{myId=sessionStorage.getItem('die-id')||''}catch(e){}if(!myId){myId=Math.random().toString(36).slice(2);try{sessionStorage.setItem('die-id',myId)}catch(e){}}
+const tidy=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,10),myName=()=>tidy($('nameIn').value);
+try{$('nameIn').value=localStorage.getItem('die-name')||''}catch(e){}
+const newClub=host=>({host,seat:host?0:-1,seats:[null,null,null,null],links:[null,null,null,null],names:[],lag:[0,0,0,0],off:[],set:[0,0,0,0],seen:[],sums:[],n:0,ref:null,beat:0});
+const seated=i=>i>>1===club.seat>>1?us[i&1]:foe(i&1),nameOf=p=>{const t=club.seat>>1,i=us.indexOf(p);return club.names[i>=0?t*2+i:(1-t)*2+1-bots.indexOf(p)]||'Player'};
+const wayBack=()=>{const L=club.lag,t=1-(club.seat>>1);return(L[club.seat]+Math.max(L[t*2],L[t*2+1]))/1000+.06}; // seconds for a toss to reach the slower defender and the verdict to come back
+// Whoever caught last tosses first. Every phone works this out from the same catches.
+function whoTosses(){ctl=us[vs.me];if(!leg&&!vs.again){vs.lead=vs.got[1]??vs.got[0]??1;vs.got=[]}vs.again=false;const i=leg?1-vs.lead:vs.lead;return turn?foe(i):us[i]}
+function byeAll(){const m={k:'bye'};for(const c of club&&club.host?club.links.map(l=>l&&l.c):[conn])try{c&&c.open&&c.send(m)}catch(e){}}
+/* the room */
+function drawLobby(){const seats=club.seats,full=seats.every(Boolean);$('room').classList.add('four');$('lobby').hidden=false;$('code').textContent=code;$('code').hidden=$('share').hidden=false;
+  document.querySelectorAll('[data-s]').forEach(b=>{const i=+b.dataset.s,s=seats[i];b.textContent=s?s.name||i===club.seat&&'You'||'Player '+(i+1):'Open';b.className=i===club.seat?'me':s?'':'free'});
+  $('go4').hidden=!club.host;$('go4').disabled=!full;roomSay(full?club.host?'Everyone is in. Tap a spot to change teams.':'Everyone is in. The host starts it.':'Friends tap Join and type this code. Tap a spot to change teams.')}
+function lobby(){ // host: tell everyone who sits where
+  club.seats=club.seats.map(s=>s&&s.on?s:null);const seats=club.seats.map(s=>s&&{name:s.name});club.links.forEach((l,i)=>l&&post(l,{k:'room',seats,you:i}));showRoom()}
+function showRoom(){if(vs){vs=null;both=true;$('ping').hidden=true;chatOpen(false);menu()}if($('lobby').hidden||$('room').hidden)room('2v2 match');drawLobby()}
+async function host4(){sound();role='host';club=newClub(true);club.seats[0]={id:myId,name:myName(),on:true};room('2v2 match');roomSay('Getting a code…');chatReset();const mine=club;
+  try{await lib()}catch(e){roomSay(NOLINE);return}if(club!==mine)return;code=newCode();openHost();club.beat=setInterval(tend,250)}
+const post=(l,m)=>later(()=>{if(l.c.open)try{l.c.send(m)}catch(e){}}),postFast=(l,m)=>later(()=>{if(l.fast&&l.fast.readyState==='open')l.fast.send(JSON.stringify(m))});
+function greet(c){const l={c,fast:null,heard:performance.now(),pings:[],seat:-1};
+  try{l.fast=c.peerConnection.createDataChannel('fast',{negotiated:true,id:900,ordered:false,maxRetransmits:0});l.fast.onmessage=e=>{try{hostHear(l,JSON.parse(e.data))}catch(_){}}}catch(e){}
+  c.on('data',m=>hostHear(l,m));c.on('close',()=>gone(l))}
+function hostHear(l,m){if(!m||!club||!club.host||l.dead)return;l.heard=performance.now();
+  if(m.k==='p'){post(l,{k:'q',t:m.t});return}
+  if(m.k==='q'){l.pings.push(l.heard-m.t);if(l.pings.length>9)l.pings.shift();return}
+  if(m.k==='hi4'){sit(l,m);return}
+  if(l.seat<0)return;if(m.k==='bye'){gone(l);return}hostIn(l.seat,m)}
+function sit(l,m){const s=club.seats;let i=s.findIndex(q=>q&&q.id===m.id);if(i<0)i=s.findIndex(q=>!q||!q.on); // your own seat back, or any open one
+  if(i<0||i===club.seat){post(l,{k:'full'});setTimeout(()=>l.c.close(),1500);return}
+  const old=club.links[i];if(old&&old!==l){old.dead=true;try{old.c.close()}catch(e){}}
+  l.seat=i;club.links[i]=l;s[i]={id:m.id,name:tidy(m.name),on:true};if(vs&&!vs.over)vs.redo=true;else lobby();buzz(20);noise.tick()}
+function gone(l){if(l.dead||!club)return;l.dead=true;const i=l.seat;try{l.c.close()}catch(e){}if(i<0||club.links[i]!==l)return;club.links[i]=null;
+  if(vs)club.seats[i].on=false;else{club.seats[i]=null;lobby()}}
+let beats=0;function tend(){ // host, four times a second
+  const now=performance.now(),mid=l=>{const a=[...l.pings].sort((x,y)=>x-y);return a.length?(a[a.length>>1]+a[a.length-1])/2:60};
+  for(const l of club.links)if(l&&now-l.heard>12000)gone(l);
+  club.lag=club.links.map(l=>l?mid(l):0);club.off=vs?club.links.flatMap((l,i)=>i!==club.seat&&(!l||now-l.heard>3000)?[i]:[]):[];
+  if(++beats%2)for(const l of club.links)if(l)post(l,{k:'p',t:now,lag:club.lag.map(Math.round),off:club.off});
+  if(vs)$('ping').textContent=Math.round(Math.max(...club.lag))+' ms';judge();
+  if(vs&&vs.redo){if(vs.over)lobby();else if(!(club.ref&&club.ref.shut&&(st==='fly'||open4))&&(open4||st==='wind'||st==='aim'||st==='leap'||st==='fly'))deal()}} // someone is back: play this toss again, but never one that was already settled
+/* the host passes messages on */
+function tell(m,skip=-1){club.links.forEach((l,i)=>{if(l&&i!==skip)(m.k==='m'?postFast:post)(l,m)});if(skip!==club.seat){const c=club;queueMicrotask(()=>{if(club===c)onMsg(m)})}}
+function hostIn(f,m){if(!club)return;m={...m,f};const r=club.ref;
+  if(m.k==='q'||m.k==='p')return;
+  if(m.k==='seat'){const i=m.i,s=club.seats;if(vs||!(i>=0&&i<4)||i===f)return;[s[i],s[f]]=[s[f],s[i]];const L=club.links;[L[i],L[f]]=[L[f],L[i]];for(const j of[i,f])if(L[j])L[j].seat=j;if(club.seat===f)club.seat=i;else if(club.seat===i)club.seat=f;lobby();return}
+  if(m.k==='name'){if(club.seats[f])club.seats[f].name=tidy(m.name);if(!vs)lobby();return}
+  if(m.k==='again'){if(vs&&vs.over&&club.links.filter(Boolean).length===3)deal(1-home);return}
+  if(m.k==='teams'){if(vs&&vs.over)lobby();return}
+  if(m.k==='toss')club.ref={seq:m.seq,ver:'',team:1-(f>>1),miss:{},by:0,shut:false};
+  if(m.k==='got'||m.k==='bump'||m.k==='miss'){if(!r||r.shut||m.seq!==r.seq)return;
+    if(m.k==='got'){r.shut=true;tell(m)}
+    else if(m.k==='bump'){if(m.base===r.ver){r.ver=m.ver;r.miss={};r.by=0;tell(m)}}
+    else if(m.ver===r.ver){r.miss[f]=m;r.by=r.by||performance.now()+1500;judge()}
+    return}
+  tell(m,f)}
+function judge(){const r=club.ref;if(!r||r.shut||!r.by)return;const M=Object.values(r.miss);
+  if([0,1].every(i=>{const s=r.team*2+i;return r.miss[s]||s!==club.seat&&!club.links[s]})||performance.now()>r.by){r.shut=true;tell({...M.find(m=>m.bid)||M[0],k:'res'})}}
+// Start a match, or put all four phones back on the same toss after someone rejoins.
+function deal(first){const again=first===undefined,names=club.seats.map((s,i)=>s&&s.name||'Player '+(i+1)),d=again?{me,them,turn,home,leg,sets,lead:vs.lead,cast:vs.cast}:{me:0,them:0,turn:first,home:first,leg:0,sets:1,lead:1,cast:shuffle()};
+  Object.assign(d,{k:'go',seq:seq+10,names,again});club.ref=null;
+  club.links.forEach((l,i)=>{if(l)post(l,i>>1===club.seat>>1?{...d,seat:i}:{...d,seat:i,me:d.them,them:d.me,turn:1-d.turn,home:1-d.home,cast:[...d.cast].reverse()})});begin4({...d,seat:club.seat})}
+function begin4(d){const was=d.again&&vs?stats:null;club.seat=d.seat;club.names=d.names;club.set=[0,0,0,0];club.sums=[];
+  vs={over:false,four:true,me:d.seat&1,lead:d.lead,got:[],again:true,cast:d.cast};both=false;open4=false;ctl=us[vs.me];seq=foeSet=d.seq;foeBid=foeAim=null;evq=[];hold=null;first=null;swapDice=false;heldBy=null;
+  for(const p of[...us,...bots]){p.net=null;p.hold=-1;p.grab=null;if(p!==ctl||!d.again){p.x=p.hx;p.z=p.hz}}
+  awake();$('ping').hidden=false;if(document.activeElement)document.activeElement.blur();begin('match',11,d.home,d.cast,d);if(was)stats=was;if(d.again)call('Back on','That toss is played again',1300)}
+function clubMsg(m){ // true: dealt with
+  if(m.k==='room'){club.seats=m.seats;club.seat=m.you;showRoom();return true}
+  if(m.k==='go'){begin4(m);return true}
+  if(m.k==='bye'){drop('The host left','The match needs the phone that made the code.');return true}
+  if(m.k==='full'){drop('That match is full','Four people are already playing with that code.');return true}
+  if(m.k==='sum'){club.sums[m.f]=m;if(vs)vsReport(true);return true}
+  return false}
+// Defenders: what the host decided about the die on our side.
+function ruled(e){const p=seated(e.f),me_=e.f===club.seat;
+  if(e.k==='got'){log.push({seq,r:'got'});if(me_){open4=false;return}
+    if(open4){open4=false;heldBy=[p,e.arm];vs.got[leg]=e.i;if(!leg){ctl.hold=-1;p.hold=e.arm;first={p,arm:e.arm}}rest(ctl);return} // you both got a hand on it, and they were first
+    if(S&&st==='fly'){p.grab={arm:e.arm};caught(p,false)}return}
+  if(e.k==='bump'){if(me_||open4||!S||st!=='fly')return;
+    const now=S.t+(S.late||0);unpack(e.s);Object.assign(S,{ver:e.ver,late:0,sent:false,acc:0,from:undefined,aim:undefined});tries=0;kq=0;
+    if(e.how==='kick'){S.bod=9;S.from=[p.x,p.z];S.mine=true;play('kick',.9);call('Kicked to you!','Only you can catch it',1100);buzz(20)}else{play('catch',.5,e.how==='bobble'?1.3:.7);call(e.how==='bobble'?nameOf(p)+' bobbled it':'Off the body','Still alive',800)}
+    while(!S.done&&S.t<now)step(S,1/240);return} // catch up with the time it took to get here
+  log.push({seq,r:e.s.done});
+  if(open4){stats.got=Math.max(0,stats.got-1);stats.seen=Math.max(0,stats.seen-1);open4=false;heldBy=null;vs.got[leg]=undefined;ctl.hold=-1;S={mir:true,by:foe(leg?1-vs.lead:vs.lead)}} // your catch came in far too late to count
+  if(!S)return;unpack(e.s);bid=e.bid;st='fly';if(S.done==='sink')plunk(S.cup);resolve()}
+$('host4B').onclick=host4;$('go4').onclick=()=>{if(club&&club.host&&!vs&&club.links.filter(Boolean).length===3)deal(Math.random()<.5?0:1)};$('vsTeams').onclick=()=>send({k:'teams'});
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(club&&+b.dataset.s!==club.seat)send({k:'seat',i:+b.dataset.s})});
+$('nameIn').onchange=()=>{const name=myName();try{localStorage.setItem('die-name',name)}catch(e){}if(club)send({k:'name',name})};$('nameIn').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+
+
+/* ---------- quick chat, only against people ---------- */
 // Only these lines can be said, so there is nothing to moderate. The short name is what gets sent, so a line can be reworded freely.
 const LINES={toss:'Nice toss',lucky:'Lucky!',grab:'Nice catch',easy:'Too easy',close:'So close',butter:'Butterfingers',gg:'Good game',again:'Run it back'};
 let muted=false,sentLines=[],mineT=0,talk=null; // talk is the line on its way to, or in, their speech bubble
@@ -881,14 +995,14 @@ const chatOpen=v=>{$('chat').hidden=!v};
 const mute=v=>{muted=v;$('chatB').classList.toggle('muted',v);$('muteB').textContent=v?'Unmute them':'Mute them';if(v)talk=null};
 const tooSoon=()=>{const now=performance.now();sentLines=sentLines.filter(t=>now-t<8000);return sentLines.length>2||sentLines.length>0&&now-sentLines[sentLines.length-1]<1000};
 function chatSay(c){if(!vs||tooSoon())return;const now=performance.now();sentLines.push(now);send({k:'chat',c});$('mine').textContent=LINES[c];mineT=now+1600;chatOpen(false);buzz(10)}
-function chatHear(c){if(!muted&&typeof c==='string'&&Object.prototype.hasOwnProperty.call(LINES,c))talk={c,at:performance.now(),until:0,who:null}}
+function chatHear(c,who=null){if(!muted&&typeof c==='string'&&Object.prototype.hasOwnProperty.call(LINES,c))talk={c,at:performance.now(),until:0,who}}
 function chatReset(){mute(false);talk=null;sentLines=[];mineT=0;chatOpen(false)}
 function chatDraw(){const now=performance.now(),on=!!vs&&(st!=='menu'||vs.over),busy=guarding(),t=$('theirs');document.body.classList.toggle('vs',!!vs);
   $('chatB').hidden=!on;$('chatB').classList.toggle('off',busy);if(!on||busy)chatOpen(false);$('chat').classList.toggle('wait',tooSoon());$('mine').hidden=!on||busy||now>mineT;
   if(talk&&(!on||now>(talk.until||talk.at+7000)))talk=null; // too old to make sense any more
   if(!talk||busy){t.hidden=true;return}
   const at=p=>new V(p.x,5.75+p.y,p.z).project(cam),off=v=>v.z>1?9:Math.abs(v.x);
-  if(!talk.until){talk.until=now+2400;talk.who=off(at(bots[0]))<=off(at(bots[1]))?bots[0]:bots[1];t.textContent=LINES[talk.c];noise.tick()}
+  if(!talk.until){talk.until=now+2400;talk.who=talk.who||(off(at(bots[0]))<=off(at(bots[1]))?bots[0]:bots[1]);t.textContent=LINES[talk.c];noise.tick()}
   t.hidden=false;const v=at(talk.who),w=t.offsetWidth/2,free=rp||st==='menu'||v.z>1;t.classList.toggle('free',free); // no player to hang it on: top middle
   const x=free?W/2:(v.x+1)/2*W,y=free?H*.21+64:(1-v.y)/2*H-48,X=Math.max(w+8,Math.min(W-w-8,x));t.style.setProperty('--tip',Math.max(14,Math.min(w*2-16,x-X+w))+'px');t.style.transform=`translate(${Math.round(X-w)}px,${Math.round(Math.max(136,Math.min(H*.6,y)))}px)`}
 $('chat').innerHTML=Object.keys(LINES).map(c=>`<button data-c="${c}">${LINES[c]}</button>`).join('')+'<button id="muteB" class="low"></button><button id="chatX" class="low">Close</button>';
@@ -896,7 +1010,7 @@ $('chat').innerHTML=Object.keys(LINES).map(c=>`<button data-c="${c}">${LINES[c]}
 const press=(b,f)=>{b.onpointerdown=e=>{e.preventDefault();f()};b.onclick=e=>{if(!e.detail)f()};b.addEventListener('touchend',e=>e.preventDefault())};
 press($('chatB'),()=>{if(!guarding())chatOpen(true)});press($('chatX'),()=>chatOpen(false));press($('muteB'),()=>mute(!muted));
 document.querySelectorAll('[data-c]').forEach(b=>press(b,()=>chatSay(b.dataset.c)));
-fx.addEventListener('pointerdown',e=>{if(e.clientX>W/2)chatOpen(false)});$('menuB').addEventListener('click',()=>chatOpen(false));
+fx.addEventListener('pointerdown',e=>{if(lefty?e.clientX<W/2:e.clientX>W/2)chatOpen(false)});$('menuB').addEventListener('click',()=>chatOpen(false));
 chatReset();
 
 /* ---------- drawing ---------- */
@@ -919,8 +1033,9 @@ function overlay(){chatDraw();
   if(st==='aim'&&mark.visible){const q=scr([mark.position.x,T,mark.position.z]);c2.font='700 14px Karla,system-ui,sans-serif';c2.textAlign='center';c2.textBaseline='bottom';c2.lineWidth=4;c2.lineJoin='round';c2.strokeStyle='#2b1a12';c2.fillStyle='#fff';c2.strokeText('Your last toss',q.x,q.y-9);c2.fillText('Your last toss',q.x,q.y-9)}
   if(st==='aim'&&swipe){c2.strokeStyle='#fff';c2.lineWidth=7;c2.lineCap=c2.lineJoin='round';c2.beginPath();swipe.pts.forEach((p,i)=>i?c2.lineTo(p.x,p.y):c2.moveTo(p.x,p.y));c2.stroke()}
   if(tapAt){const u=1-tapAt.t/.3;c2.strokeStyle=`rgba(255,255,255,${1-u})`;c2.lineWidth=3;c2.beginPath();c2.arc(tapAt.x,tapAt.y,8+u*22,0,7);c2.stroke()}
-  if(st!=='menu'&&!rp){const c=base(),x=joy?joy.x:0,y=joy?joy.y:0;c2.globalAlpha=joy?1:.5;c2.fillStyle='rgba(43,26,18,.38)';c2.strokeStyle='rgba(255,248,234,.85)';c2.lineWidth=3;c2.beginPath();c2.arc(c.x,c.y,c.r,0,7);c2.fill();c2.stroke();
-    c2.fillStyle=joy?'#d8321f':'#fff8ea';c2.beginPath();c2.arc(c.x+x*c.r*.62,c.y+y*c.r*.62,25,0,7);c2.fill();c2.stroke();c2.globalAlpha=1}
+  if(st!=='menu'&&!rp&&(joy||!knowsJoy||teachJoy())){const c=base(),x=joy?joy.x:0,y=joy?joy.y:0;c2.globalAlpha=joy?1:.5;c2.fillStyle='rgba(43,26,18,.38)';c2.strokeStyle='rgba(255,248,234,.85)';c2.lineWidth=3;c2.beginPath();c2.arc(c.x,c.y,c.r,0,7);c2.fill();c2.stroke();
+    c2.fillStyle=joy?'#d8321f':'#fff8ea';c2.beginPath();c2.arc(c.x+x*c.r*.62,c.y+y*c.r*.62,25,0,7);c2.fill();c2.stroke();c2.globalAlpha=1;
+    if(!joy&&teachJoy()){const u=clock2*.9%1;c2.globalAlpha=1-u;c2.beginPath();c2.arc(c.x,c.y,c.r+u*22,0,7);c2.stroke();c2.globalAlpha=1;c2.font='700 17px Karla,system-ui,sans-serif';c2.textAlign='center';c2.textBaseline='bottom';c2.lineWidth=4;c2.lineJoin='round';c2.strokeStyle='#2b1a12';c2.fillStyle='#fff';const X=Math.max(66,Math.min(W-66,c.x));c2.strokeText('Put thumb here',X,c.y-c.r-26);c2.fillText('Put thumb here',X,c.y-c.r-26)}}
 }
 function tick(dt){clock2+=dt;
   if(rp){playReplay(dt);return}
@@ -939,7 +1054,7 @@ function tick(dt){clock2+=dt;
   else if(st==='leap'){const l=leap;l.t-=dt;if(l.t<=0){launch(l.land,l.h,l.jump,l.eng,l.rq);if(l.tell)hint(l.tell)}}
   else if(st==='aim'&&ringTo.visible&&Math.hypot(ctl.x-ringTo.position.x,ctl.z-ringTo.position.z)<1.3){step5=1;buzz(20);call('Nice!','',700);next()}
   else if(st==='aim'){const[p,a]=heldBy;p.arms[a].to.set(p.arms[a].s*.4,swipe?2.4:3.1,p.face*(swipe?-.2:1))}
-  else if(st==='rest'){wait-=dt;if(heldBy&&!heldBy[0].dv&&wait<.35){const[p,a]=heldBy;p.arms[a].to.set(p.arms[a].s*.5,3,p.face*.9)}if(wait<=0){const f=after;after=null;f&&f()}}
+  else if(st==='rest'){wait-=dt;if(heldBy&&!heldBy[0].dv&&wait<.35){const[p,a]=heldBy;p.arms[a].to.set(p.arms[a].s*.5,3,p.face*.9)}if(wait<=0&&!open4){const f=after;after=null;f&&f()}}
   if(S&&!S.done){
     let left=vs?(S.acc||0)+dt*(S.first?1:S.rate||1):dt; // in a 1v1 every step is the same length, so both phones agree on every bounce
     while((vs?left>=1/240:left>0)&&S&&!S.done){if(vs&&hear())break;const d=Math.min(1/240,left),vy=S.v[1];left-=d;S.acc=left;step(S,d);
@@ -959,7 +1074,7 @@ function tick(dt){clock2+=dt;
     if(S&&S.done&&!S.low&&st==='fly')settle(dt);
     if(S){trail.push([...S.p]);if(trail.length>16)trail.shift()}
   }else if(S&&!S.low&&st==='fly')settle(dt);else if(!S)trail.length=0;
-  if(turn&&!both&&mode==='match'&&S&&!S.done&&!S.first&&!S.claim&&S.t>.3&&st==='fly'){ // your bot teammate reads the toss and calls it
+  if(turn&&!both&&!vs&&mode==='match'&&S&&!S.done&&!S.first&&!S.claim&&S.t>.3&&st==='fly'){ // your bot teammate reads the toss and calls it
     const v=S.v[1],t=(v+Math.sqrt(v*v+2*G*Math.max(0,S.p[1]-T)))/G+.45,x=S.p[0]+S.v[0]*t,z=Math.max(5,S.p[2]+S.v[2]*t),m=partner(ctl);
     S.claim=Math.hypot(m.x-x,m.z-z)<Math.hypot(ctl.x-x,ctl.z-z)?'mate':'you';say(m,S.claim==='mate'?'Mine!':'Yours!');if(S.claim==='mate'){m.sp=10;m.tx=x;m.tz=Math.max(5.4,z+.9)}}
   for(const b of bubs)b.t-=dt;bubs=bubs.filter(b=>b.t>0);
@@ -995,6 +1110,7 @@ function defend(){
   const gap=p=>Math.hypot(p.x-m.p[0],p.z-m.p[2]);let p,odds;
   if(turn){ // your teammate only plays what is closer to him
     if(both){S.mine=true;plan=null;return}
+    if(vs){S.mine=S.kicked?S.kicked!==ctl:gap(ctl)<=gap(partner(ctl));plan=null;return}
     const mate=us[0]===ctl?us[1]:us[0];const a=gap(ctl),b=gap(mate);S.mine=mode!=='match'||(S.called||(S.claim==='mate'?b>a+3:S.claim==='you'?a<=b+2:a<=b));
     if(!S.mine&&S.claim!=='mate')say(mate,'I got it!');if(S.mine&&S.claim==='mate')say(mate,'Yours!');if(S.mine){plan=null;return}p=mate;odds=.6}
   else{p=near(bots,m.p);odds=.83+BOT[level].catch-.12*S.rq-.05*Math.abs(S.eng)}

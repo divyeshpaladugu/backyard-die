@@ -2,7 +2,7 @@
 // The only thing that identifies a player is a random id kept in this browser. No names, room codes, chat or cookies.
 // Counts only on the live site. Add ?me once on your own phone to leave it out (?me=0 undoes it), or ?from=tiktok to a link to see who came from it.
 (()=>{
-const KEY='',TO='https://us.i.posthog.com/i/v0/e/?compression=base64'; // the project token is made to be public: it can add events, never read them
+const KEY='phc_Dftuyqa9iTxnNdJsB5nQyhqffyVgAqwTyEztzX3Scnxt',TO='https://us.i.posthog.com/i/v0/e/?compression=base64'; // the project token is made to be public: it can add events, never read them
 const AWAY=30*60e3,IDLE=60e3,EVERY=120; // a new visit starts after 30 minutes away; time stops after a minute without a touch; sent every 2 minutes
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const U=new URL(location.href),Q=U.searchParams,test=Q.get('track')==='test';

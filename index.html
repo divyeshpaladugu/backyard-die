@@ -797,7 +797,7 @@ fx.onpointercancel=e=>{if(joy&&joy.id===e.pointerId)joy=null;else{swipe=null;tou
 const Q=new URLSearchParams(location.search),LAG=Math.min(1000,+Q.get('lag')||0); // ?lag=80 adds 80 ms each way, to feel a worse connection
 let club=null,yours=false,open4=false; // club: the 2v2 room. yours: this toss is thrown on this phone. open4: you caught it here, and the host has not confirmed it yet
 const four=()=>!!(vs&&vs.four),ours=m=>!!club&&m.f>>1===club.seat>>1;
-let peer=null,conn=null,fast=null,role='',code='',seq=0,foeSet=0,foeBid=null,foeAim=null,evq=[],hold=null,log=[],pings=[],all=[],heard=0,sentAt=0,since=0,told=false,mN=0,mSeen=0,route='',foeSum=null,beat=0,retry=0,due=0;
+let peer=null,conn=null,fast=null,role='',code='',seq=0,foeSet=0,foeBid=null,foeAim=null,evq=[],hold=null,log=[],pings=[],all=[],heard=0,sentAt=0,since=0,told=false,mN=0,mSeen=0,route='',foeSum=null,beat=0,retry=0,due=0,joining=null;
 const rtt=()=>pings.length?[...pings].sort((a,b)=>a-b)[pings.length>>1]:60,worst=()=>pings.length?Math.max(...pings):60;
 const later=f=>{if(!LAG){f();return}const now=performance.now();due=Math.max(due,now+LAG*(.85+Math.random()*.4));setTimeout(f,due-now)};
 const send=m=>club&&club.host?hostIn(club.seat,m):later(()=>{if(conn&&conn.open)conn.send(m)});
@@ -882,35 +882,66 @@ const roomSay=t=>$('roomMsg').textContent=t;
 function room(t){head(t);view('room');$('code').hidden=$('share').hidden=$('joinF').hidden=$('lobby').hidden=true;$('room').classList.remove('four')}
 const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
 const PRE='backyard-die-1v1-',PRE4='backyard-die-2v2-',is4=c=>c[0]==='2', // a 2v2 code always starts with a 2, so one Join button does both
-  OPT=window.DIE_PEER||{};
-const lost=(t,m)=>{const k=code,back=club&&!club.host;drop(t,m);if(back)tryJoin(k)}; // in a 2v2 your seat is kept, so get back in right away
+  // ICE: how the phones find a way to each other. The first two only look up addresses for a direct link; RELAY passes the messages on when a network blocks that.
+  RELAY=[{urls:['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:80?transport=tcp','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'],username:'0c430d4831b0ca9240cfac68',credential:'g4U6SD9kQjoG4yLP'}], // Metered, free plan. Visible to anyone by design: it only passes messages on, and can be replaced at dashboard.metered.ca
+  OPT={token:Math.random().toString(36).slice(2),config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},...RELAY],iceTransportPolicy:Q.has('relay')?'relay':'all'},...window.DIE_PEER}; // ?relay uses only the relay, to test it. The token lets this phone take its own code back
+const lost=(t,m)=>{const k=code,back=club?!club.host:role==='join'&&!vs;
+  if(role==='host'&&!club&&!vs){const c=conn;conn=fast=null;clearInterval(beat);try{c.close()}catch(e){}watch();return} // gone before the match began: the code still stands
+  drop(t,m);if(back)tryJoin(k)}; // in a 2v2 your seat is kept, so get back in right away
 function link(c){ // the two phones are connected
   note('room_joined',{kind:is4(code)?'2v2':'1v1',host:role==='host'});
   if(is4(code))club=newClub(false);chatReset();conn=c;heard=performance.now();c.on('data',onMsg);c.on('close',()=>{if(conn===c)lost('Connection lost','The two phones stopped hearing each other.')});
   try{fast=c.peerConnection.createDataChannel('fast',{negotiated:true,id:900,ordered:false,maxRetransmits:0});fast.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(_){}}}catch(e){fast=null}
   pings=[];clearTimeout(retry);clearInterval(beat);beat=setInterval(()=>{send({k:'p',t:performance.now()});if(performance.now()-heard>25000)lost('Connection lost','The other phone went quiet for too long.')},500);
-  setTimeout(async()=>{try{const s=await c.peerConnection.getStats();let id;s.forEach(x=>{if(x.type==='transport')id=x.selectedCandidatePairId});s.forEach(x=>{if(x.type==='candidate-pair'&&(x.id===id||!id&&x.selected)){const l=s.get(x.localCandidateId),r=s.get(x.remoteCandidateId);route=[l,r].some(y=>y&&y.candidateType==='relay')?'through a relay':'phone to phone'}})}catch(e){}},2500);
+  setTimeout(async()=>{try{const s=await c.peerConnection.getStats();let id;s.forEach(x=>{if(x.type==='transport')id=x.selectedCandidatePairId});s.forEach(x=>{if(x.type==='candidate-pair'&&(x.id===id||!id&&x.selected)){const l=s.get(x.localCandidateId),r=s.get(x.remoteCandidateId);route=[l,r].some(y=>y&&y.candidateType==='relay')?'through a relay':'phone to phone';note('room_route',{relay:route==='through a relay'})}})}catch(e){}},2500);
   send(club?{k:'hi4',v:1,id:myId,name:myName()}:{k:'hi',v:1})}
 const newCode=()=>{const c=n=>Array.from({length:n},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');if(club)return'2'+c(3);let k=c(4);while(is4(k))k=c(4);return k};
 const NOLINE='Could not reach the matchmaking service. Check your connection and try again.';
 async function host(){sound();role='host';room('Host a match');roomSay('Getting a code…');
   try{await lib()}catch(e){roomSay(NOLINE);return}if(role!=='host')return;code=newCode();openHost()}
-function openHost(){if(role!=='host'||conn)return;const p=peer=new Peer((club?PRE4:PRE)+code,OPT);
+function openHost(){if(role!=='host'||conn)return;const p=peer=signIn((club?PRE4:PRE)+code);
   p.on('open',()=>{if(peer!==p)return;if($('code').hidden)note('room_open',{kind:club?'2v2':'1v1'});if(club){if(!vs)lobby();return}$('code').textContent=code;$('code').hidden=$('share').hidden=false;roomSay('Send the link, or have your friend tap Play friends and type this code. The match starts by itself.')});
-  p.on('connection',c=>c.on('open',()=>{if(club&&peer===p){greet(c);return}if(conn||peer!==p){c.send({k:'full'});setTimeout(()=>c.close(),1500);return}link(c)}));
+  p.on('connection',c=>c.on('open',()=>{if(club&&peer===p){greet(c);return}if(vs||peer!==p){c.send({k:'full'});setTimeout(()=>c.close(),1500);return}
+    const old=conn;conn=null;if(old)try{old.close()}catch(e){}link(c)})); // a second try from the same friend replaces the first
   p.on('error',e=>{if(peer!==p||conn)return;if(e.type==='unavailable-id'&&$('code').hidden)code=newCode();else if($('code').hidden)roomSay(NOLINE)});
   watch()}
-// Switching to Messages to text the code puts the page to sleep, so the host keeps its spot by signing back in.
-function watch(){clearTimeout(retry);retry=setTimeout(()=>{if(role!=='host'||conn)return;if(peer.destroyed){openHost();return}if(peer.disconnected)try{peer.reconnect()}catch(e){}watch()},2000)}
+// A phone that slept, changed networks or has a weak signal can look signed in to the matchmaking service when it is not, and nothing says so.
+// So a waiting host signs in again every 20 seconds, less often when signing in is slow, and never while a friend is mid-join.
+let patience=15000;
+function signIn(id){const p=new Peer(id,OPT);p.born=p.up=performance.now();p.took=0;p.on('open',()=>{p.up=performance.now();p.took=p.up-p.born;patience=15000});p.socket.on('message',()=>{p.up=performance.now()});return p}
+function signAgain(p){p.born=p.up=performance.now();try{p.disconnect();p.reconnect()}catch(e){}}
+function keepLine(p,slept,again){const now=performance.now();
+  if(p.destroyed){again();return}
+  if(p.disconnected||slept&&p.open){signAgain(p);return}
+  if(!p.open){if(now-p.born>patience){patience=Math.min(40000,patience*1.5);p.destroy();again()}return}
+  if(role==='host'&&now-p.up>Math.max(20000,p.took*6))signAgain(p)}
+// Switching to Messages to send the code puts the page to sleep, so the host signs back in on return.
+function watch(){clearTimeout(retry);const t=Date.now();retry=setTimeout(()=>{if(role!=='host'||conn)return;const p=peer;keepLine(p,Date.now()-t>5000,openHost);
+  if(!vs&&!$('code').hidden&&peer===p&&!p.open&&performance.now()-p.born>4000)roomSay('Weak connection. Getting your code back online…');if(peer===p)watch()},2000)}
 function joinRoom(){sound();role='join';room('Join a match');$('joinF').hidden=false;roomSay('Type the 4-letter code from your friend’s phone.');$('codeIn').value='';$('codeIn').focus()}
 async function tryJoin(c){code=c.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==4){roomSay('The code has 4 letters or numbers.');return}
   sound();role='join';room('Joining '+code);roomSay('Looking for the match. Your friend needs to have the game open.');
-  try{await lib()}catch(e){roomSay(NOLINE);return}if(role!=='join')return;
-  const p=peer=new Peer(OPT),t0=performance.now();let c1=null,found=true;const fail=t=>{if(peer!==p||conn)return;clearTimeout(retry);note('join_failed',{why:t===NOLINE?'no matchmaking':found?'no connection':'no such code'});peer=null;p.destroy();room('Join a match');$('joinF').hidden=false;$('codeIn').value=code;roomSay(t)};
-  const go=()=>{if(peer!==p||conn)return;found=true;const c=c1=p.connect((is4(code)?PRE4:PRE)+code,{reliable:true,serialization:'json'});c.on('open',()=>{if(peer===p&&!conn)link(c)});
-    clearTimeout(retry);retry=setTimeout(()=>{if(c1===c&&found)fail('Found your friend, but the two phones could not connect. Some networks block this. Try the same Wi-Fi, or one phone’s hotspot.')},20000)};
-  p.on('open',go);
-  p.on('error',e=>{if(peer!==p||conn)return;if(e.type==='peer-unavailable'){found=false;clearTimeout(retry);if(performance.now()-t0<25000)retry=setTimeout(go,2500);else fail('No match with the code '+code+'. Check it, and make sure your friend’s screen still shows it.')}else fail(NOLINE)})}
+  const run=joining={},mine=()=>joining===run&&role==='join'&&!conn;
+  for(let i=0;;i++)try{await lib();break}catch(e){if(!mine())return;if(i>3){roomSay(NOLINE);return}await new Promise(r=>setTimeout(r,1500))}if(!mine())return;
+  let c1=null,t0=Date.now(),last=t0,kept=t0,next=0,tries=0,met=false,gone=false,signed=false;
+  const start=()=>{const p=peer=signIn('backyard-die-guest-'+Math.random().toString(36).slice(2));c1=null;p.on('open',()=>{signed=true});p.on('error',e=>{if(peer===p&&e.type==='peer-unavailable'){gone=true;hangUp(2000)}})};
+  const hangUp=ms=>{const c=c1;c1=null;next=Date.now()+ms;if(c)try{c.close()}catch(e){}};
+  const dial=()=>{const c=c1=peer.connect((is4(code)?PRE4:PRE)+code,{reliable:true,serialization:'json'});tries++;c.at=Date.now();
+    c.on('open',()=>{if(!mine()||c1!==c)return;c1=null;note('join_took',{secs:Math.round((Date.now()-t0)/1000),tries});link(c)});c.on('error',()=>{c.bad=true});c.on('close',()=>{c.bad=true})};
+  const fail=(why,t)=>{const p=peer;note('join_failed',{why,tries});joining=peer=null;clearTimeout(retry);p.destroy();room('Join a match');$('joinF').hidden=false;$('codeIn').value=code;roomSay(t)};
+  const tick=()=>{if(!mine())return;const now=Date.now(),slept=now-last>5000;if(slept){t0+=now-last;hangUp(0)}last=now;
+    if(slept||now-kept>=2000){kept=now;keepLine(peer,slept,start)}
+    if(c1){const pc=c1.peerConnection;if(!c1.met&&pc&&pc.currentRemoteDescription){c1.met=now;met=true;roomSay('Found your friend. Connecting the two phones…')}
+      if(c1.bad||c1.met&&now-c1.met>20000)hangUp(500);else if(!c1.met&&now-c1.at>4000+tries*8000+peer.took*3){hangUp(500);if(peer.open)signAgain(peer)}} // answered: 20 seconds to link up. No answer: sign in and ask again, waiting longer each time
+    else if(peer.open&&now>=next)dial();
+    const s=(now-t0)/1000;
+    if(s>75&&!(c1&&c1.met&&now-c1.met<10000)||s>30&&gone&&!met){
+      if(met)fail('no connection','Found your friend, but the two phones could not link up. Tap Join to try again, or put both phones on the same Wi-Fi or one phone’s hotspot.');
+      else if(gone)fail('no such code','No match with the code '+code+'. Check it, and make sure your friend’s screen still shows it.');
+      else if(signed)fail('no answer','Your friend’s phone is not answering. One of you may have a weak connection. Tap Join to try again.');
+      else fail('no matchmaking',NOLINE);return}
+    retry=setTimeout(tick,400)};
+  start();tick()}
 $('hostB').onclick=host;$('joinB').onclick=joinRoom;$('joinF').onsubmit=e=>{e.preventDefault();tryJoin($('codeIn').value)};$('roomX').onclick=()=>drop();
 $('share').onclick=async()=>{const u=new URL(location.href);u.searchParams.set('join',code);u.hash='';
   try{if(navigator.share)await navigator.share({title:'Backyard die',text:'Play me in backyard die. Code '+code,url:u.href});else{await navigator.clipboard.writeText(u.href);roomSay('Link copied. Send it to your friend.')}}catch(e){if(e.name!=='AbortError')roomSay('Could not share it. Read them the code instead.')}};

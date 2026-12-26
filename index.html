@@ -484,7 +484,8 @@ const past=p=>Math.abs(p[0])>HX||Math.abs(p[2])>HZ;
 // Everything is quiet until the first tap, because phones don't let a page make sound before one.
 // hits.wav holds the short sounds back to back: [start, length] in seconds, a few takes of each so repeats don't sound copied.
 const HITS={table:[[0,.28],[.34,.28],[.68,.28]],cup:[[1.02,.2],[1.28,.2]],sink:[[1.54,.75],[2.35,.75]],catch:[[3.16,.2],[3.42,.2],[3.68,.2]],grass:[[3.94,.16],[4.16,.16]],kick:[[4.38,.3],[4.74,.3]],land:[[5.1,.4],[5.56,.4]],toss:[[6.02,.2],[6.28,.2]]};
-const LOOPS={menu:[26.3196,63.2446,.8],match:[15.1308,75.1308,.3],yard:[.3,15.3,.1]}; // loop start, loop end, volume
+const LOOPS={menu:[26.3196,63.2446,.8],match:[6.5428,66.5468,.3],point:[14.4999,37.3649,.34],yard:[.3,15.3,.1]}; // loop start, loop end, volume
+if(/[?&]music=country/.test(location.search))LOOPS.match=LOOPS.point=Object.assign([15.1308,75.1308,.3],{file:'country'}); // the calmer match track, kept to compare
 let ac=null,out=null;const plays={},last_={},files={},bufs={},on={};
 const saved=k=>{try{return localStorage.getItem(k)!=='0'}catch(e){return true}};let music=saved('die-music'),sfx=saved('die-sfx');
 const file=n=>files[n]=files[n]||fetch('sounds/'+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete files[n];return null});
@@ -495,9 +496,9 @@ const play=(n,v=1,rate=1)=>{plays[n]=(plays[n]||0)+1;if(!ac||!sfx||ac.state!=='r
   if(!t){voice(b,v,1,0);return}
   let i=Math.floor(Math.random()*t.length);if(i===last_[n])i=(i+1)%t.length;last_[n]=i;voice(b,v*(.9+Math.random()*.2),rate*(.96+Math.random()*.08),t[i][0],t[i][1])};
 const loopOff=(n,fade)=>{const l=on[n];if(!l)return;delete on[n];const t=ac.currentTime;l.g.gain.cancelScheduledValues(t);l.g.gain.setTargetAtTime(0,t,fade/3);l.n.stop(t+fade*2)};
-const loopOn=async(n,fade)=>{if(on[n])return;const b=await decode(n+'.mp3');if(!b||on[n]||!wants(n))return;const[a,z,v]=LOOPS[n],s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=z;g.gain.value=0;g.gain.setTargetAtTime(v,ac.currentTime,fade/3);s.connect(g).connect(out);s.start();on[n]={n:s,g}};
-let tune='menu',hush;const wants=n=>n==='yard'?sfx&&tune==='match':music&&tune===n;
-const mix=()=>{if(ac)for(const n in LOOPS)wants(n)?loopOn(n,n==='match'?2:.6):loopOff(n,.5)};
+const loopOn=async(n,fade)=>{if(on[n])return;const b=await decode((LOOPS[n].file||n)+'.mp3');if(!b||on[n]||!wants(n))return;const[a,z,v]=LOOPS[n],s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=z;g.gain.value=0;g.gain.setTargetAtTime(v,ac.currentTime,fade/3);s.connect(g).connect(out);s.start();on[n]={n:s,g};if(n==='match'&&!LOOPS.point.file)file('point.mp3')};
+let tune='menu',hush;const playing=()=>tune==='match'||tune==='point';const wants=n=>n==='yard'?sfx&&playing():music&&tune===n;
+const mix=()=>{if(ac)for(const n in LOOPS)wants(n)?loopOn(n,n==='match'?1.2:.4):loopOff(n,.5)};
 const setTune=(n,wait=0)=>{clearTimeout(hush);if(!wait){tune=n;mix();return}tune='';mix();hush=setTimeout(()=>setTune(n),wait)};
 const noise={skid:()=>play('table',.5,1.45),table:()=>play('table',S?Math.min(1,.3+Math.abs(S.v[1])/13):.8),cup:()=>play('cup',.8),sink:()=>{play('sink',1);if(!rp)setTimeout(()=>play('cheer',.75),180)},floor:()=>play('grass',.7),tick:()=>play('cup',.22,1.5)};
 const sound=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createDynamicsCompressor();out.threshold.value=-8;out.ratio.value=8;out.attack.value=.002;out.release.value=.12;out.connect(ac.destination);
@@ -513,7 +514,7 @@ let callT;const call=(a,b='',ms=1500)=>{$('c1').textContent=a;$('c2').textConten
 const hint=t=>{$('hint').classList.toggle('low',!!t&&t.startsWith('Replay'));$('hint').hidden=!t;$('hint').textContent=t||''};
 const foes=()=>vs?'They':'Bots';
 const paint=()=>{const c=mode==='catch';$('s1').firstChild.textContent=c?'Caught ':'You ';$('s2').firstChild.textContent=c?'Thrown ':vs?'Them ':'Bots ';$('n1').textContent=c?stats.got:me;$('n2').textContent=c?stats.seen:them;$('s3').textContent=c?'':'Set '+sets;$('s3').style.display=c?'none':'';$('score').style.visibility=mode==='learn'?'hidden':st==='menu'&&!me&&!them&&!stats.seen?'hidden':''};
-function menu(t,m){paused=false;if(tune==='match')setTune('menu');$('resume').hidden=true;$('heat').hidden=true;ringTo.visible=false;bubs=[];rp=null;st='menu';S=null;first=null;pend=null;kq=0;$('pad').hidden=true;$('menu').hidden=false;view(vs?'vsOver':'solo');if(t){$('ttl').textContent=t;$('msg').textContent=m}hint();[...us,...bots].forEach(p=>idle(p));paint()}
+function menu(t,m){paused=false;if(playing())setTune('menu');$('resume').hidden=true;$('heat').hidden=true;ringTo.visible=false;bubs=[];rp=null;st='menu';S=null;first=null;pend=null;kq=0;$('pad').hidden=true;$('menu').hidden=false;view(vs?'vsOver':'solo');if(t){$('ttl').textContent=t;$('msg').textContent=m}hint();[...us,...bots].forEach(p=>idle(p));paint()}
 const view=v=>['solo','room','vsLive','vsOver'].forEach(i=>$(i).hidden=i!==v); // which part of the menu shows
 let home=0; // which team tosses first in a set
 function begin(m,g,t0=0,order){recast(order);heat=0;showHeat();bubs=[];$('heat').hidden=m==='learn';paused=false;$('resume').hidden=true;goal=g||11;sets=1;rp=null;rec=[];sound();setTune('match');
@@ -534,6 +535,7 @@ function next(){
   if(!leg){first=null;for(const p of[...us,...bots])p.hold=-1}
   [partner(ctl),...bots,...(both&&turn&&!joy&&!ctl.dv?[ctl]:[])].forEach(p=>idle(p,turn===1));ctl.grab=null;ctl.crT=0;if(kept<0)rest(ctl);S=null;bid=0;hold=null;pend=null;kq=0;for(const c of cups){c.userData.goal=0;if(!c.userData.j)c.userData.lvl=1}heldBy=null;swipe=null;plan=null;tries=0;lock=0;leap=null;
   if(mode==='match'&&turn===home&&!leg&&Math.max(me,them)>=goal&&Math.abs(me-them)>=2){const w=me>them;if(vs)vs.over=true;play('lick',.8);if(w)play('cheer',.8);setTune('menu',1700);menu(w?'You win '+me+'–'+them:foes()+' win '+them+'–'+me,`${sets-1} sets each. You caught ${stats.got} of ${stats.seen} throws on your side and sank ${stats.sink}.${w||vs?'':' Try Just catch to warm up.'}`);if(vs)vsReport();return}
+  if(mode==='match'&&Math.max(me,them)>=goal-1&&tune==='match'&&!LOOPS.point.file)setTune('point'); // someone can win it soon: the music picks up and stays up
   // Both teammates toss before the other side goes: you, your teammate, then each of them.
   const you=!turn&&(both||!leg),p=turn?bots[leg]:you?ctl:partner(ctl);heldBy=[p,!leg&&you&&kept>=0?kept:p.hold>=0?p.hold:p.x>0?0:1];
   // Two dice: the partner holds the second one, and after the first toss it stays wherever it ended up.

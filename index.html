@@ -81,6 +81,7 @@ body.lefty #pad{right:auto;left:14px}
 <div id="chat" role="group" aria-label="Quick chat" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="yard.js"></script>
+<script src="track.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -539,8 +540,11 @@ let len=11;try{if(localStorage.getItem('die-goal')==='7')len=7}catch(e){}
 const showPick=()=>{$('now').textContent=['Easy','Normal','Hard'][level]+' bots, first to '+len;document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===len))};
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{len=+b.dataset.g;try{localStorage.setItem('die-goal',len)}catch(e){}showPick()});
 let home=0; // which team tosses first in a set
+// Anonymous play counts, see track.js.
+const note=(...a)=>window.track&&window.track(...a),BOT_NAMES=['easy','normal','hard'],kind=()=>mode==='learn'?'lesson':mode==='catch'?'catch':four()?'2v2':vs?'1v1':'bots';
 function begin(m,g,t0=0,order,from){recast(order);heat=0;showHeat();bubs=[];$('heat').hidden=m==='learn';paused=false;$('resume').hidden=true;goal=g||11;sets=1;rp=null;rec=[];sound();setTune('match');
-  mode=m;me=them=0;turn=home=t0;leg=0;S=null;heldBy=null;stats={seen:0,got:0,sink:0};markOn=false;$('menu').hidden=true;if(m==='catch')ctl.tz=8.4;if(from)({me,them,turn,leg,sets}=from);next()}
+  mode=m;me=them=0;turn=home=t0;leg=0;S=null;heldBy=null;stats={seen:0,got:0,sink:0};markOn=false;$('menu').hidden=true;if(m==='catch')ctl.tz=8.4;if(from)({me,them,turn,leg,sets}=from);
+  note(from&&from.again?'back':'start',{kind:kind(),goal:m==='match'?goal:null,bots:m==='match'&&!vs?BOT_NAMES[level]:null});next()}
 $('play').onclick=$('play2').onclick=()=>{meet_();begin('match',len)};$('learn').onclick=$('learn2').onclick=()=>{step5=0;passed=false;begin('learn')};$('prac').onclick=()=>{meet_();begin('catch')};$('skip').onclick=()=>{meet_();view('solo')};
 $('again').onclick=()=>{if(mode==='learn')$('learn').onclick();else begin(mode,goal)};$('quit').onclick=()=>menu();$('rulesB').onclick=()=>{const v=$('rules').hidden;$('rules').hidden=!v;$('rulesB').setAttribute('aria-expanded',v)};$('rules').textContent=HOW;
 // The menu pauses a match, so the camera can be changed without losing the game.
@@ -551,13 +555,13 @@ $('menuB').onclick=()=>{if(st!=='menu')pause($('menu').hidden)};$('resume').oncl
 const restSpot=()=>S&&S.done==='sink'?new V(CUPS[S.cup][0],T+.16+(CH-.1)*.6,CUPS[S.cup][1]):S&&S.done?new V(S.p[0],S.done==='floor'?.1:S.p[1],S.p[2]):die.position.clone();
 function next(){
   if(mode==='catch')turn=1;
-  if(mode==='learn'){leg=0;turn=step5>2?1:0;if(step5>4){learned=true;try{localStorage.setItem('die-learned','1')}catch(e){}ringTo.visible=false;menu('You are ready','Two extras: curve your swipe to spin the die, and if your toss stays on the table, call its number to throw again.');return}}
+  if(mode==='learn'){leg=0;turn=step5>2?1:0;if(step5>4){learned=true;try{localStorage.setItem('die-learned','1')}catch(e){}ringTo.visible=false;note('finish');menu('You are ready','Two extras: curve your swipe to spin the die, and if your toss stays on the table, call its number to throw again.');return}}
   const again=S&&S.dir<0&&!turn&&!leg,up=four()?whoTosses():null,got=up?up===ctl&&!leg&&(heldBy&&heldBy[0]===ctl||ctl.hold>=0)?ctl:null:turn||leg||again?null:heldBy&&us.includes(heldBy[0])?heldBy[0]:us.find(p=>p.hold>=0)||null; // your guy already holding a die throws first
   if(mode==='learn')ctl=lead=us[1];else if(!turn&&!up){if(!leg&&!again)lead=got||us[1];ctl=leg?partner(lead):lead}
   const kept=got&&got===ctl?heldBy&&heldBy[0]===got?heldBy[1]:got.hold:-1,was=restSpot(),was2=die2.position.clone();
   if(!leg){first=null;for(const p of[...us,...bots])p.hold=-1}
   [partner(ctl),...bots,...((both||up)&&turn&&!joy&&!ctl.dv?[ctl]:[])].forEach(p=>idle(p,turn===1));ctl.grab=null;ctl.crT=0;if(kept<0)rest(ctl);S=null;bid=0;hold=null;pend=null;kq=0;for(const c of cups){c.userData.goal=0;if(!c.userData.j)c.userData.lvl=1}heldBy=null;swipe=null;plan=null;tries=0;lock=0;leap=null;
-  if(mode==='match'&&turn===home&&!leg&&Math.max(me,them)>=goal&&Math.abs(me-them)>=2){const w=me>them;if(vs)vs.over=true;play('lick',.8);if(w)play('cheer',.8);setTune('menu',1700);menu(w?'You win '+me+'–'+them:foes()+' win '+them+'–'+me,`${sets-1} sets each. You caught ${stats.got} of ${stats.seen} throws on your side and sank ${stats.sink}.${w||vs?'':' Try Just catch to warm up.'}`);if(vs)vsReport();return}
+  if(mode==='match'&&turn===home&&!leg&&Math.max(me,them)>=goal&&Math.abs(me-them)>=2){const w=me>them;note('finish',{won:w,us:me,them,caught:stats.got,thrown:stats.seen});if(vs)vs.over=true;play('lick',.8);if(w)play('cheer',.8);setTune('menu',1700);menu(w?'You win '+me+'–'+them:foes()+' win '+them+'–'+me,`${sets-1} sets each. You caught ${stats.got} of ${stats.seen} throws on your side and sank ${stats.sink}.${w||vs?'':' Try Just catch to warm up.'}`);if(vs)vsReport();return}
   if(mode==='match'&&Math.max(me,them)>=goal-3&&tune==='match'&&!LOOPS.point.file)setTune('point'); // a sink could win it from here: the music picks up and stays up
   // Both teammates toss before the other side goes: you, your teammate, then each of them.
   const you=up?up===ctl:!turn&&(both||!leg),p=up||(turn?bots[leg]:you?ctl:partner(ctl));yours=you;heldBy=[p,!leg&&you&&kept>=0?kept:p.hold>=0?p.hold:p.x>0?0:1];
@@ -598,7 +602,7 @@ function botThrow(){let l;if(Math.random()<(turn?BOT[level].cup:.38)){const c=CU
   const slip=mode==='match'&&Math.random()<.02;if(slip)l=[(Math.random()<.5?-1:1)*1.62+gauss()*.3,3.6+gauss()*.3];
   launch([Math.max(-1.9,Math.min(1.9,l[0])),Math.max(.5,Math.min(3.9,l[1]))*(turn?1:-1)*(slip?-1:1)],Math.random()<.04?9.2:10.6+Math.random()*3,!!leap)}
 function score(n,a,b){if(mode==='match'){turn?them+=n:me+=n}paint();call(a,b);finish(1.7)}
-function finish(t){open4=false;st='rest';wait=vs?Math.min(t,1.3):t;hint();after=()=>{if(mode==='learn'){if(passed){step5++;passed=false}next();return}if(leg){leg=0;turn=1-turn;if(turn===home)sets++}else{leg=1;swapDice=true}next()}}
+function finish(t){open4=false;st='rest';wait=vs?Math.min(t,1.3):t;hint();after=()=>{if(mode==='learn'){if(passed){step5++;passed=false;note('lesson_step',{step:step5})}next();return}if(leg){leg=0;turn=1-turn;if(turn===home)sets++}else{leg=1;swapDice=true}next()}}
 function caught(p,byMe){let S0='';if(vs&&byMe)send({k:'got',seq,t:S.t,i:us.indexOf(p),arm:p.grab?p.grab.arm:0});
   for(const q of[...us,...bots])if(q!==p&&!q.grab)rest(q);
   const w=[...S.p],G=p.grab,dove=!!p.dv,arm=G?G.arm:nearer(p,new V(...w)),K=S.kicked;freeHand(p,arm);heldBy=[p,arm];p.got=dove?null:{arm,t:0,at:new V(...w),how:G&&G.how||'scoop'};shift.copy(p.got?p.got.at:palm(p,arm)).sub(palm(p,arm));p.grab=null;p.crT=0;
@@ -881,6 +885,7 @@ const PRE='backyard-die-1v1-',PRE4='backyard-die-2v2-',is4=c=>c[0]==='2', // a 2
   OPT=window.DIE_PEER||{};
 const lost=(t,m)=>{const k=code,back=club&&!club.host;drop(t,m);if(back)tryJoin(k)}; // in a 2v2 your seat is kept, so get back in right away
 function link(c){ // the two phones are connected
+  note('room_joined',{kind:is4(code)?'2v2':'1v1',host:role==='host'});
   if(is4(code))club=newClub(false);chatReset();conn=c;heard=performance.now();c.on('data',onMsg);c.on('close',()=>{if(conn===c)lost('Connection lost','The two phones stopped hearing each other.')});
   try{fast=c.peerConnection.createDataChannel('fast',{negotiated:true,id:900,ordered:false,maxRetransmits:0});fast.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(_){}}}catch(e){fast=null}
   pings=[];clearTimeout(retry);clearInterval(beat);beat=setInterval(()=>{send({k:'p',t:performance.now()});if(performance.now()-heard>25000)lost('Connection lost','The other phone went quiet for too long.')},500);
@@ -891,7 +896,7 @@ const NOLINE='Could not reach the matchmaking service. Check your connection and
 async function host(){sound();role='host';room('Host a match');roomSay('Getting a code…');
   try{await lib()}catch(e){roomSay(NOLINE);return}if(role!=='host')return;code=newCode();openHost()}
 function openHost(){if(role!=='host'||conn)return;const p=peer=new Peer((club?PRE4:PRE)+code,OPT);
-  p.on('open',()=>{if(peer!==p)return;if(club){if(!vs)lobby();return}$('code').textContent=code;$('code').hidden=$('share').hidden=false;roomSay('Send the link, or have your friend tap Play friends and type this code. The match starts by itself.')});
+  p.on('open',()=>{if(peer!==p)return;if($('code').hidden)note('room_open',{kind:club?'2v2':'1v1'});if(club){if(!vs)lobby();return}$('code').textContent=code;$('code').hidden=$('share').hidden=false;roomSay('Send the link, or have your friend tap Play friends and type this code. The match starts by itself.')});
   p.on('connection',c=>c.on('open',()=>{if(club&&peer===p){greet(c);return}if(conn||peer!==p){c.send({k:'full'});setTimeout(()=>c.close(),1500);return}link(c)}));
   p.on('error',e=>{if(peer!==p||conn)return;if(e.type==='unavailable-id'&&$('code').hidden)code=newCode();else if($('code').hidden)roomSay(NOLINE)});
   watch()}
@@ -901,7 +906,7 @@ function joinRoom(){sound();role='join';room('Join a match');$('joinF').hidden=f
 async function tryJoin(c){code=c.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==4){roomSay('The code has 4 letters or numbers.');return}
   sound();role='join';room('Joining '+code);roomSay('Looking for the match. Your friend needs to have the game open.');
   try{await lib()}catch(e){roomSay(NOLINE);return}if(role!=='join')return;
-  const p=peer=new Peer(OPT),t0=performance.now();let c1=null,found=true;const fail=t=>{if(peer!==p||conn)return;clearTimeout(retry);peer=null;p.destroy();room('Join a match');$('joinF').hidden=false;$('codeIn').value=code;roomSay(t)};
+  const p=peer=new Peer(OPT),t0=performance.now();let c1=null,found=true;const fail=t=>{if(peer!==p||conn)return;clearTimeout(retry);note('join_failed',{why:t===NOLINE?'no matchmaking':found?'no connection':'no such code'});peer=null;p.destroy();room('Join a match');$('joinF').hidden=false;$('codeIn').value=code;roomSay(t)};
   const go=()=>{if(peer!==p||conn)return;found=true;const c=c1=p.connect((is4(code)?PRE4:PRE)+code,{reliable:true,serialization:'json'});c.on('open',()=>{if(peer===p&&!conn)link(c)});
     clearTimeout(retry);retry=setTimeout(()=>{if(c1===c&&found)fail('Found your friend, but the two phones could not connect. Some networks block this. Try the same Wi-Fi, or one phone’s hotspot.')},20000)};
   p.on('open',go);
@@ -1073,7 +1078,7 @@ function tick(dt){clock2+=dt;
     else if(wait<=.24&&!p.toss)p.toss={t:0,T:.24,arm:a,jump:false};
     if(wait<=0)botThrow()}
   else if(st==='leap'){const l=leap;l.t-=dt;if(l.t<=0){launch(l.land,l.h,l.jump,l.eng,l.rq);if(l.tell)hint(l.tell)}}
-  else if(st==='aim'&&ringTo.visible&&Math.hypot(ctl.x-ringTo.position.x,ctl.z-ringTo.position.z)<1.3){step5=1;buzz(20);call('Nice!','',700);next()}
+  else if(st==='aim'&&ringTo.visible&&Math.hypot(ctl.x-ringTo.position.x,ctl.z-ringTo.position.z)<1.3){step5=1;note('lesson_step',{step:1});buzz(20);call('Nice!','',700);next()}
   else if(st==='aim'){const[p,a]=heldBy;p.arms[a].to.set(p.arms[a].s*.4,swipe?2.4:3.1,p.face*(swipe?-.2:1))}
   else if(st==='rest'){wait-=dt;if(heldBy&&!heldBy[0].dv&&wait<.35){const[p,a]=heldBy;p.arms[a].to.set(p.arms[a].s*.5,3,p.face*.9)}if(wait<=0&&!open4){const f=after;after=null;f&&f()}}
   if(S&&!S.done){

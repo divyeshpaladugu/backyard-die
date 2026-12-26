@@ -191,6 +191,8 @@ function person(x,z,shirt,skin,hat,face){
 // Dive: the body tips over from the feet while flying forward, slides, then gets up.
 const TIP=.34,DOWN=.95,UPT=1.4;
 const tilt=t=>t<TIP?1.38*Math.sin(t/TIP*Math.PI/2):t<DOWN?1.38:1.38*Math.max(0,.5+.5*Math.cos((t-DOWN)/(UPT-DOWN)*Math.PI));
+// How the body is held through a dive, from 0 to 1 each: laid out in the air, flat on the grass, pushing back up.
+const diving=v=>{const up=ease((v.t-DOWN+.12)/.3)*(1-ease((v.t-UPT+.16)/.16));return{air:ease(v.t/.16)*(1-ease((v.t-.36)/.2)),flat:ease((v.t-.36)/.2)*(1-ease((v.t-DOWN+.12)/.3)),up}};
 function dive(p,w,t){const dx=w[0]-p.x,dz=w[2]-p.z,D=Math.hypot(dx,dz)||1,need=Math.min(D,DIVE)-ARM*.9;
   if(vs&&us.includes(p))send({k:'dive',i:us.indexOf(p),x:p.x,z:p.z,w:[...w],t});
   p.dv={t:0,dx:dx/D,dz:dz/D,v:Math.max(2,Math.min(12,(need-3.98*Math.sin(tilt(t)))/t))};snd(140,.16,.2)}
@@ -208,7 +210,9 @@ function limb(p,dt){
   if(p.kick&&p.kick.vx!==undefined&&p.kick.t<p.kick.T){const x=p.x+p.kick.vx*dt,z=p.z+p.kick.vz*dt;if(!blocked(x,z)){p.x=x;p.z=z}p.tx=p.x;p.tz=p.z}
   const F=p.face,hip=[0,0],kn=[0,0],fwd=-F;let lean=0,twist=0,snap=16; // hip and knee angles: positive swings a leg forward, or folds a knee
   if(p.dv){const v=p.dv;v.t+=dt;const q=v.v*(v.t<.4?1:Math.exp(-(v.t-.4)*7))*dt,nx=p.x+v.dx*q,nz=p.z+v.dz*q;if(!blocked(nx,nz)){p.x=nx;p.z=nz}
-    const u=Math.min(1,v.t/.42);p.y=1.7*u*(1-u);hip[0]=-.35;hip[1]=.3;kn[0]=.5;kn[1]=.25;p.tx=p.x;p.tz=p.z;if(v.t>=UPT)p.dv=null}
+    const u=Math.min(1,v.t/.42);p.y=1.7*u*(1-u);p.tx=p.x;p.tz=p.z;const D=diving(v),b=v.dx>0?0:1,flap=Math.sin(v.t*19)*D.flat*Math.exp(-(v.t-.4)*4);snap=20; // the push-off leg trails straight, the other knee bends, heels kick up on landing, then the knees come under him
+    hip[b]=-.3*D.air-.1*D.flat+1.35*D.up;kn[b]=.12*D.air+.75*D.flat+flap*.35+2*D.up;hip[1-b]=.45*D.air-.05*D.flat+.75*D.up;kn[1-b]=1.05*D.air+.4*D.flat-flap*.35+1.5*D.up;
+    if(!v.hit&&v.t>.4){v.hit=true;snd(90,.12,.3)}if(v.t>=UPT)p.dv=null}
   else if(p.air>0){const x=p.x+p.jx*dt,z=p.z+p.jz*dt;if(!blocked(x,z)){p.x=x;p.z=z}else p.jx*=.8;p.tx=p.x;p.tz=p.z}
   else{const dx=p.tx-p.x,dz=p.tz-p.z,q=Math.hypot(dx,dz),mv=Math.min(q,p.sp*dt);if(q>.004){const nx=p.x+dx/q*mv,nz=p.z+dz/q*mv;if(!blocked(nx,nz)||blocked(p.x,p.z)){p.x=nx;p.z=nz}else if(!blocked(nx,p.z))p.x=nx;else if(!blocked(p.x,nz))p.z=nz;p.w+=mv*1.75}}
   shove(p);
@@ -229,13 +233,22 @@ function limb(p,dt){
   // Everyone keeps squared up to the table.
   const fx=-p.x*.75,fz=(p.face<0?-1:1)-p.z,yw=Math.atan2(fx*p.face,fz*p.face);p.yaw+=(yw-p.yaw)*(1-Math.exp(-dt*8));
   p.cr+=((p.dv?0:p.crT)-p.cr)*(1-Math.exp(-dt*20));for(const l of p.legs)l.scale.y=(2.35-p.cr)/2.35;
-  if(p.kick){const K=p.kick,l=p.legs[K.leg],u=K.t<K.T?K.t/K.T:Math.max(0,1-(K.t-K.T-.06)/.22),d=p.g.worldToLocal(K.to.clone()).sub(l.position).normalize();
-    K.t+=dt;l.quaternion.slerpQuaternions(new THREE.Quaternion(),new THREE.Quaternion().setFromUnitVectors(new V(0,-1,0),d),Math.min(1,u*u*(3-2*u)));if(K.t>K.T+.3){p.kick=null;l.rotation.set(0,0,0)}}
+  let turnTo=0;if(p.kick){const K=p.kick;K.t+=dt;if(p.dv){K.live=false;K.fade=(K.fade??1)*Math.exp(-dt*20)}const u=K.t<K.T?K.t/K.T:Math.max(0,1-(K.t-K.T-.06)/.22);K.u=u*u*(3-2*u)*(K.fade??1);if(p!==ctl||!K.live)K.u=K.was=(K.was??0)+(K.u-(K.was??0))*(1-Math.exp(-dt*34));else K.was=K.u;
+    if(K.t<=K.T||!K.dir){const x=K.to.x-p.x,z=K.to.z-p.z;if(Math.hypot(x,z)>.3||!K.dir){const a=Math.atan2(x*F,z*F)-p.yaw;K.turn=clamp(Math.atan2(Math.sin(a),Math.cos(a)),-1.9,1.9)}}
+    turnTo=K.turn*K.u} // he turns to face the die he is kicking, so the leg swings forward and never out sideways
   const drop=p.air>0||p.dv||p.kick?0:Math.min(...[0,1].map(i=>2.35-(1.08*Math.cos(p.hip[i])+1.27*Math.cos(p.hip[i]-p.kn[i])))); // sink so the lower foot touches down
   const g=p.g;g.position.set(p.x,p.y-p.cr-Math.max(0,drop),p.z);
-  if(p.dv){const v=p.dv;g.quaternion.setFromAxisAngle(new V(v.dz,0,-v.dx),tilt(v.t)).multiply(new THREE.Quaternion().setFromAxisAngle(UP,p.yaw))}
-  else{const c=Math.cos(p.yaw),n=Math.sin(p.yaw);g.rotation.set((p.vx*n+p.vz*c)*(p.air?.008:.019)+p.lean*F,p.yaw+p.twist,-(p.vx*c-p.vz*n)*.016,'YXZ')}
+  if(p.dv){const v=p.dv,D=diving(v),a=Math.atan2(v.dx*F,v.dz*F)-p.yaw,to=clamp(Math.atan2(Math.sin(a),Math.cos(a)),-1.75,1.75)*.72*ease(v.t/.3)*(1-ease((v.t-DOWN)/(UPT-DOWN))); // chest turns toward the grass
+    g.quaternion.setFromAxisAngle(new V(v.dz,0,-v.dx),tilt(v.t)).multiply(new THREE.Quaternion().setFromAxisAngle(UP,p.yaw+to));
+    if(D.up>0){const foot=Math.min(...[0,1].map(i=>2.35-(1.08*Math.cos(p.hip[i])+1.27*Math.cos(p.hip[i]-p.kn[i]))));g.position.addScaledVector(UP.clone().applyQuaternion(g.quaternion),-Math.max(0,foot)*D.up)}}
+  else{const c=Math.cos(p.yaw),n=Math.sin(p.yaw);g.rotation.set((p.vx*n+p.vz*c)*(p.air?.008:.019)+p.lean*F,p.yaw+p.twist+turnTo,-(p.vx*c-p.vz*n)*.016,'YXZ')}
   g.updateMatrixWorld(true);
+  if(p.kick){const K=p.kick,l=p.legs[K.leg];if(K.t<=K.T||!K.dir){const d=g.worldToLocal(K.to.clone()).sub(l.position).normalize(),z=Math.max(d.z*F,.25);K.dir=d.set(clamp(d.x,-.6*z,.6*z),Math.min(d.y,.1),F*z).normalize()} // after the hit the leg just comes back down, wherever he runs next
+    l.quaternion.slerpQuaternions(new THREE.Quaternion(),new THREE.Quaternion().setFromUnitVectors(new V(0,-1,0),K.dir),K.u);if(K.t>K.T+.3){p.kick=null;l.rotation.set(0,0,0)}}
+  if(p.dv){const v=p.dv;let low=9;for(const l of p.legs)for(const[o,y]of[[l,-1.08],[l.knee,-1.27]])low=Math.min(low,o.localToWorld(new V(0,y,0)).y);
+    const h=g.localToWorld(new V(0,4.9,0)),x=HX+.55-Math.abs(h.x),z=HZ+.55-Math.abs(h.z),b=v.back||(v.back=[0,0]),in_=!p.grab&&x>0&&z>0,k=1-Math.exp(-dt*14); // a dive at the table's edge stops short of it
+    if(in_&&v.side===undefined)v.side=x<z?0:1;if(in_)b[v.side]+=((v.side?Math.sign(p.z)*z:Math.sign(p.x)*x)-b[v.side])*k;const q=1-ease((v.t-DOWN)/(UPT-DOWN));
+    g.position.x+=b[0]*q;g.position.z+=b[1]*q;if(low<.16)g.position.y+=.16-low;g.updateMatrixWorld(true)} // knees and feet stay on top of the grass
   carry(p,dt,run);
   g.updateMatrixWorld(true);
 }
@@ -251,6 +264,7 @@ function catchHow(p,G){if(p.dv)return'dive';const y=G.to.y,d=p.g.worldToLocal(G.
   if(y>4.35)return'over';return y>2.2&&flat<2.15&&Math.abs(Math.floor(G.to.x*37+G.to.z*23))%2?'swat':'scoop'}
 // Who is waiting on a toss, and how sharp they are: 0 relaxed, 1 set.
 function onGuard(p){if(st==='menu'||st==='replay'||us.includes(p)!==!!turn)return 0;if(st==='fly'&&S&&!S.done)return S.first?1:.92;return st==='wind'||st==='aim'||st==='leap'?.8:0}
+const TOPY=T;
 function carry(p,dt,run){
   const F=p.face,g=p.g,G=p.grab,P=p.pose,now=clock2,f=new V(0,0,F),want=onGuard(p);p.set+=(want-p.set)*(1-Math.exp(-dt*(want>p.set?7:3.5)));
   const A=p.set*(p.dv||p.air?0:1)*(1-.75*Math.min(1,run/6)),still=1-Math.min(1,run/3),beat=now*(5.2+.5*Math.sin(p.ph))+p.ph,slow=now*1.5+p.ph;
@@ -258,7 +272,8 @@ function carry(p,dt,run){
   const since=S&&!S.done&&st==='fly'&&want?Math.min(S.t,S.first?S.t-(S.t1??(S.t1=S.t)):9):9,hop=since<.3?Math.sin(since/.3*Math.PI):0;
   const T={pitch:.05+.36*A+.02*Math.sin(slow)*still,roll:(.022*(1-A)*Math.sin(slow*.5)+.035*A*Math.sin(beat*.5))*still,yaw:0,wide:.05+.3*A,sink:.03+.27*A+.035*A*Math.sin(beat)*still+.13*hop*A,sx:(.07*(1-A)*Math.sin(slow*.5)+.1*A*Math.sin(beat*.5))*still,step:0};
   if(p.toss||p.air){T.pitch=p.air?.06:.02;T.wide=.05;T.sink=0}
-  if(p.dv)Object.assign(T,{pitch:-.1,roll:0,wide:.05,sink:0,sx:0});
+  if(p.kick)Object.assign(T,{pitch:-.12,wide:.05,sink:0,sx:0}); // leans back over the planted leg
+  const D=p.dv&&diving(p.dv);if(D)Object.assign(T,{pitch:-.22*D.air-.42*D.flat+.75*D.up,roll:0,wide:.05+.16*D.flat+.12*D.up,sink:0,sx:0});
   let fast=12;
   p.arms.forEach((m,i)=>{
     const s=m.s,out=new V(s,0,0),mine=G&&G.arm===i,own=heldBy&&heldBy[0]===p&&heldBy[1]===i;let aim=m.to,rate=16,pn=null,pf=null,pw=0,turnRate=14;
@@ -294,9 +309,12 @@ function carry(p,dt,run){
           set=new V(s*(.72+.05*Math.sin(beat*.5+s)),2.62+.6*(1.38-room)+.14*hot+.05*Math.sin(beat+s*.8),F*(room+.05*Math.sin(beat*.5+s*2)));if(holds)set.set(s*.5,2.8+.3*(1.38-room),F*Math.min(1.15,room));
         aim=loose.lerp(set,A);rate=9;pw=Math.max(A*.95,holds?.8:0);pn=new V(-s*.55,.8,F*.12);pf=new V(-s*.18,-.1+.25*hot,F)}
       else if(own){pn=new V(-s*.35,.9,0);pf=new V(-s*.1,.1,F);pw=.85}}
+    if(D&&!mine&&!(own&&D.up<.5)){ // arms: both reach out in the air, then the hands push him off the grass
+      const out=new V(s*.42,5.6,F*.35),push=new V(s*.95,3.55,F*1.35),q=Math.max(D.up,ease((p.dv.t-.8)/.2));aim=own?m.to:out.lerp(push,q);rate=18;pn=new V(-s*.1,.2*q-.1,F);pf=new V(0,1,F*.2);pw=.9}
     // turn the palm
     const K=1-Math.exp(-dt*turnRate);m.pw+=(pw-m.pw)*K;if(pn){m.pn.lerp(pn.normalize(),m.pw<.05?1:K).normalize();if(pf)m.pf.lerp(pf.normalize(),m.pw<.05?1:K).normalize();else m.pf.copy(m.cur).sub(SHO(m)).normalize()}
-    if(!mine)m.cur.lerp(aim,1-Math.exp(-dt*rate));
+    if(!mine){m.cur.lerp(aim,1-Math.exp(-dt*rate)); // drawn hands never go through the grass or the tabletop
+      const w=g.localToWorld(m.cur.clone()),y=Math.abs(w.x)<HX+.3&&Math.abs(w.z)<HZ+.3&&w.y>TOPY-1.1?TOPY+.35:.2;if(w.y<y){w.y=y;m.cur.copy(g.worldToLocal(w))}}
     const sh=SHO(m),d=m.cur.clone().sub(sh),L=Math.max(.5,Math.min(d.length(),ARM));d.normalize();const hand=sh.clone().addScaledVector(d,L),B=1.09,pole=new V(s*(.55+(mine&&G.how==='swat'?.6:0)),-.65,-F*.75);
     pole.addScaledVector(d,-pole.dot(d)).normalize();const el=sh.clone().addScaledVector(d,L/2).addScaledVector(pole,Math.sqrt(Math.max(0,B*B-L*L/4)));
     const bone=(o,x,y)=>{const v=y.clone().sub(x),l=v.length();o.quaternion.setFromUnitVectors(UP,v.normalize());o.scale.y=l;o.position.copy(x).addScaledVector(v,l/2)};
@@ -346,7 +364,7 @@ wear=(p,dt)=>{
   // The back bends at the hips, waist and chest, and the head follows the die.
   B.at.root.copy(M);about(B,M,'hips',P.pitch*.35,P.yaw*.15,P.roll*.3);about(B,B.at.hips,'spine',P.pitch*.35,P.yaw*.4,P.roll*.4);about(B,B.at.spine,'chest',P.pitch*.3,P.yaw*.45,P.roll*.3);
   const qc=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(B.at.chest)),eye_=B.R.head[0].clone().lerp(B.R.head[1],.45).applyMatrix4(B.at.chest),see=die.position.clone().sub(eye_).applyQuaternion(qc.clone().invert());
-  let hy=clamp(Math.atan2(see.x,see.z),-1.05,1.05),hp=clamp(-Math.atan2(see.y,Math.hypot(see.x,see.z)),-.95,.5);if(Math.hypot(see.x,see.z)<.5||p.dv)hy*=.3;const kh=1-Math.exp(-dt*11);P.hy+=(hy-P.hy)*kh;P.hp+=(hp-P.hp)*kh;
+  let hy=clamp(Math.atan2(see.x,see.z),-1.05,1.05),hp=clamp(-Math.atan2(see.y,Math.hypot(see.x,see.z)),-.95,.5);if(Math.hypot(see.x,see.z)<.5||p.dv)hy*=.3;const kh=1-Math.exp(-dt*11);P.hy+=(hy-P.hy)*kh;if(p.dv){const D=diving(p.dv);hp=lerp(hp,-.85,Math.max(D.air,D.flat)*.8)}P.hp+=(hp-P.hp)*kh;
   about(B,B.at.chest,'neck',P.hp*.15,P.hy*.3,0);about(B,B.at.neck,'head',P.hp*.85,P.hy*.7,0);
   const w=(b,i=0)=>B.R[b][i].clone().applyMatrix4(M),wc=b=>B.R[b][0].clone().applyMatrix4(B.at.chest);
   p.arms.forEach(m=>{const s=m.s*p.face>0?'.L':'.R',side=s==='.L'?1:-1,hand=m.h.getWorldPosition(new V()),el=m.e.getWorldPosition(new V()),sh=wc('upperarm'+s),l1=span(B,'upperarm'+s,'forearm'+s),l2=span(B,'forearm'+s,'hand'+s),[h0,h1]=B.R['hand'+s],hl=h0.distanceTo(h1)*B.z;
@@ -365,10 +383,18 @@ wear=(p,dt)=>{
     const o_=i?1:-1,go=P.step>.01&&P.sL===i?P.step:0,ank=sole.addScaledVector(side,o_*P.wide+P.sX*go).addScaledVector(new V(0,0,p.face).applyQuaternion(p.g.quaternion),P.sZ*go).addScaledVector(up,SOLE*B.z/SCALE).addScaledVector(side,out).addScaledVector(new V(0,0,B.R['foot'+s][0].z*B.z*p.face).applyQuaternion(fq),1),hip=w('thigh'+s),fwd=new V(0,0,p.face*.6).applyQuaternion(p.g.quaternion);
     const kn=bend(hip,ank,knee.addScaledVector(fwd,1).addScaledVector(side,o_*P.wide*1.5),span(B,'thigh'+s,'shin'+s),span(B,'shin'+s,'foot'+s)),qt=lay(B,'thigh'+s,hip,kn,q);lay(B,'shin'+s,kn,ank,qt);
     const f=fq.clone().multiply(new THREE.Quaternion().setFromAxisAngle(UP,o_*p.face*P.wide*.9));if(p.face<0)f.multiply(flip);const[h,t]=B.R['foot'+s];lay(B,'foot'+s,ank,ank.clone().add(t.clone().sub(h).multiplyScalar(B.z).applyQuaternion(f)),f)})};
+// The base of the neck stays put inside the collar, so turning the head never pushes skin through it.
+function tuck(H,pos,col,si,sw){
+  const id=b=>H.bones.indexOf(b),hand=id('hand.L'),chest=id('chest'),loose=[id('neck'),id('head')],I=si.array,W=sw.array,P=pos.array,skin=[0,0,0];let n=0;
+  for(let i=0;i<H.v;i++)for(let j=0;j<4;j++)if(I[i*4+j]===hand&&W[i*4+j]>200){n++;for(let c=0;c<3;c++)skin[c]+=col[i*4+c]}
+  for(let i=0;i<H.v;i++){const y=P[i*3+1];if(y<1.3||y>1.45||[0,1,2].some(c=>Math.abs(col[i*4+c]-skin[c]/n)>30))continue;
+    const t=ease((1.45-y)/.05);let moved=0,to=-1,least=0;for(let j=0;j<4;j++){const k=i*4+j;if(loose.includes(I[k])){const m=Math.round(W[k]*t);W[k]-=m;moved+=m}if(I[k]===chest&&W[k])to=j;if(W[k]<W[i*4+least])least=j}
+    if(to<0){to=least;moved+=W[i*4+to];W[i*4+to]=0;I[i*4+to]=chest}W[i*4+to]=Math.min(255,W[i*4+to]+moved);
+    P[i*3]*=1-.06*t;P[i*3+2]=-.03+(P[i*3+2]+.03)*(1-.06*t)}}
 const load=n=>fetch('chars/'+n+'.bin').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{
   const hn=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hn)));let o=4+hn;const take=(T,c)=>{const a=new T(b,o,c);o+=a.byteLength;return a},N=H.v,BA=THREE.BufferAttribute;
   const pos=new BA(take(Float32Array,N*3),3),nor=new BA(take(Int8Array,N*4),4,true),col=take(Uint8Array,N*4),si=new BA(take(Uint8Array,N*4),4),sw=new BA(take(Uint8Array,N*4),4,true),idx=new BA(take(Uint16Array,H.i),1);
-  crew[n]=hire(H,{pos,nor,col,si,sw,idx});const i=roles.indexOf(n);dress([...us,...bots][i],n)}).catch(e=>console.warn('Character '+n+' did not load, keeping the simple figure:',e));
+  tuck(H,pos,col,si,sw);crew[n]=hire(H,{pos,nor,col,si,sw,idx});const i=roles.indexOf(n);dress([...us,...bots][i],n)}).catch(e=>console.warn('Character '+n+' did not load, keeping the simple figure:',e));
 let roles=[1,2,3,4];
 // Who plays where: a new random order every game. The first two are your team.
 // With a character missing, that player falls back to the simple figure.
@@ -519,7 +545,7 @@ function caught(p,byMe){let S0='';if(vs&&byMe)send({k:'got',seq,t:S.t,i:us.index
   for(const q of[...us,...bots])if(q!==p&&!q.grab)rest(q);
   const w=[...S.p],G=p.grab,dove=!!p.dv,arm=G?G.arm:nearer(p,new V(...w)),K=S.kicked;freeHand(p,arm);heldBy=[p,arm];p.got=dove?null:{arm,t:0,at:new V(...w),how:G&&G.how||'scoop'};shift.copy(p.got?p.got.at:palm(p,arm)).sub(palm(p,arm));p.grab=null;p.crT=0;
   if(!leg){p.hold=arm;first={p,arm}}
-  p.arms[arm].to.set(p.arms[arm].s*(dove?.4:.5),dove?6.2:3.75,p.face*(dove?.1:1.15));S=null;snd(200,.09,.4,'square');
+  p.arms[arm].to.set(p.arms[arm].s*(dove?.4:.5),dove?5.6:3.75,p.face*(dove?.1:1.15));S=null;snd(200,.09,.4,'square');
   if(K){const mineK=K===ctl||byMe;if(both&&turn)S0='Kicked it with one, caught it with the other';if(turn&&mineK){stats.seen++;stats.got++}paint();call(turn?'Kick save!':foes()+' kick-saved it',turn?byMe?S0||'He kicked it, you caught it':'You kicked it, he caught it':'One kicked, the other caught');finish(turn&&byMe?1.1:1.6);if(turn&&mineK){heatUp();buzz([25,40,45])}if(mode==='learn'&&step5===3&&byMe)passed=true;return}
   if(byMe){stats.seen++;stats.got++;paint();call('Caught!',dove?'Full-out dive':tries?'Off the bobble':'Clean one-hander');heatUp();buzz(35);if(mode==='learn'&&step5===3)passed=true;finish(dove?1.25:.85);return}
   else if(turn)call('Teammate got it',dove?'Laid out for it':'He had that side');
@@ -603,7 +629,9 @@ function boots(){ // did a foot reach the die this frame?
   const K=ctl.kick;if(K&&K.live&&S&&!S.done&&st==='fly'&&K.t>=K.T*.75){
     const l=ctl.legs[K.leg],foot=l.localToWorld(new V(0,-2.15,0)),knee=l.localToWorld(new V(0,-1.1,0)),d=new THREE.Line3(knee,foot).closestPointToPoint(new V(...S.p),true,new V()).distanceTo(new V(...S.p));
     if(d<.8&&!S.kicked){K.live=false;boot(ctl,d)}else if(K.t>K.T+.1){K.live=false;call('Missed the kick','',500)}}
-  if(plan&&plan.kick&&S&&!S.done&&!S.kicked&&past(S.p)&&S.v[1]<0&&S.p[1]<1.7){const p=plan.who,D=Math.hypot(S.p[0]-p.x,S.p[2]-p.z);if(D<2.7){swing(p,S.p,.02);boot(p,.35)}}}
+  if(plan&&plan.kick&&S&&!S.done&&!S.kicked&&past(S.p)&&S.v[1]<0){const p=plan.who,D=Math.hypot(S.p[0]-p.x,S.p[2]-p.z);
+    if(!p.kick&&!p.dv&&D<3.2){const c=copy(S);for(let i=0;i<16&&!c.done;i++)step(c,1/120);if(!c.done&&c.p[1]<1.7)swing(p,c.p,.13)} // start the swing early enough to see it
+    if(S.p[1]<1.7&&D<2.7){if(!p.kick)swing(p,S.p,.02);boot(p,.35)}}}
 const aimed=(x,y)=>Math.abs(x)>Math.abs(y)?`Tapped too far ${x<0?'left':'right'}`:`Tapped too ${y<0?'high':'low'}`;
 const whyOf=G=>G.far?'Too far away, get closer first':Math.hypot(G.ex,G.ey)>24?aimed(G.ex,G.ey):G.y0<1.1?'Too late, it was almost down':'So close, just off your fingers';
 function feel(dt,was){ // is the hand on the die?

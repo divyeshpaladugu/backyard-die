@@ -37,11 +37,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #card .link{display:block;width:100%;min-height:44px;margin:6px 0 -6px;background:none;color:var(--ink);padding:4px;text-align:center}#card #chg{margin:2px 0 4px}.link u{text-underline-offset:4px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 10px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#card .pick{background:#fff8ea;color:var(--ink);padding:8px 4px}#card .pick[aria-pressed=true]{background:var(--ink);color:#fff}
 #botsV .two{margin:4px 0 12px}#palsV .two{margin:0 0 10px}#palsV .two button{min-height:92px}#palsV b{display:block;font:400 32px/1.1 "Bowlby One",Impact,sans-serif}#joinB,#go4,#vsTeams{width:100%}#vsOver .two,#ends{display:flex}#vsOver .two button,#ends button{flex:1 1 0}#pausedV .two,#vsLive .two,#vsOver .two{margin-top:10px}
-#card .set{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;color:var(--ink);padding:0 2px;font-size:18px}.set i{width:56px;height:32px;border-radius:16px;padding:4px;background:#2b1a1255}.set i:after{content:'';display:block;width:24px;height:24px;border-radius:50%;background:#fff}.set[aria-pressed=true] i{background:var(--red)}.set[aria-pressed=true] i:after{margin-left:24px}#gearV .two{margin-top:8px}#menu #rules{margin:12px 2px 2px}
+#card .set{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;color:var(--ink);padding:0 2px;font-size:18px}.set i{width:56px;height:32px;border-radius:16px;padding:4px;background:#2b1a1255}.set i:after{content:'';display:block;width:24px;height:24px;border-radius:50%;background:#fff}.set[aria-pressed=true] i{background:var(--red)}.set[aria-pressed=true] i:after{margin-left:24px}#qrB{width:100%;margin-top:8px}#gearV .two{margin-top:10px}.qr svg{display:block;width:100%;border-radius:12px;background:#fff;fill:#000}#qrV{text-align:center}#siteQ{width:min(100%,270px,calc(100vh - 190px));margin:0 auto 10px}#menu #qrV p{margin:0 0 4px}#roomQ{width:min(210px,calc(100vh - 365px));min-width:130px;margin:6px auto 10px}#room.four #invite:has(#roomQ:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) min(140px,44%);column-gap:10px;align-items:center;margin-bottom:10px}#room.four #roomQ{grid-area:1/2/3/3;width:100%;min-width:0;margin:0}#ends button{white-space:nowrap;padding:10px 4px}#menu #room.four #roomMsg{margin:0}#menu #rules{margin:12px 2px 2px}
 #room{text-align:center}#code{display:block;font:400 clamp(48px,16vw,72px)/1.1 'Bowlby One',Impact,sans-serif;letter-spacing:.08em}#room form{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 8px}
 #room input{font:400 30px/1 'Bowlby One',Impact,sans-serif;letter-spacing:.15em;text-transform:uppercase;text-align:center;border:3px solid var(--ink);border-radius:12px;background:#fff8ea;color:var(--ink);min-height:56px;width:100%;-webkit-user-select:text;user-select:text}
 #menu #ping{margin:-6px 0 12px;font-size:15px}
 #lobby{margin:0 0 8px}#menu #nameIn{font:700 18px/1 Karla,system-ui,sans-serif;letter-spacing:0;text-transform:none;min-height:46px;margin:0 0 8px}#lobby .two{margin:0 0 8px;gap:8px}#room #lobby [data-s]{background:#fff8ea;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#room #lobby [data-s].me{background:var(--ink);color:#fff}#room #lobby [data-s].free{background:none;border:2px dashed #2b1a1266}#go4:disabled{opacity:.45}#room.four #code{font-size:clamp(38px,12vw,54px)}
+@media (max-height:600px){#menu #room.four #roomMsg{font-size:15px;line-height:1.2}#room.four #lobby,#room.four #lobby .two,#menu #nameIn{margin-bottom:6px}}
 @media (max-height:440px){#logo{right:auto;left:16px;text-align:left}#logo.sub{display:none}#menu{justify-content:flex-end;padding-right:62px}#card{max-width:380px}}
 #pad{position:fixed;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,54px);gap:6px;background:var(--ink);color:#fff;padding:8px;border-radius:14px;text-align:center}
 #pad span{grid-column:1/-1}#pad button{padding:0;min-height:50px;background:#fff8ea;color:var(--ink);font-size:22px}#pad [aria-pressed=true]{background:var(--red);color:#fff}
@@ -73,9 +74,11 @@ body.lefty #pad{right:auto;left:14px}
 <span>First to</span><div class="two"><button class="pick" data-g="11">11</button><button class="pick" data-g="7">7, quick</button></div><button id="play2" class="big">Play</button></div>
 <div id="palsV" hidden><div class="hd"><h2>Play friends</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><div class="two"><button id="hostB" class="hot"><b>1v1</b>2 phones</button><button id="host4B" class="blue"><b>2v2</b>4 phones</button></div><button id="joinB">Join with a code</button></div>
 <div id="gearV" hidden><div class="hd"><h2>Settings</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><button id="musB" class="set">Music<i></i></button><button id="sfxB" class="set">Sounds<i></i></button><button id="leftB" class="set">Left-handed<i></i></button>
+<button id="qrB">Share with a QR code</button>
 <div class="two"><button id="learn2" class="plain">Learn it again</button><button id="rulesB" class="plain" aria-expanded="false">Rules</button></div><p id="rules" hidden></p></div>
+<div id="qrV" hidden><div class="hd"><h2>Scan to play</h2><button id="qrX" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><div id="siteQ" class="qr" role="img" aria-label="QR code for the game"></div><p>Have a friend point their phone’s camera at this.</p></div>
 <div id="pausedV" hidden><button id="resume" class="big" hidden>Keep playing</button><div class="two"><button id="again" class="plain">Start over</button><button id="quit" class="plain">Main menu</button></div></div>
-<div id="room" hidden><b id="code" hidden></b><p id="roomMsg" role="status"></p><form id="joinF" hidden><input id="codeIn" aria-label="Room code" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="hot">Join</button></form><div id="lobby" hidden><input id="nameIn" aria-label="Your name" placeholder="Your name" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false"><div class="two"><span>Team 1</span><span>Team 2</span><button data-s="0"></button><button data-s="2"></button><button data-s="1"></button><button data-s="3"></button></div><button id="go4" class="hot">Start</button></div><div class="two" id="ends"><button id="share" class="hot">Send the link</button><button id="roomX" class="plain">Back</button></div></div>
+<div id="room" hidden><div id="invite"><b id="code" hidden></b><div id="roomQ" class="qr" role="img" aria-label="QR code that joins this match" hidden></div><p id="roomMsg" role="status"></p></div><form id="joinF" hidden><input id="codeIn" aria-label="Room code" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="hot">Join</button></form><div id="lobby" hidden><input id="nameIn" aria-label="Your name" placeholder="Your name" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false"><div class="two"><span>Team 1</span><span>Team 2</span><button data-s="0"></button><button data-s="2"></button><button data-s="1"></button><button data-s="3"></button></div><button id="go4" class="hot">Start</button></div><div class="two" id="ends"><button id="share" class="hot">Send the link</button><button id="roomX" class="plain">Back</button></div></div>
 <div id="vsLive" hidden><button id="vsKeep" class="big">Keep playing</button><div class="two"><button id="vsQuit" class="plain" style="grid-column:1/-1">Leave match</button></div></div>
 <div id="vsOver" hidden><button id="vsAgain" class="big">Rematch</button><div class="two"><button id="vsDone" class="plain">Leave</button><button id="vsTeams" class="plain" hidden>Change teams</button></div></div>
 </div>
@@ -84,6 +87,7 @@ body.lefty #pad{right:auto;left:14px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="yard.js"></script>
 <script src="track.js"></script>
+<script src="qr.min.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -535,11 +539,15 @@ const foes=()=>vs?'They':'Bots';
 const paint=()=>{const c=mode==='catch';$('s1').firstChild.textContent=c?'Caught ':'You ';$('s2').firstChild.textContent=c?'Thrown ':vs?'Them ':'Bots ';$('n1').textContent=c?stats.got:me;$('n2').textContent=c?stats.seen:them;$('score').classList.toggle('named',c);$('menuB').hidden=st==='menu';$('viewB').hidden=st==='menu'||mode==='learn';$('score').style.visibility=mode==='learn'?'hidden':st==='menu'&&!me&&!them&&!stats.seen?'hidden':''};
 function menu(t,m){paused=false;if(playing())setTune('menu');$('resume').hidden=true;$('heat').hidden=true;ringTo.visible=false;bubs=[];rp=null;st='menu';S=null;first=null;pend=null;kq=0;$('pad').hidden=true;$('menu').hidden=false;view(vs?'vsOver':'solo');$('vsTeams').hidden=!four();$('play').textContent=t&&mode==='match'&&!vs?'Play again':'Play';head(t,m);hint();[...us,...bots].forEach(p=>idle(p));paint()}
 // The menu is one floating card. view picks what is on it, and 'solo' means whichever of paused, first visit or home fits.
-const VIEWS=['firstV','homeV','botsV','palsV','gearV','pausedV','room','vsLive','vsOver'],SUBS=['botsV','palsV','gearV'];let on_='',back='solo';
+const VIEWS=['firstV','homeV','botsV','palsV','gearV','qrV','pausedV','room','vsLive','vsOver'],SUBS=['botsV','palsV','gearV','qrV'];let on_='',back='solo';
 const view=v=>{if(v==='solo')v=paused?'pausedV':learned||met||tips?'homeV':'firstV';on_=v;VIEWS.forEach(i=>$(i).hidden=i!==v);const sub=SUBS.includes(v),front=v==='firstV'||v==='homeV',title=!!$('ttl').textContent;
   $('say').hidden=sub;$('sayH').hidden=!title;$('gearB').hidden=!front||title;$('logo').className=sub?'sub':'';$('logo').hidden=title||!front&&!(sub&&back==='solo'&&!paused);$('learn2').hidden=st!=='menu'||!!vs||back==='room';$('rules').hidden=true;$('rulesB').setAttribute('aria-expanded',false)};
 const head=(t='',m='')=>{$('ttl').textContent=t;$('msg').textContent=m;if(!t&&st==='menu'){me=them=0;stats={seen:0,got:0,sink:0};paint()}view(on_)};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{back=on_==='homeV'||on_==='firstV'||on_==='pausedV'?'solo':on_;view(b.dataset.open)});document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>view(back));
+// Draws a QR code. from=qr lets the play counts tell who came from the one in settings.
+const drawQR=(el,url)=>{el.hidden=true;try{const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x)){let w=1;while(x+w<n&&q.isDark(y,x+w))w++;d+=`M${x} ${y}h${w}v1h-${w}z`;x+=w}
+  el.innerHTML=`<svg viewBox="-4 -4 ${n+8} ${n+8}" shape-rendering="crispEdges"><path d="${d}"/></svg>`;el.hidden=false}catch(e){}};
+$('qrB').onclick=()=>{drawQR($('siteQ'),'https://divyeshpaladugu.github.io/backyard-die/?from=qr');view('qrV')};$('qrX').onclick=()=>view('gearV'); // back to settings, which still knows where it was opened from
 let met=false;try{met=localStorage.getItem('die-met')==='1'}catch(e){}const meet_=()=>{met=true;try{localStorage.setItem('die-met','1')}catch(e){}}; // has played or skipped the lesson, so Play is the big button from now on
 let len=11;try{if(localStorage.getItem('die-goal')==='7')len=7}catch(e){}
 const showPick=()=>{$('now').textContent=['Easy','Normal','Hard'][level]+' bots, first to '+len;document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===len))};
@@ -551,7 +559,7 @@ function begin(m,g,t0=0,order,from){recast(order);heat=0;showHeat();bubs=[];$('h
   mode=m;me=them=0;turn=home=t0;leg=0;S=null;heldBy=null;stats={seen:0,got:0,sink:0};markOn=false;$('menu').hidden=true;if(m==='catch')ctl.tz=8.4;if(from)({me,them,turn,leg,sets}=from);
   note(from&&from.again?'back':'start',{kind:kind(),goal:m==='match'?goal:null,bots:m==='match'&&!vs?BOT_NAMES[level]:null,view:farView?'far':'close'});next()}
 $('play').onclick=$('play2').onclick=()=>{meet_();begin('match',len)};$('learn').onclick=$('learn2').onclick=()=>{step5=0;passed=false;begin('learn')};$('prac').onclick=()=>{meet_();begin('catch')};$('skip').onclick=()=>{meet_();view('solo')};
-$('again').onclick=()=>{if(mode==='learn')$('learn').onclick();else begin(mode,goal)};$('quit').onclick=()=>menu();$('rulesB').onclick=()=>{const v=$('rules').hidden;$('rules').hidden=!v;$('rulesB').setAttribute('aria-expanded',v)};$('rules').textContent=HOW;
+$('again').onclick=()=>{if(mode==='learn')$('learn').onclick();else begin(mode,goal)};$('quit').onclick=()=>menu();$('rulesB').onclick=()=>{const v=$('rules').hidden;$('rules').hidden=!v;$('rulesB').setAttribute('aria-expanded',v);if(v&&$('card').getBoundingClientRect().top<$('logo').getBoundingClientRect().bottom)$('logo').hidden=true};$('rules').textContent=HOW;
 // The menu pauses a match, so the camera can be changed without losing the game.
 let paused=false;const pause=v=>{if(vs){view('vsLive');$('menu').hidden=!v;if(v)head('Menu','The match keeps going while this is open.');return}
   paused=v;$('resume').hidden=!v;$('menu').hidden=!v;joy=swipe=touch=null;keys={};if(v){view('solo');head('Paused')}};
@@ -885,7 +893,8 @@ function drop(t,m){const was=vs,c=conn,p=peer;vs=null;if(club){clearInterval(clu
   hold=null;if(was)menu(t,m);else{view('solo');head(t,m)}}
 const leave=()=>{byeAll();const c=conn,p=peer;conn=peer=null;drop();setTimeout(()=>{try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}},300)};
 const roomSay=t=>$('roomMsg').textContent=t;
-function room(t){head(t);view('room');$('code').hidden=$('share').hidden=$('joinF').hidden=$('lobby').hidden=true;$('room').classList.remove('four')}
+const joinLink=()=>{const u=new URL(location.href);u.searchParams.set('join',code);u.hash='';return u.href},showCode=()=>{$('code').textContent=code;$('code').hidden=$('share').hidden=false;drawQR($('roomQ'),joinLink())};
+function room(t){head(t);view('room');$('roomQ').hidden=$('code').hidden=$('share').hidden=$('joinF').hidden=$('lobby').hidden=true;$('room').classList.remove('four')}
 const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
 const PRE='backyard-die-1v1-',PRE4='backyard-die-2v2-',is4=c=>c[0]==='2', // a 2v2 code always starts with a 2, so one Join button does both
   // ICE: how the phones find a way to each other. The first two only look up addresses for a direct link; RELAY passes the messages on when a network blocks that.
@@ -906,7 +915,7 @@ const NOLINE='Could not reach the matchmaking service. Check your connection and
 async function host(){sound();role='host';room('Host a match');roomSay('Getting a code…');
   try{await lib()}catch(e){roomSay(NOLINE);return}if(role!=='host')return;code=newCode();openHost()}
 function openHost(){if(role!=='host'||conn)return;const p=peer=signIn((club?PRE4:PRE)+code);
-  p.on('open',()=>{if(peer!==p)return;if($('code').hidden)note('room_open',{kind:club?'2v2':'1v1'});if(club){if(!vs)lobby();return}$('code').textContent=code;$('code').hidden=$('share').hidden=false;roomSay('Send the link, or have your friend tap Play friends and type this code. The match starts by itself.')});
+  p.on('open',()=>{if(peer!==p)return;if($('code').hidden)note('room_open',{kind:club?'2v2':'1v1'});if(club){if(!vs)lobby();return}showCode();roomSay('Your friend scans this, opens the link you send, or taps Play friends and types the code. The match starts by itself.')});
   p.on('connection',c=>c.on('open',()=>{if(club&&peer===p){greet(c);return}if(vs||peer!==p){c.send({k:'full'});setTimeout(()=>c.close(),1500);return}
     const old=conn;conn=null;if(old)try{old.close()}catch(e){}link(c)})); // a second try from the same friend replaces the first
   p.on('error',e=>{if(peer!==p||conn)return;if(e.type==='unavailable-id'&&$('code').hidden)code=newCode();else if($('code').hidden)roomSay(NOLINE)});
@@ -949,8 +958,8 @@ async function tryJoin(c){code=c.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.
     retry=setTimeout(tick,400)};
   start();tick()}
 $('hostB').onclick=host;$('joinB').onclick=joinRoom;$('joinF').onsubmit=e=>{e.preventDefault();tryJoin($('codeIn').value)};$('roomX').onclick=()=>drop();
-$('share').onclick=async()=>{const u=new URL(location.href);u.searchParams.set('join',code);u.hash='';
-  try{if(navigator.share)await navigator.share({title:'Backyard die',text:'Play me in backyard die. Code '+code,url:u.href});else{await navigator.clipboard.writeText(u.href);roomSay('Link copied. Send it to your friend.')}}catch(e){if(e.name!=='AbortError')roomSay('Could not share it. Read them the code instead.')}};
+$('share').onclick=async()=>{const url=joinLink();
+  try{if(navigator.share)await navigator.share({title:'Backyard die',text:'Play me in backyard die. Code '+code,url});else{await navigator.clipboard.writeText(url);roomSay('Link copied. Send it to your friend.')}}catch(e){if(e.name!=='AbortError')roomSay('Could not share it. Read them the code instead.')}};
 $('vsKeep').onclick=()=>pause(false);$('vsQuit').onclick=$('vsDone').onclick=leave;
 $('vsAgain').onclick=()=>{if(club){$('msg').textContent=club.off.length?'Waiting for '+club.off.map(i=>club.names[i]).join(' and '):'Starting the rematch…';send({k:'again'});return}if(role==='host')vsStart(1-home);else{send({k:'again'});$('msg').textContent='Starting the rematch…'}};
 addEventListener('pagehide',e=>{if(!e.persisted)byeAll()});
@@ -970,9 +979,9 @@ const wayBack=()=>{const L=club.lag,t=1-(club.seat>>1);return(L[club.seat]+Math.
 function whoTosses(){ctl=us[vs.me];if(!leg&&!vs.again){vs.lead=vs.got[1]??vs.got[0]??1;vs.got=[]}vs.again=false;const i=leg?1-vs.lead:vs.lead;return turn?foe(i):us[i]}
 function byeAll(){const m={k:'bye'};for(const c of club&&club.host?club.links.map(l=>l&&l.c):[conn])try{c&&c.open&&c.send(m)}catch(e){}}
 /* the room */
-function drawLobby(){const seats=club.seats,full=seats.every(Boolean);$('room').classList.add('four');$('lobby').hidden=false;$('code').textContent=code;$('code').hidden=$('share').hidden=false;
+function drawLobby(){const seats=club.seats,full=seats.every(Boolean);$('room').classList.add('four');$('lobby').hidden=false;showCode();
   document.querySelectorAll('[data-s]').forEach(b=>{const i=+b.dataset.s,s=seats[i];b.textContent=s?s.name||i===club.seat&&'You'||'Player '+(i+1):'Open';b.className=i===club.seat?'me':s?'':'free'});
-  $('go4').hidden=!club.host;$('go4').disabled=!full;roomSay(full?club.host?'Everyone is in. Tap a spot to change teams.':'Everyone is in. The host starts it.':'Friends use the link or type this code. Tap a spot to change teams.')}
+  $('go4').hidden=!club.host;$('go4').disabled=!full;roomSay(full?club.host?'Everyone is in. Tap a spot to change teams.':'Everyone is in. The host starts it.':'Friends scan this or type the code. Tap a spot to change teams.')}
 function lobby(){ // host: tell everyone who sits where
   club.seats=club.seats.map(s=>s&&s.on?s:null);const seats=club.seats.map(s=>s&&{name:s.name});club.links.forEach((l,i)=>l&&post(l,{k:'room',seats,you:i}));showRoom()}
 function showRoom(){if(vs){vs=null;both=true;$('ping').hidden=true;chatOpen(false);menu()}if($('lobby').hidden||$('room').hidden)room('2v2 match');drawLobby()}

@@ -39,6 +39,10 @@ h1{margin:0 0 8px;font-size:clamp(32px,9vw,44px)}
 #play{background:var(--red);color:#fff}#prac{background:var(--blue);color:#fff}
 #pad{position:fixed;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,54px);gap:6px;background:var(--ink);color:#fff;padding:8px;border-radius:14px;text-align:center}
 #pad span{grid-column:1/-1}#pad button{padding:0;min-height:50px;background:#fff8ea;color:var(--ink);font-size:22px}#pad [aria-pressed=true]{background:var(--red);color:#fff}
+#chatB,#chat{position:fixed;right:14px;top:calc(66px + env(safe-area-inset-top));touch-action:none}#chatB{width:48px;padding:0;display:grid;place-items:center;background:var(--ply);transition:opacity .15s}#chatB.off{opacity:.35;pointer-events:none}#chatB svg{width:26px;height:26px}#chatB:not(.muted) .x{display:none}
+#chat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(280px,calc(100% - 28px));background:var(--ink);padding:8px;border-radius:14px;z-index:2}#chat button{background:#fff8ea;padding:6px 4px;min-height:46px;font-size:16px}#chat.wait [data-c]{opacity:.5}#chat .low{background:none;color:#fff;border:2px solid #fff8ea66;font-size:15px}
+.said{position:fixed;left:0;top:0;padding:7px 13px;border-radius:12px;border:2.5px solid var(--ink);background:#fff8ea;white-space:nowrap;pointer-events:none;will-change:transform}#mine{left:auto;right:14px;top:calc(122px + env(safe-area-inset-top));background:var(--red);color:#fff}#theirs:not(.free):after{content:'';position:absolute;left:var(--tip,50%);bottom:-8px;width:11px;height:11px;margin-left:-5px;background:inherit;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.vs #hint:not(.low){left:calc(50% - 31px);max-width:calc(100% - 90px)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -48,6 +52,8 @@ h1{margin:0 0 8px;font-size:clamp(32px,9vw,44px)}
 <div id="hint" hidden></div>
 <div id="heat" hidden><i></i><i></i><i></i><i></i><i></i></div>
 <div id="pad" hidden><span id="padT">Staying? Call it</span><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div>
+<button id="chatB" aria-label="Quick chat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12h-9l-5 4v-4H4z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/><path class="x" stroke="#d8321f" stroke-width="3" d="M3 21 21 3"/></svg></button>
+<div id="mine" class="said" hidden></div><div id="theirs" class="said" role="status" hidden></div>
 <section id="menu">
 <h1 id="ttl">Backyard die</h1>
 <p id="msg"></p>
@@ -61,6 +67,7 @@ h1{margin:0 0 8px;font-size:clamp(32px,9vw,44px)}
 <div id="vsOver" class="two" hidden><button id="vsAgain" class="hot">Rematch</button><button id="vsDone">Leave</button></div>
 <div id="aud"><button id="musB"></button><button id="sfxB"></button></div>
 </section>
+<div id="chat" role="group" aria-label="Quick chat" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="yard.js"></script>
 <script>
@@ -802,6 +809,7 @@ function onMsg(m){if(!m||!conn)return;heard=performance.now();
   if(!vs)return;
   if(m.k==='again'){if(role==='host'&&vs.over)vsStart(1-home);return}
   if(m.k==='sum'){foeSum=m;vsReport(true);return}
+  if(m.k==='chat'){chatHear(m.c);return}
   if(m.k==='set'){foeSet=Math.max(foeSet,m.seq);return}
   if(m.k==='bid'){foeBid=m;return}
   if(m.k==='aim'){foeAim=m;if(m.seq===seq&&st==='wind')takeAim();return}
@@ -829,7 +837,7 @@ function room(t){$('ttl').textContent=t;$('msg').textContent='';view('room');$('
 const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
 const PRE='backyard-die-1v1-',OPT=window.DIE_PEER||{};
 function link(c){ // the two phones are connected
-  conn=c;heard=performance.now();c.on('data',onMsg);c.on('close',()=>{if(conn===c)drop('Connection lost','The two phones stopped hearing each other.')});
+  chatReset();conn=c;heard=performance.now();c.on('data',onMsg);c.on('close',()=>{if(conn===c)drop('Connection lost','The two phones stopped hearing each other.')});
   try{fast=c.peerConnection.createDataChannel('fast',{negotiated:true,id:900,ordered:false,maxRetransmits:0});fast.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(_){}}}catch(e){fast=null}
   pings=[];clearTimeout(retry);clearInterval(beat);beat=setInterval(()=>{send({k:'p',t:performance.now()});if(performance.now()-heard>25000)drop('Connection lost','The other phone went quiet for too long.')},500);
   setTimeout(async()=>{try{const s=await c.peerConnection.getStats();let id;s.forEach(x=>{if(x.type==='transport')id=x.selectedCandidatePairId});s.forEach(x=>{if(x.type==='candidate-pair'&&(x.id===id||!id&&x.selected)){const l=s.get(x.localCandidateId),r=s.get(x.remoteCandidateId);route=[l,r].some(y=>y&&y.candidateType==='relay')?'through a relay':'phone to phone'}})}catch(e){}},2500);
@@ -862,6 +870,33 @@ $('vsAgain').onclick=()=>{if(role==='host')vsStart(1-home);else{send({k:'again'}
 addEventListener('pagehide',e=>{if(!e.persisted&&conn&&conn.open)try{conn.send({k:'bye'})}catch(_){}});
 if(/^[A-Za-z0-9]{4}$/.test(Q.get('join')||'')){joinRoom();$('codeIn').value=Q.get('join').toUpperCase();roomSay('Tap Join to play your friend.')}
 
+/* ---------- quick chat, 1v1 only ---------- */
+// Only these lines can be said, so there is nothing to moderate. The short name is what gets sent, so a line can be reworded freely.
+const LINES={toss:'Nice toss',lucky:'Lucky!',grab:'Nice catch',easy:'Too easy',close:'So close',butter:'Butterfingers',gg:'Good game',again:'Run it back'};
+let muted=false,sentLines=[],mineT=0,talk=null; // talk is the line on its way to, or in, their speech bubble
+const guarding=()=>!!turn&&st==='fly'&&!!S&&!S.done; // a die is coming at you, so nothing may cover it or take your taps
+const chatOpen=v=>{$('chat').hidden=!v};
+const mute=v=>{muted=v;$('chatB').classList.toggle('muted',v);$('muteB').textContent=v?'Unmute them':'Mute them';if(v)talk=null};
+const tooSoon=()=>{const now=performance.now();sentLines=sentLines.filter(t=>now-t<8000);return sentLines.length>2||sentLines.length>0&&now-sentLines[sentLines.length-1]<1000};
+function chatSay(c){if(!vs||tooSoon())return;const now=performance.now();sentLines.push(now);send({k:'chat',c});$('mine').textContent=LINES[c];mineT=now+1600;chatOpen(false);buzz(10)}
+function chatHear(c){if(!muted&&typeof c==='string'&&Object.prototype.hasOwnProperty.call(LINES,c))talk={c,at:performance.now(),until:0,who:null}}
+function chatReset(){mute(false);talk=null;sentLines=[];mineT=0;chatOpen(false)}
+function chatDraw(){const now=performance.now(),on=!!vs&&(st!=='menu'||vs.over),busy=guarding(),t=$('theirs');document.body.classList.toggle('vs',!!vs);
+  $('chatB').hidden=!on;$('chatB').classList.toggle('off',busy);if(!on||busy)chatOpen(false);$('chat').classList.toggle('wait',tooSoon());$('mine').hidden=!on||busy||now>mineT;
+  if(talk&&(!on||now>(talk.until||talk.at+7000)))talk=null; // too old to make sense any more
+  if(!talk||busy){t.hidden=true;return}
+  const at=p=>new V(p.x,5.75+p.y,p.z).project(cam),off=v=>v.z>1?9:Math.abs(v.x);
+  if(!talk.until){talk.until=now+2400;talk.who=off(at(bots[0]))<=off(at(bots[1]))?bots[0]:bots[1];t.textContent=LINES[talk.c];noise.tick()}
+  t.hidden=false;const v=at(talk.who),w=t.offsetWidth/2,free=rp||st==='menu'||v.z>1;t.classList.toggle('free',free); // no player to hang it on: top middle
+  const x=free?W/2:(v.x+1)/2*W,y=free?H*.21+64:(1-v.y)/2*H-48,X=Math.max(w+8,Math.min(W-w-8,x));t.style.setProperty('--tip',Math.max(14,Math.min(w*2-16,x-X+w))+'px');t.style.transform=`translate(${Math.round(X-w)}px,${Math.round(Math.max(136,Math.min(H*.6,y)))}px)`}
+$('chat').innerHTML=Object.keys(LINES).map(c=>`<button data-c="${c}">${LINES[c]}</button>`).join('')+'<button id="muteB" class="low"></button><button id="chatX" class="low">Close</button>';
+// Acts on touch down, because a phone sends no click while the other thumb is on the joystick. Clicks count only from a keyboard.
+const press=(b,f)=>{b.onpointerdown=e=>{e.preventDefault();f()};b.onclick=e=>{if(!e.detail)f()};b.addEventListener('touchend',e=>e.preventDefault())};
+press($('chatB'),()=>{if(!guarding())chatOpen(true)});press($('chatX'),()=>chatOpen(false));press($('muteB'),()=>mute(!muted));
+document.querySelectorAll('[data-c]').forEach(b=>press(b,()=>chatSay(b.dataset.c)));
+fx.addEventListener('pointerdown',e=>{if(e.clientX>W/2)chatOpen(false)});$('menuB').addEventListener('click',()=>chatOpen(false));
+chatReset();
+
 /* ---------- drawing ---------- */
 const scr=p=>{const v=new V(p[0],p[1],p[2]).project(cam);return{x:(v.x+1)/2*W,y:(1-v.y)/2*H}};
 let camZ=17;
@@ -869,7 +904,7 @@ function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);ren
   cam.updateProjectionMatrix();camZ=4.7+Math.max(8,Math.min(15,3.5/(Math.tan(28*Math.PI/180)*cam.aspect)))}
 addEventListener('resize',size);size();
 const look=new V(0,3,0),eye=new V(0,10,camZ);
-function overlay(){
+function overlay(){chatDraw();
   c2.setTransform(D,0,0,D,0,0);c2.clearRect(0,0,W,H);
   if((S||rp)&&trail.length>1){c2.lineCap='round';for(let i=1;i<trail.length;i++){if(rp&&cam.position.distanceTo(new V(...trail[i]))<4.5)continue;const a=scr(trail[i-1]),b=scr(trail[i]);c2.strokeStyle=`rgba(255,255,255,${i/trail.length*.75})`;c2.lineWidth=1+i/trail.length*5;c2.beginPath();c2.moveTo(a.x,a.y);c2.lineTo(b.x,b.y);c2.stroke()}}
   for(const b of bubs){const v=new V(b.p.x,6+b.p.y,b.p.z).project(cam),beh=v.z>1;let x=(beh?-v.x:v.x)*W/2+W/2,y=beh?H*.55:(1-v.y)/2*H;c2.font='700 17px Karla,system-ui,sans-serif';const w=c2.measureText(b.text).width+22,q=Math.min(1,b.t*5);

@@ -47,8 +47,10 @@ side=nn[...,0]*sg;front=-nn[...,1]
 # how much the angled picture is used: most where the surface turns between front and side
 W=S(.35,.7,face)*S(*V.get('angle_from',[34,50]),ax)
 W=np.where(pid==1,W*S(.05,.3,front)*S(V.get('angle_ear',[8,22])[0],V.get('angle_ear',[8,22])[1],Z),W)
-W=np.where(pid==2,0,W);  # a printed pattern would show twice
-W=np.where(pid==3,S(.4,.7,face)*S(92,112,ax)*S(142,130,ax),W);W=np.where(np.isin(pid,(5,)),S(.35,.65,face)*S(80,104,ax),W)
+W=np.where((pid==2)|(d["region"]==3),0,W);  # a printed pattern would show twice
+W=np.where(pid==3,0,W);W=np.where(np.isin(pid,(5,)),S(.35,.65,face)*S(80,104,ax),W)
 W=np.where(np.isin(pid,(4,6)),S(.45,.8,face)*S(.25,.6,side)*.9,W);W=np.where(pid==7,0,W)*seen*room
+# The projected sleeve edge is too close to the start of the forearm.
+W=np.where(pid==4,W*S(427,457,Y),W)
 T=np.array(Image.open('tex.png')).astype('f4');np.savez('angle.npz',W=W.astype('f2'));T=T*(1-W[...,None])+np.clip(col,0,255)*W[...,None]
 T=np.clip(T,0,255).astype(np.uint8);ix=edt(pid==0,return_distances=False,return_indices=True);Image.fromarray(T[ix[0],ix[1]]).save('tex.png')

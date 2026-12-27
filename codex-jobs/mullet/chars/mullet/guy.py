@@ -3,154 +3,151 @@ from sdf import *
 S=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 mir=lambda P:[np.abs(P[0]),P[1],P[2]]
 I=np.interp
-# units: pixels of the picture. x sideways from the middle, y down, z toward the front.
-def hatline(z): return I(z,[-90,-78,15,80,90],[152,149,112,88,86]).astype('f4')
+# x right, y down from the top of the picture, z towards the viewer.
+# Profile through the cheeks, lips, jaw and the underside of the chin.
 def skull(P):
     Q=mir(P)
-    d=loft(P,[(50,50,55,-60),(100,64,83,-72),(122,67,86,-74),
-              (140,65,84,-71),(160,65,81,-66),(180,66,78,-57),
-              (200,60,76,-45),(228,46,70,-20),(246,27,57,10)],1.95+1.12*S(-10,45,Q[2]),capk=12)
-    # Brow ridge, recessed orbits, forward cheek planes.
-    d=smin(d,ell(Q,(27,124,80),(25,8,10)),8)
-    d=smax(d,-ell(Q,(29,140,92),(19,10,14)),6)
-    d=smin(d,ell(Q,(28,140,67),(15,11,14)),3)
-    d=smin(d,ell(Q,(35,160,63),(23,19,15)),12)
-    nose=chain(P,[(0,132,76),(0,148,80),(0,166,90)],[5,8,12.5],6)
-    nose=smin(nose,ell(Q,(11,167,85),(8,7,10)),5)
-    d=smin(d,nose,6)
-    d=smin(d,ell(Q,(6,175,76),(15,14,10)),7)
-    return d
+    d=loft(P,[(66,46,55,-46),(90,61,70,-63),(110,63,74,-65),
+      (126,62,76,-63),(144,60,72,-59),(160,60,74,-54),(177,58,73,-46),
+      (193,56,76,-36),(205,52,74,-27),(216,46,77,-12),
+      (224,38,76,11),(232,24,66,35),(236,12,57,45)],1.77+.05*S(10,55,Q[2])+.14*S(193,216,Q[1]),capk=6)
+    d=smin(d,ell(Q,(23,130,62),(20,9,9)),6)
+    d=smax(d,-ell(Q,(25,145,77),(18,10,13)),4)
+    d=smin(d,ell(Q,(24,145,55),(14,10,10)),3)
+    d=smin(d,ell(Q,(27,165,47),(17,19,12)),12)
+    nose=chain(P,[(0,134,70),(0,152,75),(0,169,83)],[5,7,11.5],4)
+    nose=smin(nose,ell(Q,(10,170,79),(8,7,9)),4)
+    d=smin(d,nose,5)
+    d=smin(d,ell(Q,(7,185,72),(17,10,7)),5)
+    d=smin(d,ell(P,(0,193,75),(21,2.7,5)),1.5)
+    d=smin(d,ell(P,(0,197,74),(18,3,5)),1.5)
+    return smin(d,ell(P,(0,218,64),(26,14,15)),6)
 
 def ears(P):
-    # A curved helix, inset bowl and rounded lobe. Both shells overlap
-    # the head. They retain a separate paint region after simplification.
     x,y,z=P
-    z=z+6
-    q=[x+.11*(y-146)+.12*(z-3),y,z]
-    d=ell(q,(71,152,4),(8.9,22,14.2))
-    d=smin(d,ell(q,(70,167,7),(6.6,10.2,9)),4)
-    d=smax(d,-ell(q,(80.5,152,5),(5.8,15,9.4)),2)
-    return smin(d,ell(q,(76,155,13),(3,6,3.5)),2)
-def beard(P):
-    x,y,z=mir(P)
-    # The leading edge recedes beneath the lower lip and rolls under the chin.
-    core=[x,y,z+S(201,218,y)*S(44,76,z)*8]
-    d=loft(core,[(171,47,72,15),(181,62,81,8),(195,68,79,1),(198,68,80,1),
-              (205,68,87,0),(220,65,94,6),(234,58,97,16),
-              (246,49,96,29),(255,36,91,45),(261,22,84,57),
-              (263,10,76,66)],2.37,capk=5)
-    # Broad sweeps on the side of the jaw and separate curved chin locks.
-    side=loft(P,[(109,67,30,-8),(145,68,32,-6),(171,68,46,-5),
-                 (188,69,54,-3),(204,68,56,0),(219,63,51,6),
-                 (233,54,47,16),(242,41,44,28)],2.4,capk=6)
-    d=smin(d,smax(side,20-x,3),7)
-    # The core stops behind the locks, leaving broad channels between
-    # them. Each clump narrows and sweeps inward independently.
-    locks=[
-        [(204,5,85,68,0),(216,14,93,65,0),(235,15,99,68,0),
-         (248,12,96,68,0),(259,8,88,65,0),(264,3,79,69,0)],
-        [(202,5,84,68,22),(216,12,91,65,24),(231,14,96,66,22),
-         (245,14,94,66,18),(256,9,89,63,13),(260,3,80,66,9)],
-        [(198,5,78,62,40),(213,12,86,58,43),(229,13,91,59,42),
-         (242,14,89,54,36),(252,10,85,56,29),(258,3,75,62,22)],
-        [(190,5,68,49,50),(207,10,74,43,52),(222,10,78,42,51),
-         (235,10,77,39,47),(245,8,75,41,42),(252,3,64,51,36)],
-        [(180,4,49,23,61),(197,8,56,19,61),(215,8,59,18,59),
-         (229,8,58,24,55),(240,4,56,37,50)]]
-    for rows in locks:
-        d=smin(d,loft([x,y,z],rows,2.04,capk=4),3.2)
-    # A pair of swept moustache lobes, broken at the centre.
-    st=chain([x,y,z],[(4,185,84),(14,185,83),(25,194,72),(35,207,68)],[9.5,9,6,4],5)
-    d=smin(d,st,4)
-    return smin(d,ell(P,(0,201,79),(18,4.3,7.2)),1.5)
+    q=[x+.11*(y-153)+.13*(z+12),y,z]
+    d=ell(q,(66.5,161,-12),(9.7,20,16.5))
+    d=smin(d,ell(q,(65,176,-9),(7,9,10)),4)
+    d=smax(d,-ell(q,(76,160,-11),(6,14,10.5)),2)
+    return smin(d,ell(q,(72,163,-1),(3,6,4)),2)
+def neck(P):
+    return loft(P,[(174,42,23,-55),(216,46,44,-58),(229,46,49,-59),(236,47,47,-59),(243,48,36,-60),
+      (251,49,32,-63),(271,57,44,-67),(302,76,60,-72),(340,81,68,-79)],2.15,capk=7)
+def head(P):return smin(skull(P),neck(P),13)
+
+# The visor slopes from the forehead to the short adjustment strap.
+def band(P):
+    x,y,z=P
+    top=96-.42*z+3*S(42,75,z)+6*S(-66,-80,z)
+    bottom=124-.38*z+12*S(12,68,z)+5*np.exp(-((z-29)/17)**2)+3*S(-64,-80,z)
+    p=2-.26*S(0,26,z)
+    r=(np.abs(x/69)**p+np.abs((z+5)/75)**p)**(1/p)*74-74
+    return r,top,bottom
 
 def hair(P):
     x,y,z=P
-    d=loft(P,[(95,66,10,-78),(130,62,6,-82),(160,60,7,-78),(185,63,9,-81),(200,57,4,-77),(207,47,-34,-66)],1.39,capk=7)
-    a=np.arctan2(x,-z+1e-3)
-    d=np.maximum(d,np.where(y<hatline(z)+3,loft(P,HAT,2.25,capk=5)+5,-9))
-    return d+S(148,185,y)*(2.8*np.sin(a*11+.05*y)*np.sin(y*.13+a*2.)+1.2*np.sin(a*23-y*.1))
-def neck(P): return loft(P,[(185,48,30,-52),(215,51,34,-55),(240,56,42,-62),(262,66,45,-69),(290,95,62,-88),(340,100,84,-92),(360,90,80,-85)],2.2,capk=8)
-def head(P):
-    x,y,z=P
-    # Tuck the cranium inside the cloth all the way around the crown.
-    d=np.minimum(smin(skull(P),neck(P),14),smin(beard(P),hair(P),4))
-    lining=loft(P,HAT,1.8+1.1*S(-20,34,z),capk=4)+6
-    return smax(d,np.minimum(lining,hatline(z)-y+2),2)
-HAT=[(32,13,32,-20),(35,28,44,-28),(40,42,52,-38),(48,53,58,-52),
-     (60,60,66,-66),(80,67,76,-80),(100,69,80,-86),(125,71,79,-89),(152,71,72,-82)]
-
+    a=np.arctan2(x,-z-8)
+    # Wavy furrows travel around the crown and flow down the back.
+    wave=2.7*np.sin(18*a+.078*y+1.1*np.sin(.145*y+3*a))+1.4*np.cos(33*a-.14*y)+1.6*np.sin(.18*y+7*a)
+    crown=loft(P,[(37,11,26,-16),(40,25,40,-32),(47,44,57,-46),(64,62,68,-64),
+      (82,73,67,-80),(99,75,66,-86),(113,72,57,-89),(128,68,44,-87),
+      (141,67,27,-79),(156,65,15,-72),(172,55,9,-67)],2.1,capk=5)
+    crown+=wave*S(35,57,y)
+    # The upper locks are swept back off the temples.
+    crown+=S(0,43,z)*S(0,44,np.abs(x))*10
+    crown-=S(-10,-66,z)*S(13,60,np.abs(x))*7
+    tail=loft(P,[(122,58,8,-70),(145,68,-7,-73),(162,78,-8,-76),
+      (181,81,-8,-86),(194,81,-12,-94),(208,91,-12,-96),(224,90,-15,-97),
+      (234,84,-20,-96),(245,66,-49,-94),(254,33,-72,-93),(257,15,-77,-87)],1.95,capk=5)
+    tail+=S(10,65,np.abs(x))*S(-42,-85,z)*6+wave*1.12+1.6*np.cos(25*a+1.3*np.sin(.17*y+3*a))
+    # Expose the ears and bring a narrow sideburn down in front.
+    d=smin(crown,tail,7)
+    d=smax(d,-ell(mir(P),(73,162,-11),(16,21,18)),3)
+    d=smin(d,ell(mir(P),(60,138,12),(5,22,8)),3)
+    r,t,b=band(P)
+    d=smax(d,np.minimum(np.minimum(y-t+1,b-y+1),r+2),3)
+    # Little hooks at the cowlick and escaping over the visor.
+    for path,width in [
+        ([(-15,47,8),(-24,39,7),(-25,34,7),(-18,33,6)],[5,3,1.7,1]),
+        ([(0,45,0),(12,39,8),(16,34,12),(14,33,13)],[5,3,1.7,1]),
+        ([(-10,56,59),(-6,62,70),(-5,72,75),(0,78,77)],[8,6,4,1.3]),
+        ([(14,54,60),(17,63,67),(24,69,72),(26,77,72)],[8,6,4,1.1]),
+        ([(-32,63,48),(-37,72,54),(-38,79,56)],[7,4,1.2])]:
+        d=smin(d,chain(P,path,width,2),2)
+    # Layered locks break up the contour around the ears and lower edge.
+    for path,width in [
+        ([(62,149,-33),(73,158,-37),(80,162,-37),(84,157,-36)],[8,7,4,1]),
+        ([(66,162,-37),(72,174,-37),(78,182,-36),(85,180,-34)],[10,8,5,1]),
+        ([(68,182,-40),(73,196,-37),(83,204,-41),(92,206,-42),(96,201,-41)],[10,9,8,4,1]),
+        ([(71,199,-39),(79,214,-39),(87,225,-42),(90,221,-46)],[10,9,6,2]),
+        ([(54,194,-33),(57,206,-25),(66,216,-25),(62,229,-32),(70,237,-37)],[9,9,8,7,2]),
+        ([(40,199,-35),(50,216,-21),(47,226,-26),(52,234,-32)],[10,8,7,3]),
+        ([(52,182,-71),(58,192,-83),(59,202,-80),(64,211,-83),(55,224,-81)],[7,8,7,9,4])]:
+        d=smin(d,chain(mir(P),path,width,3),2)
+    # A forward turn at the bottom frames the jaw in three-quarter view.
+    curl=chain(mir(P),[(68,194,-36),(75,204,-18),(74,216,-13),(80,225,-19),(76,233,-23)],[10,8,8,7,3],3)
+    return smin(d,curl,3)
 def brim_y(x,z):
-    a=(x/68)**2
-    return 86+.098*(z-80)+30*(.25*a+.75*a**2.1)+3*a*np.exp(-((z-103)/19)**2)
-
+    a=(x/64)**2
+    return 96+.205*(z-72)+a*(32+5*a)+4*S(90,115,z)*a
 def hat(P):
     x,y,z=P
-    # Squared front panels and a more softly rounded back.
-    b=loft(P,HAT,1.8+1.1*S(-20,34,z),capk=4)
-    hl=hatline(z)
-    seam=.8*np.exp(-(x/1.6)**2)*(z<10)+.7*np.exp(-((z+12)/1.6)**2)
-    # The front band backs the visor, even where it curves down at the temples.
-    band=hl+S(12,38,z)*np.maximum(0,brim_y(x,z)-hl)
-    d=smax(b-seam,y-band,2)
-    d=smax(d,-(b+4),1)
-    hole=np.maximum(np.hypot(x,np.minimum(y-135,0)*1.25)-32,np.maximum(z+30,y-136))
-    d=smax(d,-hole,2)
-    # A rolled cord rises over the centre of the visor.
-    rope=np.hypot(b-1,y-hl+7)-4.1
-    d=smin(d,smax(rope,17-z,3),1)
-    # Broad arc at the leading edge, narrowing to the two temples.
-    a=np.abs(x/68)
-    # Leading edge curves back around the sides. Its thin cross section
-    # rounds over into a stiffer, thicker section at the base.
-    rim=140-5*a**2-6*a**4-8*a**8-18*a**14
-    outer=np.maximum(np.abs(x)-68,(z-rim)/np.hypot(1,(10*a+24*a**3+64*a**7+252*a**13)/68))
-    inner=69-51*a**2-z
-    thick=3.35-1.55*S(-14,0,outer)
-    br=smax(smax(np.abs(y-brim_y(x,z))-thick,outer,1.8),inner,2)
-    d=smin(d,br,2)
-    return np.minimum(d,ell(P,(0,36,-20),(7.5,4,7.5)))
-ARM=[(122,305,-38),(172,386,-42),(199,428,-40),(227,470,-26),(249,503,-12),(258,530,2)];ARR=[40,41,38,36.5,28,22]
+    r,t,b=band(P)
+    d=smax(np.abs(r+1)-3.5,np.maximum(t-y,y-b),2)
+    # Retaining loops on the strap.
+    loop=smax(np.abs(x-35)-4,np.abs(y-(t+b)*.5)-11,2)
+    loop=np.minimum(loop,smax(np.abs(x+38)-3,np.abs(y-(t+b)*.5)-11,2))
+    d=np.minimum(d,smax(loop,np.maximum(np.abs(r-1)-4,z+50),1.5))
+    a=np.abs(x/64)
+    rim=124-18*a**2-14*a**4-26*a**8-20*a**14
+    outer=np.maximum(np.abs(x)-64,(z-rim)/np.hypot(1,(36*a+56*a**3+208*a**7+280*a**13)/64))
+    br=smax(smax(np.abs(y-brim_y(x,z))-(3.2-1.25*S(-9,0,outer)),outer,1.6),55-39*a*a-z,2)
+    return smin(d,br,2)
+
+# Measured outside and inside edges of the forearm, including its forward bend.
 def arms(P):
-    Q=mir(P);d=chain(Q,ARM,ARR,10);d=smin(d,cap(Q,(250,512,-8),(262,538,8),23,22),10)
-    # Close the upper arm inside the cuff, perpendicular to the humerus.
+    Q=mir(P)
+    d=loft(Q,[(326,28,-10,-70,131),(380,33,-6,-74,148),(405,35,-9,-72,159),
+      (426,34,-9,-74,168),(450,34,0,-66,175),(470,33,4,-58,180),(490,28,8,-47,187),
+      (510,23,13,-39,194),(532,21,19,-28,198),(559,19,25,-24,201)],2,capk=6)
     axis=np.array(J["upperarm"][1])-J["upperarm"][0]
     t=sum((p-a)*u for p,a,u in zip(Q,J["upperarm"][0],axis))/(axis@axis)
-    # Round the buried end into a dome with a small pole near mid-arm.
     radial=np.sqrt(sum((p-a-u*t)**2 for p,a,u in zip(Q,J["upperarm"][0],axis)))
-    dome=(radial-42*S(.49,.68,t))*.6
-    d=smax(d,(.49-t)*158,1)
-    d=smax(d,dome,1.5)
-    d=smin(d,ell(Q,(281,562,12),(20,33,41)),12)
+    d=smax(d,(.49-t)*143,1)
+    d=smax(d,(radial-37*S(.49,.68,t))*.6,1.5)
+    d=smin(d,ell(Q,(205,563,6),(20,34,34)),11)
     fg=None
-    for z,y0,y1,r in((50,577,618,11.5),(30,580,625,12),(9,578,621,11.5),(-12,573,613,10.5)):
-        c=chain(Q,[(286,y0-12,z*.9+1),(293,y0+18,z),(279,y1-2,z+1)],[r+1.5,r,r-1.5],5);fg=c if fg is None else smin(fg,c,1.5)
-    d=smin(d,fg,6)
-    return smin(d,chain(Q,[(264,532,18),(246,552,42),(243,572,54),(243,585,57)],[17,13.5,12.5,11],7),8)
-TOR=[(236,60,30,-70),(250,101,42,-82),(265,128,52,-92),(290,136,68,-103),(320,123,84,-112),(350,123,94,-113),(400,124,111,-108),(450,126,130,-102),(480,128,135,-104),(510,128,135,-107),(550,131,130,-111),(600,131,128,-108)]
+    for i,(z,y0,y1,r) in enumerate(((31,574,620,9),(16,578,623,9.5),(1,576,619,9),(-14,573,610,8.5))):
+        c=chain(Q,[(212,y0-11,z*.93),(218,y0+5,z),(209,y1-16,z+1),(189+i*3,y1,z+2)],[r+2,r,r-1,r-2],4)
+        fg=c if fg is None else smin(fg,c,1.4)
+    d=smin(d,fg,5)
+    return smin(d,chain(Q,[(193,546,19),(180,562,32),(177,583,36),(174,593,37)],[15,10,8,7.5],6),7)
+
+TOR=[(231,49,19,-59),(245,93,31,-75),(260,126,43,-82),(278,132,57,-91),(303,119,67,-99),(330,111,76,-101),(355,111,83,-101),(390,113,90,-98),(418,112,96,-95),(450,114,99,-92),(485,113,98,-94),(510,115,96,-98),(530,120,94,-100),(551,122,93,-100),(562,122,92,-99)]
+SLEEVE=[(115,301,-40),(150,391,-42)]
 def shirt_s(P):
-    Q=mir(P);d=loft(P,TOR,2.25,capk=10)
-    d=smin(d,cap(Q,(50,272,-36),(119,310,-38),26,43),16)
-    sl=chain(Q,[(117,307,-38),(179,398,-41)],[42,48],4)
-    cut=(Q[0]-178)*.545+(Q[1]-400)*.838;sl=smax(sl,cut,2)
-    x,y,z=P;w=1.5*np.sin(y*.06+1.4*np.sin(x*.035)+z*.02)*np.sin(x*.045+z*.03+.6)*S(380,470,y)
-    return smin(d,sl,9)+w
+    Q=mir(P);x,y,z=Q
+    d=loft(P,TOR,1.6+.65*S(248,273,y)+.48*S(0,-35,z)*S(285,250,y),capk=10)
+    d=smin(d,cap(Q,(58,268,-26),(115,300,-39),27,39),14)
+    sl=cap(Q,*SLEEVE,41,39)
+    cut=(x-150)*.338+(y-394)*.941
+    sl=smax(sl,cut,2)
+    w=1.4*np.sin(y*.06+1.4*np.sin(x*.035)+z*.02)*np.sin(x*.045+z*.03+.6)*S(380,470,y)
+    return smin(d,sl,6)+w
 def shirt(P):
     x,y,z=P;ax=np.abs(x);b=shirt_s(P)
-    hem=548+40*np.sqrt(np.clip(1-(x/133)**2,0,1))
-    cutarm=(ax-178)*.545+(y-400)*.838
-    d=b-1.8*np.exp(-((ax-9)/2.2)**2)*0-2.0*S(13,10,ax)*(z>0)*S(330,345,y)-1.5*np.exp(-((y-hem+7)/3)**4)
+    hem=554-9*(ax/123)**2
+    cutarm=(ax-150)*.338+(y-394)*.941
+    d=b-2*S(12,10,ax)*(z>0)*S(325,320,y)-1.2*np.exp(-((y-hem+5)/2)**4)
     d=smax(d,-(b+5),1.5)
-    d=smax(d,np.where(ax<150,y-hem,-9),2);d=np.where(cutarm>-14,smax(smax(d,-(chain([ax,y,z],[(122,304,-38),(200,427,-42)],[41,42],4)),1.5),-30,1),d)
-    v=np.minimum((55*(336-y)/91-ax)*.8,z+2);d=smax(d,v,2)
-    d=smax(d,np.minimum(238-y,60-ax*.8),3)
-    # Stand under the fold joins the shoulders to the neck.
-    stand=loft(P,[(216,55,32,-62),(231,60,39,-66),(248,69,44,-71),
-                  (264,75,49,-73)],2.15,capk=3)
+    d=smax(d,y-hem,2)
+    d=np.where((cutarm>-12)&(ax>110),smax(d,-cap([ax,y,z],(110,304,-40),(170,426,-42),33,35),1.5),d)
+    v=np.minimum((48*(293-y)/58-ax)*.8,z+2);d=smax(d,v,2)
+    d=smax(d,np.minimum(236-y,54-ax*.8),3)
+    stand=loft(P,[(213,48,25,-60),(228,51,29,-62),(248,55,36,-66),(262,63,43,-70)],2.15,capk=3)
     stand=smax(np.abs(stand)-2.3,v,2)
-    stand_top=I(z,[-65,-38,-18,0,20,40],[217,222,227,233,244,258]).astype('f4')
-    stand=smax(stand,stand_top-y,2)
-    return smin(d,stand,2)
+    stand_top=I(z,[-65,-38,-18,0,20,40],[214,219,223,229,237,253]).astype('f4')
+    return smin(d,smax(stand,stand_top-y,2),2)
 
 def collar_mesh():
     # One curved ribbon, from the back of the neck over both shoulders
@@ -160,11 +157,11 @@ def collar_mesh():
         [0,213,-64, 0,235,-72],
         [29,214,-58, 34,236,-66],
         [49,217,-43, 55,237,-51],
-        [58,222,-23, 68,240,-32],
-        [60,228,-5, 74,244,-10],
-        [59,237,19, 78,248,15],
-        [58,249,41, 84,260,40],
-        [57,262,59, 93,278,53]],float)
+        [52,222,-23, 63,240,-32],
+        [52,228,-5, 65,244,-10],
+        [50,237,16, 70,246,14],
+        [47,247,30, 74,256,30],
+        [43,256,44, 75,274,46]],float)
     s=np.linspace(-7,7,39)
     path=PchipInterpolator(np.arange(len(rows)),rows)(np.abs(s))
     path[:,[0,3]]*=np.sign(s[:,None])
@@ -199,34 +196,54 @@ def collar_mesh():
     return xyz.reshape(-1,3),np.array(f),param.reshape(-1,3)
 
 def shorts(P):
-    Q=mir(P);x,y,z=P
-    a=loft(P,[(530,118,104,-92),(560,127,104,-99),(600,130,97,-93),(630,132,86,-78),(643,115,76,-66)],2.3,capk=8)
-    l=loft(Q,[(605,58,84,-80,72),(640,65,81,-76,67),(665,64,78,-71,70),(700,62,75,-68,73)],2.35,capk=2)
-    b=smin(a,l,9)+1.2*np.sin(x*.06+y*.05)*np.sin(z*.05+y*.03)
-    hem=693-9*S(70,135,Q[0]);d=b-1.3*np.exp(-((y-hem+6)/3)**4);d=smax(d,y-hem,2)
-    return smax(d,np.minimum(-(l+5),640-y+0*x),2)
-LEG=[(640,46,58,-52,70),(700,46.5,62,-51,70.5),(725,43.5,51,-46,70.5),(750,39,43,-60,75.5),(785,43,23,-70,78.5),(803,42,18,-70,78.5),(825,36,13,-67,79.5),(850,28,8,-62,80.5),(875,24.5,5,-58,81),(905,27,9,-62,82),(930,26,6,-64,82)]
-A=np.radians(13)
+    Q=mir(P);x,y,z=Q
+    a=loft(P,[(525,110,79,-86),(555,118,84,-94),(585,120,78,-87),
+              (603,122,72,-79),(614,113,62,-66),(621,77,35,-43)],2.28,capk=6)
+    l=loft(Q,[(579,54,68,-70,62),(607,60,70,-76,61),
+              (628,61,68,-72,63),(658,58,64,-68,67),(683,54.5,60,-64,70),(714,53,55,-60,71)],2.25,capk=3)
+    b=smin(a,l,7)+.9*np.sin(x*.06+y*.05)*np.sin(z*.05+y*.03)
+    hem=707-6*S(77,128,x)
+    d=smax(b-1.3*np.exp(-((y-hem+6)/3)**4),y-hem,2)
+    d=smax(d,np.minimum(-(l+5),638-y+0*x),2)
+    # Pouch and folded flap follow the round outside face of each leg.
+    bag=smax(np.abs(z+6)-35,np.abs(y-647)-34,7)
+    flap=smax(np.abs(z+6)-36,np.abs(y-621)-12,5)
+    pocket=np.minimum(smax(b-5,bag,3),smax(b-6,flap,2))
+    return smin(d,smax(pocket,98-x,3),1.5)
+
+LEG=[(650,41,45,-46,68),(707,39,45,-47,68),(725,37,35,-48,69),
+     (741,35,29,-54,72),(756,35,21,-62,75),(784,39,15,-70,77),
+     (800,38,12,-69,77),(825,31,6,-64,78),(852,24,3,-59,80),
+     (873,22.5,9,-58,80.5),(897,24,13,-61,80),(929,24,9,-64,80)]
+A=np.radians(11)
 def fc(Q):
-    x=Q[0]-81;z=Q[2]+58;return x*np.cos(A)-z*np.sin(A)*1.0,x*np.sin(A)+z*np.cos(A)
+    x=Q[0]-79;z=Q[2]+56;return x*np.cos(A)-z*np.sin(A)*1.0,(x*np.sin(A)+z*np.cos(A))*1.06
 def footb(Q):
-    w,u=fc(Q);d=loft([w,u,-Q[1]],[(-14,20,-900,-938),(5,26,-885,-943),(40,25,-871,-943),(65,26,-880,-943),(90,32,-892,-943),(115,36,-905,-943),(128,36,-912,-943)],2.3,capk=12)
+    w,u=fc(Q);d=loft([w,u,-Q[1]],[(-14,20,-900,-938),(5,26,-885,-943),(40,23,-890,-943),(65,24,-899,-943),(90,30,-905,-943),(115,35,-913,-943),(128,35,-919,-943)],2.3,capk=12)
     for i,(tw,tu,r) in enumerate(((-26,140,12.5),(-7,141,9.5),(9,137,8.8),(23,130,8.2),(34,121,7.6))): d=smin(d,cap([w,Q[1],u],(tw,932,tu-18),(tw,934,tu),r,r*.95),2.5)
     return d
 def legs(P):
-    Q=mir(P);d=loft(Q,LEG,2.1,capk=5);d=smin(d,ell(Q,(71,724,39),(26,22,14)),14);return smin(d,footb(Q),12)
+    Q=mir(P);d=loft(Q,LEG,2.1,capk=5);d=smin(d,ell(Q,(71,723,28),(24,20,10)),14);return smin(d,footb(Q),12)
 def flips(P):
     Q=mir(P);w,u=fc(Q);y=Q[1]
     hw=I(u,[-22,-10,20,60,100,130,150,158],[14,27,29,33,39,41,35,20]).astype('f4')
     t=np.clip(u,8,118);r=np.sqrt(np.maximum(np.abs(w)-hw+18,0)**2+np.where(u<8,(u-8)*.62,np.maximum(u-118,0)*.45)**2)-18
-    sole=smax(r,np.abs(y-947.5)-6.5,3)
+    sole=smax(r,np.abs(y-946.75)-6.75,3)
+    sole=np.maximum(sole,y-954+3*S(113,32,u))
     f=footb(Q);p0=(-16.5,126);ds=9e3
     for e,ey in((-31,44),(33,44)):
-        ax,az=e-p0[0],ey-p0[1];t=np.clip(((w-p0[0])*ax+(u-p0[1])*az)/(ax*ax+az*az),0,1);k=np.sqrt((w-p0[0]-t*ax)**2+(u-p0[1]-t*az)**2)-(4.2+4*t);ds=np.minimum(ds,k)
+        ax,az=e-p0[0],ey-p0[1];t=np.clip(((w-p0[0])*ax+(u-p0[1])*az)/(ax*ax+az*az),0,1);k=np.sqrt((w-p0[0]-t*ax)**2+(u-p0[1]-t*az)**2)-(5.1+4*t);ds=np.minimum(ds,k)
     st=smax(smax(np.abs(f-1.5)-2.6,ds,2),y-940,2)
     return np.minimum(sole,st)
-PARTS=dict(ears=(ears,(57,124,-27),(85,182,20),.8),head=(head,(-90,28,-98),(90,366,112),1.6),hat=(hat,(-78,22,-98),(78,156,148),1.05),shirt=(shirt,(-236,200,-122),(236,596,146),2.0),
- arms=(arms,(20,250,-92),(312,656,80),1.8),shorts=(shorts,(-146,520,-108),(146,696,112),2.2),legs=(legs,(14,630,-84),(160,948,110),1.7),flips=(flips,(20,868,-90),(166,960,112),1.4))
+PARTS=dict(ears=(ears,(52,132,-35),(84,193,15),.8),
+ head=(head,(-88,60,-89),(88,348,103),1.55),
+ hair=(hair,(-106,25,-113),(106,265,82),1.45),
+ hat=(hat,(-80,54,-97),(80,171,132),1.05),
+ shirt=(shirt,(-201,205,-115),(201,568,112),1.9),
+ arms=(arms,(64,300,-86),(244,644,58),1.6),
+ shorts=(shorts,(-146,516,-108),(146,720,100),2.05),
+ legs=(legs,(15,641,-81),(160,948,110),1.7),
+ flips=(flips,(20,868,-90),(166,960,112),1.4))
 def one(n):
     if n=='shirt':
         vc,fc,params=collar_mesh()
@@ -235,8 +252,10 @@ def one(n):
     if n in('arms','legs','flips','ears'): v2=v*[-1,1,1];f2=f[:,::-1]+len(v);v=np.vstack([v,v2]);f=np.vstack([f,f2])
     np.savez(f'm_{n}.npz',v=v,f=f);return n,len(v)
 # skeleton: start and end of each bone, in the same units. Left side only, mirrored for the right.
-J=dict(root=[(0,600,0),(0,575,0)],hips=[(0,575,0),(0,500,0)],spine=[(0,500,0),(0,400,-5)],chest=[(0,400,-5),(0,262,-15)],neck=[(0,262,-15),(0,222,-8)],head=[(0,222,-8),(0,31,0)],
- upperarm=[(112,292,-38),(197,425,-41)],forearm=[(197,425,-41),(252,522,-2)],hand=[(252,522,-2),(287,590,14)],thigh=[(62,600,0),(74,735,3)],shin=[(74,735,3),(83,881,-28)],foot=[(83,881,-28),(108,940,45)])
+J=dict(root=[(0,589,-4),(0,566,-4)],hips=[(0,566,-4),(0,487,-2)],spine=[(0,487,-2),(0,387,-8)],
+ chest=[(0,387,-8),(0,255,-15)],neck=[(0,255,-15),(0,214,-12)],head=[(0,214,-12),(0,32,0)],
+ upperarm=[(111,299,-40),(166,422,-42)],forearm=[(166,422,-42),(199,531,-5)],hand=[(199,531,-5),(206,592,11)],
+ thigh=[(62,588,-3),(72,738,-11)],shin=[(72,738,-11),(80,874,-26)],foot=[(80,874,-26),(105,940,46)])
 if __name__=='__main__':
     from multiprocessing import Pool
     t=time.time();names=sys.argv[1:] or list(PARTS)

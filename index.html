@@ -133,7 +133,7 @@ function step0(s,d){
     if(s.tip===i)continue;
     const mine=CUPS[i][1]*s.dir>0,pow=Math.hypot(...v);
     if(!s.first){s.first='cup';s.ok=mine}
-    if(y0>=top&&v[1]<0&&q<cr*(big>1?.76:.86)){s.done='sink';s.cup=i;s.ev='sink';return}
+    if(y0>=top&&v[1]<0&&q<cr*(big>1?.66:.86)){s.done='sink';s.cup=i;s.ev='sink';return}
     const tipped=rnd(s)<.3&&pow>13;s.hit={i,x:-dx/q,z:-dz/q,pow,tipped};if(tipped)s.tip=i;
     const nx=dx/q,nz=dz/q;
     p[0]=CUPS[i][0]+nx*(cr+R+.01);p[2]=CUPS[i][1]+nz*(cr+R+.01);
@@ -637,7 +637,7 @@ function myToss(land,h,eng){if(mode==='match'&&fresh())try{localStorage.setItem(
   const T=j?REL:.2;p.toss={t:0,T,arm:heldBy[1],jump:j};leap={t:T,land,h:j?h+.8:h,eng,rq,tell,jump:j};st='leap';hint();
   if(j){p.air=AIR;p.cr=.3;p.jx=rx*.75;p.jz=rz<0?-Math.min(-rz*.75,Math.max(1.4,(p.z-4)/AIR)):rz*.75;play('toss',.3,.8)}
   if(vs)send({k:'swing',seq,i:us.indexOf(p),arm:heldBy[1],T,jump:j,x:p.x,z:p.z,jx:p.jx,jz:p.jz})}
-function botThrow(){let l;if(Math.random()<(turn?arc&&act.foe==='big'?.8:BOT[level].cup:.38)){const c=CUPS[Math.random()<.5?0:1],e=.62*(turn?BOT[level].miss:1);l=[c[0]+gauss()*e,c[1]+gauss()*e]}else l=[gauss()*1.1,2.6+gauss()*.9];if(mode==='catch')l[0]=(Math.random()*2-1)*1.7;
+function botThrow(){let l;if(Math.random()<(turn?arc&&act.foe==='big'?.55:BOT[level].cup:.38)){const c=CUPS[Math.random()<.5?0:1],e=.62*(turn?BOT[level].miss:1);l=[c[0]+gauss()*e,c[1]+gauss()*e]}else l=[gauss()*1.1,2.6+gauss()*.9];if(mode==='catch')l[0]=(Math.random()*2-1)*1.7;
   if(mode==='learn'){launch([.9+Math.random()*.6,2.7],12,false);S.tame=true;S.eng=0;S.kick=0;return}
   if(!turn)l[1]=Math.abs(l[1]);
   const slip=mode==='match'&&Math.random()<.02;if(slip)l=[(Math.random()<.5?-1:1)*1.62+gauss()*.3,3.6+gauss()*.3];

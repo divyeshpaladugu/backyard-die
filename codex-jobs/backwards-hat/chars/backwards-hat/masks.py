@@ -1,36 +1,61 @@
-import numpy as np,cv2
+"""Projection regions. Labels 8–10 separate materials within a game part."""
+import numpy as np
+import cv2
 from PIL import Image
-from scipy.ndimage import distance_transform_edt as edt, binary_opening as bo, binary_erosion as er
+
+def hair(rgb):
+    r,g,b=cv2.split(cv2.GaussianBlur(rgb,(0,0),1.2).astype('f4'))
+    return cv2.medianBlur(((r<49)&(r-b<27)).astype('uint8'),5)>0
+
 def lab(view):
-    a=np.array(Image.open(view+'.png'));rgb=a[...,:3];h,s,v=[c.astype(int) for c in cv2.split(cv2.cvtColor(rgb,cv2.COLOR_RGB2HSV))]
-    H,W=h.shape;y=np.arange(H)[:,None]*np.ones((1,W),int);x=np.arange(W)[None]*np.ones((H,1),int);m=a[...,3]>200
-    L=np.zeros((H,W),np.uint8);red=((h<=4)|(h>=172))&(s>112)
-    red=bo(red,iterations=2)
-    olive=((h>=17)&(h<=60))
-    L[m&(y<262)]=1;L[m&(y<152)&(olive|(s<75)&(v<120)|(v<60))]=2
-    L[m&(y>=640)]=6;L[m&(y>=262)&(y<660)]=4
-    L[m&(y>=540)&(y<697)&olive]=5
-    L[m&(y>205)&(y<592)&red]=3
-    L[m&(y>=890)&(((s<115)&(v<150)&(h>9))|(v<95))]=7
-    def poly(p): z=np.zeros((H,W),np.uint8);cv2.fillPoly(z,[np.array(p,np.int32)],1);return z>0
-    if view!='side':
-        c=336 if view=='front' else 338
-        half=[(336,337),(312,300),(288,262),(281,228),(268,236),(245,246),(200,260),(178,280),(118,374),(198,425),(212,398),(205,549),(240,573),(290,585),(336,591)]
-        if view=='back':half=[(336,212),(290,213),(264,243)]+half[5:-3]+[(240,570),(280,584),(336,587)]
-        p=[(q[0]-336+c,q[1]) for q in half]+[(c+336-q[0],q[1]) for q in half[::-1]];sh=poly(p)&(a[...,3]>200)
-        L[(L==3)]=4;L[(L==4)&(np.abs(x-c)<120)&(y<360)]=1
-        if view=='back':L[(L==1)&(y>215)]=0
-        L[(L!=0)&~sh&(y>=262)&(np.abs(x-c)>118)&(y<660)&(L!=5)]=4;L[sh]=3
-        L[(np.abs(x-c)<62)&(y>112)&(L==2)&((view=='front'))]=1
-        L[(L==4)&(np.abs(x-c)<134)&(y>540)]=0
+    a=np.array(Image.open(view+'.png'))
+    rgb=a[...,:3].copy()
+    y,x=np.indices(a.shape[:2]);L=np.zeros(x.shape,np.uint8)
+    r,g,b=rgb.astype(int).transpose(2,0,1)
+    white=(b>99)&(r-b<63)
+    def poly(points):
+        return cv2.fillPoly(np.zeros_like(L),[np.int32(points)],1)>0
+    if view=='side':
+        L[y<270]=1
+        L[poly([(140,263),(185,255),(235,219),(281,203),(337,215),(344,530),(130,532)])]=3
+        L[poly([(154,531),(325,529),(327,643),(140,643)])]=5
+        L[y>=643]=6
+        L[poly([(227,376),(248,366),(286,364),(310,369),(304,430),(285,478),
+                (253,540),(256,582),(244,625),(213,639),(183,635),(181,604),(176,598),
+                (187,559),(209,529),(222,486),(229,445),(241,412)])]=4
+        L[(y>=803)]=9
+        L[poly([(90,875),(209,875),(222,864),(253,896),(277,894),
+                (293,878),(340,868),(340,980),(90,980)])]=7
+        L[(y<140)&white]=2
+        L[(y<180)&(x>=262)&white]=2
+        L[poly([(140,112),(162,115),(238,120),(239,127),(163,124),
+                (175,155),(149,152)])]=0
+        L[poly([(226,130),(238,121),(254,129),(255,155),(240,170),(221,168)])]=10
+        L[(x>250)&(y>130)&(y<251)&(r-g>40)&(g>b*1.45)]=0
     else:
-        arm=poly([(196,404),(230,388),(277,390),(279,440),(258,485),(222,545),(214,600),(208,642),(120,652),(117,600),(140,550),(165,520),(180,460),(190,425)])
-        neck=poly([(0,0),(330,0),(330,205),(253,212),(200,236),(155,259),(135,268),(0,268)])
-        L[m&(y<270)&~neck]=3;L[(L==2)&neck&(y>118)&(x<130)]=1
-        L[m&(y>=262)&(y<590)&~neck&~olive]=3;L[arm&m]=4;L[(L==4)&~arm]=0
-        L[(L==5)&arm]=4
-    L[m&(y<42)]=2
+        back=view=='back'
+        dx=np.abs(x-(233.5 if back else 234))
+        L[y<290]=1
+        L[(y>=290)]=4
+        L[(y>=530)&(dx<119)]=5
+        L[(y>=646)]=6
+        L[(y>= (804 if back else 800))]=9
+        L[(y>= (881 if back else 873))]=7
+        hem=532-5*(dx/107)**2 if back else 535-9*(dx/107)**2
+        neck=208 if back else np.maximum(202,278-1.27*dx)
+        sleeve=382-.265*(dx-100)
+        sh=(y>=neck)&(y<=hem)&((dx<=np.interp(y,[360,407,477,531],[102,97,100,108]))|(y<=sleeve))
+        L[sh]=3
+        L[(y<180)&white]=2
+        L[(dx>=57)&(y>=124)&(y<=171)&~white]=10
+        L[(dx>49)&(y>165)&(y<218)&(r-g>42)&(g>b*1.35)]=0
+        if not back:
+            L[(y<159)&(y>109)&(dx<58)&((y<127)|((dx>=6)&(y<159)))]=0
+            L[(dx>53)&(dx<63)&(y>113)&(y<129)]=0
+        else:
+            L[(y>215)&(y<249)&(dx<62)&(g>b*1.3)&(r>g*1.4)]=0
+    L[white&(y>201)&(y<386)]=8
+    L[(L==3)&(r-g<45)&(y<271)]=0
+    L[(L==1)&(y>210)&(r>145)&(r>g*1.9)]=0
+    L[a[...,3]<220]=0
     return rgb,L
-if __name__=='__main__':
-    P=np.array([[255,255,255],[255,170,120],[60,90,30],[200,0,0],[255,210,0],[0,140,140],[180,90,255],[0,0,0]],np.uint8)
-    Image.fromarray(np.hstack([P[lab(v)[1]] for v in('front','side','back')])).save('lab.png')

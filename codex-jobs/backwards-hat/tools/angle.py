@@ -50,5 +50,14 @@ W=np.where(pid==1,W*S(.05,.3,front)*S(V.get('angle_ear',[8,22])[0],V.get('angle_
 W=np.where(pid==2,0,W);  # a printed pattern would show twice
 W=np.where(pid==3,S(.4,.7,face)*S(92,112,ax)*S(142,130,ax),W);W=np.where(np.isin(pid,(5,)),S(.35,.65,face)*S(80,104,ax),W)
 W=np.where(np.isin(pid,(4,6)),S(.45,.8,face)*S(.25,.6,side)*.9,W);W=np.where(pid==7,0,W)*seen*room
+W*=np.where(pid==1,S(146,168,Y),1)
+W*=~(((pid==6)&(Y>780))|((pid==3)&(Y>340)&(Y<391))|(d["region"]>0))
+W=np.where(pid==5,0,W)  # his hands shade the shorts in the angled picture
 T=np.array(Image.open('tex.png')).astype('f4');np.savez('angle.npz',W=W.astype('f2'));T=T*(1-W[...,None])+np.clip(col,0,255)*W[...,None]
+# the nostril of the side picture lands on the cheek beside the nose: use the front picture there
+rgb,L=lab('front');fr=rm(even(rgb,L,lab),X+V['cx_front']-.5,Y-.5).astype('f4');q=(pid==1)*S(17,22,ax)*S(46,40,ax)*S(152,158,Y)*S(186,180,Y)*S(.1,.3,front);T=T*(1-q[...,None])+fr*q[...,None]
+# plain cloth under the arm, where sleeve and body join and stretch when he throws
+from guy import loft,TOR,SL
+gap=np.abs(loft([X,Y,Z],TOR,2.25,capk=7)-loft([ax,Y,Z],SL,2.12,capk=6));q=(pid==3)*(d['region']==0)*S(24,14,gap)*S(300,325,Y)*S(402,390,Y)*S(78,88,ax)*S(135,122,ax)
+plain=np.median(T[(pid==3)&(d['region']==0)&(Y>410)&(Y<500)],0);T=T*(1-q[...,None])+plain*q[...,None]
 T=np.clip(T,0,255).astype(np.uint8);ix=edt(pid==0,return_distances=False,return_indices=True);Image.fromarray(T[ix[0],ix[1]]).save('tex.png')

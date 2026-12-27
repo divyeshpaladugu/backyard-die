@@ -1,0 +1,34 @@
+{
+ "front": {
+  "body_outline": 0.964,
+  "body_colour_off": 7.2,
+  "body_detail": 0.811,
+  "head_outline": 0.974,
+  "head_colour_off": 6.6,
+  "head_detail": 0.809
+ },
+ "three": {
+  "body_outline": 0.935,
+  "body_colour_off": 10.1,
+  "body_detail": 0.63,
+  "head_outline": 0.955,
+  "head_colour_off": 9.4,
+  "head_detail": 0.706
+ },
+ "side": {
+  "body_outline": 0.965,
+  "body_colour_off": 11.7,
+  "body_detail": 0.657,
+  "head_outline": 0.966,
+  "head_colour_off": 7.4,
+  "head_detail": 0.795
+ },
+ "back": {
+  "body_outline": 0.961,
+  "body_colour_off": 7.5,
+  "body_detail": 0.781,
+  "head_outline": 0.965,
+  "head_colour_off": 9.1,
+  "head_detail": 0.733
+ }
+}

@@ -9,15 +9,15 @@ P=[X.astype('f4'),y.astype('f4'),Z.astype('f4')];Q=[ax.astype('f4'),P[1],P[2]]
 def put(m,b,w):
     for s,k in(('.L',X>=0),('.R',X<0)): W[m&k,ix[b+s]]+=np.broadcast_to(w,nv)[m&k]
 def along(b,o=0): h,t=map(np.array,J[b]);u=(t-h)/np.linalg.norm(t-h);return (ax-h[0])*u[0]+(y-h[1])*u[1]+(Z-h[2])*u[2]
-torso={'chest':S(425,375,y),'spine':S(375,425,y)*S(525,475,y),'hips':S(475,525,y)}
-m=vp==1;h=S(258,222,y);c=S(236,276,y);W[m,ix['head']]=h[m]*(1-c)[m];W[m,ix['chest']]=c[m];W[m,ix['neck']]=np.clip(1-h*(1-c)-c,0,1)[m]
+torso={'chest':S(405,355,y),'spine':S(355,405,y)*S(493,443,y),'hips':S(443,493,y)}
+m=vp==1;h=S(243,208,y);c=S(221,265,y);W[m,ix['head']]=h[m]*(1-c)[m];W[m,ix['chest']]=c[m];W[m,ix['neck']]=np.clip(1-h*(1-c)-c,0,1)[m]
 W[vp==2,ix[json.load(open('../views.json')).get('part2_bone','head')]]=1
-m=vp==3;td=loft(P,TOR,2.25,capk=10);sd=chain(Q,[(140,325,-39),(200,424,-42)],[45,48],4);aw=S(-16,16,td-sd)*S(-15,40,along('upperarm'))
+m=vp==3;td=loft(P,TOR,2.25,capk=10);sd=loft(Q,SL,2.12,capk=6);aw=S(-16,16,td-sd)*S(-15,40,along('upperarm'))
 for b,w in torso.items():W[m,ix[b]]=(w*(1-aw))[m]
 put(m,'upperarm',aw)
 m=vp==4;e=S(-24,24,along('forearm'));w=S(-14,14,along('hand'));put(m,'upperarm',1-e);put(m,'forearm',e*(1-w));put(m,'hand',w*e)
-m=vp==5;t=S(585,672,y)*.95;W[m,ix['hips']]=(1-t)[m];sl=S(-14,14,X);W[m,ix['thigh.L']]=(t*sl)[m];W[m,ix['thigh.R']]=(t*(1-sl))[m]
-m=vp==6;k=S(705,768,y);a=S(868,896,y);put(m,'thigh',1-k);put(m,'shin',k*(1-a));put(m,'foot',k*a);m=vp==7;put(m,'foot',1.)
+m=vp==5;t=S(538,606,y);W[m,ix['hips']]=(1-t)[m];sl=S(-14,14,X);W[m,ix['thigh.L']]=(t*sl)[m];W[m,ix['thigh.R']]=(t*(1-sl))[m]
+m=vp==6;k=S(675,735,y);a=S(865,893,y);put(m,'thigh',1-k);put(m,'shin',k*(1-a));put(m,'foot',k*a);m=vp==7;put(m,'foot',1.)
 # soften the weights along the surface a little
 E=np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);dg=np.maximum(np.bincount(E.ravel(),minlength=nv),1)[:,None]
 for _ in range(3):
@@ -41,4 +41,4 @@ t=np.clip(np.array(Image.open('tex.png')).astype('f4')*1.13,0,255).astype(np.uin
 j=edt(pid==0,return_distances=False,return_indices=True);sh=(pid[j[0],j[1]]==3)
 h=cv2.cvtColor(t,cv2.COLOR_RGB2HSV);red=((h[...,0]<11)|(h[...,0]>165))&(h[...,1]>95)&sh
 b=h.copy();b[...,0][red]=108;b[...,1][red]=np.clip(b[...,1][red].astype(int)*1.12,0,255);b=cv2.cvtColor(b,cv2.COLOR_HSV2RGB)
-Image.fromarray(t).save('model-red.jpg',quality=92);Image.fromarray(b).save('model-blue.jpg',quality=92);print('verts',len(u),'tris',len(F))
+Image.fromarray(t).save('model-red.jpg',quality=95,subsampling=0);Image.fromarray(b).save('model-blue.jpg',quality=95,subsampling=0);print('verts',len(u),'tris',len(F))

@@ -363,14 +363,14 @@ function paintFor(C,team){
   if(C.geo[team])return C.geo[team];const{H,A}=C,g=new THREE.BufferGeometry(),n=H.v,rgb=new Float32Array(n*3),to=lin(TEAM[team]),from=lin(SHIRT),L=x=>x<.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);
   for(let i=0;i<n;i++){const s=A.col[i*4+3]===2;['r','g','b'].forEach((c,j)=>{const v=L(A.col[i*4+j]/255);rgb[i*3+j]=s?Math.min(1,v*to[c]/from[c]):v})}
   g.setAttribute('position',A.pos);g.setAttribute('normal',A.nor);g.setAttribute('skinIndex',A.si);g.setAttribute('skinWeight',A.sw);g.setIndex(A.idx);g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
-  return C.geo[team]=g}
+  if(A.uv){g.setAttribute('uv',A.uv);g.deleteAttribute('color')}return C.geo[team]=g}
 function hire(H,A){
-  const m=new THREE.MeshLambertMaterial({vertexColors:true,skinning:true}),bones=H.bones.map(()=>new THREE.Bone()),R={};for(const b in H.rest)R[b]=H.rest[b].map(a=>new V(...a));
-  const C={H,A,m,geo:[]},o=new THREE.SkinnedMesh(paintFor(C,0),m);o.bind(new THREE.Skeleton(bones,bones.map(()=>new THREE.Matrix4())),new THREE.Matrix4());o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.visible=false;scene.add(o);
+  const m=new THREE.MeshLambertMaterial(A.uv?{skinning:true}:{vertexColors:true,skinning:true}),bones=H.bones.map(()=>new THREE.Bone()),R={};for(const b in H.rest)R[b]=H.rest[b].map(a=>new V(...a));
+  const C={H,A,m,geo:[]};if(A.uv){C.tex=['red','blue'].map(c=>{const t=new THREE.TextureLoader().load('chars/bearded-'+c+'.jpg');t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t});m.map=C.tex[0]}const o=new THREE.SkinnedMesh(paintFor(C,0),m);o.bind(new THREE.Skeleton(bones,bones.map(()=>new THREE.Matrix4())),new THREE.Matrix4());o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.visible=false;scene.add(o);
   C.body={o,R,z:SCALE*H.size,at:Object.fromEntries(H.bones.map((b,i)=>[b,bones[i].matrixWorld]))};return C}
 function dress(p,n){const C=crew[n];if(!C)return;
   if(p.body)p.ms=p.ms.filter(m=>m!==p.body.o.material);else p.g.traverse(q=>{if(q.isMesh)q.visible=false});
-  C.body.o.geometry=paintFor(C,p.face<0?0:1);C.body.o.visible=true;C.m.transparent=p.fade<1;C.m.opacity=p.fade;p.ms.push(C.m);p.body=C.body}
+  C.body.o.geometry=paintFor(C,p.face<0?0:1);if(C.tex)C.m.map=C.tex[p.face<0?0:1];C.body.o.visible=true;C.m.transparent=p.fade<1;C.m.opacity=p.fade;p.ms.push(C.m);p.body=C.body}
 const gq=new THREE.Quaternion(),flip=new THREE.Quaternion().setFromAxisAngle(UP,Math.PI);
 // Put one bone from a to b. The bone swings from its parent's turn, and stretches only if the reach is longer than the limb.
 function lay(B,name,a,b,q0){
@@ -418,10 +418,10 @@ function tuck(H,pos,col,si,sw){
     const t=ease((1.45-y)/.05);let moved=0,to=-1,least=0;for(let j=0;j<4;j++){const k=i*4+j;if(loose.includes(I[k])){const m=Math.round(W[k]*t);W[k]-=m;moved+=m}if(I[k]===chest&&W[k])to=j;if(W[k]<W[i*4+least])least=j}
     if(to<0){to=least;moved+=W[i*4+to];W[i*4+to]=0;I[i*4+to]=chest}W[i*4+to]=Math.min(255,W[i*4+to]+moved);
     P[i*3]*=1-.06*t;P[i*3+2]=-.03+(P[i*3+2]+.03)*(1-.06*t)}}
-const load=n=>fetch('chars/'+n+'.bin').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{
+const load=n=>fetch('chars/'+(n===4&&!/[?&]now/.test(location.search)?'bearded':n)+'.bin').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{
   const hn=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hn)));let o=4+hn;const take=(T,c)=>{const a=new T(b,o,c);o+=a.byteLength;return a},N=H.v,BA=THREE.BufferAttribute;
-  const pos=new BA(take(Float32Array,N*3),3),nor=new BA(take(Int8Array,N*4),4,true),col=take(Uint8Array,N*4),si=new BA(take(Uint8Array,N*4),4),sw=new BA(take(Uint8Array,N*4),4,true),idx=new BA(take(Uint16Array,H.i),1);
-  tuck(H,pos,col,si,sw);crew[n]=hire(H,{pos,nor,col,si,sw,idx});const i=roles.indexOf(n);dress([...us,...bots][i],n)}).catch(e=>console.warn('Character '+n+' did not load, keeping the simple figure:',e));
+  const pos=new BA(take(Float32Array,N*3),3),nor=new BA(take(Int8Array,N*4),4,true),col=take(Uint8Array,N*4),si=new BA(take(Uint8Array,N*4),4),sw=new BA(take(Uint8Array,N*4),4,true),uv=H.uv?new BA(take(Uint16Array,N*2),2,true):null,idx=new BA(take(Uint16Array,H.i),1);
+  if(!uv)tuck(H,pos,col,si,sw);crew[n]=hire(H,{pos,nor,col,si,sw,idx,uv});const i=roles.indexOf(n);dress([...us,...bots][i],n)}).catch(e=>console.warn('Character '+n+' did not load, keeping the simple figure:',e));
 let roles=[1,2,3,4];
 // Who plays where: a new random order every game. The first two are your team.
 // With a character missing, that player falls back to the simple figure.

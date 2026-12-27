@@ -2,8 +2,8 @@ import bpy,numpy as np,cv2,time
 from PIL import Image
 from scipy.ndimage import distance_transform_edt as edt,binary_erosion as er
 from masks import lab
-N=['flaps','ears','head','hat','shirt','arms','shorts','legs','flips'];ID=dict(flaps=3,ears=1,head=1,hat=2,shirt=3,arms=4,shorts=5,legs=6,flips=7)
-TRI=dict(flaps=800,ears=660,head=6600,hat=3600,shirt=4480,arms=5600,shorts=1900,legs=4600,flips=1700);T=2048
+N=['flaps','ears','head','glasses','shirt','arms','shorts','legs','flips'];ID=dict(flaps=3,ears=1,head=1,glasses=2,shirt=3,arms=4,shorts=5,legs=6,flips=7)
+TRI=dict(flaps=800,ears=660,head=9350,glasses=1200,shirt=4480,arms=5600,shorts=1900,legs=3500,flips=2350);T=2048
 from json import load;G=load(open('../views.json'))['ground']
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;obs=[]
 for n in N:
@@ -11,18 +11,19 @@ for n in N:
     m=bpy.data.meshes.new(n);m.vertices.add(len(w));m.vertices.foreach_set('co',w.astype('f4').ravel());m.loops.add(f.size);m.loops.foreach_set('vertex_index',f.astype('i4').ravel());m.polygons.add(len(f));m.polygons.foreach_set('loop_start',np.arange(0,f.size,3,dtype='i4'));m.update(calc_edges=True)
     o=bpy.data.objects.new(n,m);sc.collection.objects.link(o);md=o.modifiers.new('d','DECIMATE');md.ratio=TRI[n]/len(f);md.use_symmetry=False
     bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.modifier_apply(modifier='d');obs.append(o)
-    # Decimation can move the crown button and sole contact vertices.
-    if n in ('hat', 'flips'):
+    # Decimation can move the quiff and sole contact vertices.
+    if n in ('head', 'flips'):
         for vert in m.vertices:
             vert.co.z=min(922, max(0,vert.co.z))
             if n=='flips' and vert.co.z<.25: vert.co.z=0
+        if n=='head': max(m.vertices,key=lambda v:v.co.z).co.z=922
         m.update()
     a=m.attributes.new('part','INT','FACE');a.data.foreach_set('value',np.full(len(m.polygons),ID[n],'i4'))
     if 'params' in d:
         a=m.attributes.new('surface','FLOAT_VECTOR','POINT')
         a.data.foreach_set('vector',d['params'].astype('f4').ravel())
     # Auxiliary region ids are used only during the bake.
-    region={'ears':1,'flaps':2,'visor':3}.get(n,0)
+    region={'ears':1,'flaps':2,'glasses':3}.get(n,0)
     a=m.attributes.new('region','INT','FACE')
     a.data.foreach_set('value',np.full(len(m.polygons),region,'i4'))
 bpy.ops.object.join();o=bpy.context.object;m=o.data;m.shade_smooth()

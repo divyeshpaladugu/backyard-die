@@ -3,7 +3,7 @@
 # drawing with optical flow, and it is then painted onto the near side and mirrored to the far side.
 import bpy,numpy as np,cv2,json,math,os
 from PIL import Image
-from scipy.ndimage import distance_transform_edt as edt
+from scipy.ndimage import distance_transform_edt as edt,map_coordinates
 V=json.load(open('../views.json'));G=V['ground'];A=os.path.abspath
 bpy.ops.wm.open_mainfile(filepath=A('guy.blend'));sc=bpy.context.scene;o=[q for q in bpy.data.objects if q.type=='MESH'][0]
 t=bpy.data.materials.new('t');t.use_nodes=True;N=t.node_tree;im=N.nodes.new('ShaderNodeTexImage');im.image=bpy.data.images.load(A('tex.png'));e=N.nodes.new('ShaderNodeEmission');N.links.new(im.outputs[0],e.inputs[0]);N.links.new(e.outputs[0],[n for n in N.nodes if n.type=='OUTPUT_MATERIAL'][0].inputs[0]);o.data.materials.clear();o.data.materials.append(t)
@@ -47,8 +47,39 @@ side=nn[...,0]*sg;front=-nn[...,1]
 # how much the angled picture is used: most where the surface turns between front and side
 W=S(.35,.7,face)*S(*V.get('angle_from',[34,50]),ax)
 W=np.where(pid==1,W*S(.05,.3,front)*S(V.get('angle_ear',[8,22])[0],V.get('angle_ear',[8,22])[1],Z),W)
+# Grazing cheek samples stretch the highlight under the eye. Crossfade
+# through the registered angle only where it has a clear view.
+cheek=S(113,136,Y)*S(203,176,Y)*S(17,39,Z)
+# Carry the registered view across the temple to the hairline.
+# Keep both eyes on the front projection.
+temple=S(62,83,Y)*S(156,133,Y)
+temple_view=S(28,43,ax)*S(0,18,Z)*S(.23,.62,face)
+W=np.where(pid==1,(W*(1-temple)+temple_view*temple)*(1-.76*cheek),W)
 W=np.where(pid==2,0,W);  # a printed pattern would show twice
 W=np.where(pid==3,S(.4,.7,face)*S(92,112,ax)*S(142,130,ax),W);W=np.where(np.isin(pid,(5,)),S(.35,.65,face)*S(80,104,ax),W)
 W=np.where(np.isin(pid,(4,6)),S(.45,.8,face)*S(.25,.6,side)*.9,W);W=np.where(pid==7,0,W)*seen*room
+# each clothing and limb picture is clean on its own here; the angled one only brought in shadows of the arm, so it paints the head only
+W=np.where(pid==1,W*S(212,190,Y)*(1-S(150,178,Y)*S(52,26,Z)),0.)
 T=np.array(Image.open('tex.png')).astype('f4');np.savez('angle.npz',W=W.astype('f2'));T=T*(1-W[...,None])+np.clip(col,0,255)*W[...,None]
+up=nn[...,2]
+import guy,masks
+def plain(part,q,ok):
+    global T
+    c=np.median(T[(pid==part)&ok],0);q=(q*(pid==part))[...,None];T=T*(1-q)+c*q
+# the tops of the shoulders and the outsides of the shorts are seen edge-on in every picture, which smears folds into streaks
+plain(3,S(.22,.5,up)*(d['region']==0)*S(320,300,Y),(d['region']==0)&(Y>400)&(Y<500))
+plain(5,S(.72,.93,side),(front>.8)&(Y>560)&(Y<610))
+# under the arm the pictures hold deep shadow, which turns into a dark sleeve when he throws
+from sdf import loft,cap
+A=[np.abs(X),Y,Z];tb=loft([X,Y,Z],guy.TOR,2.25,capk=7);sl=cap(A,*guy.SLEEVE,29,30.3);inner=S(.05,-.45,nn[...,0]*sg)
+plain(3,np.maximum(S(24,12,np.abs(tb-sl))*S(318,336,Y)*S(80,86,ax)*S(140,128,ax)*S(408,394,Y),inner*S(88,94,ax)*S(372,366,Y))*(d['region']==0),(d['region']==0)&(Y>400)&(Y<500))
+# hair behind and below the ears takes its colour from hair only, never the ear, neck or backdrop beside it
+Q=np.stack([X,Y,Z]).astype('f4');g=(pid==1)&(d['region']==0)&(Y>135)&(Z<12);i=np.where(g);q=Q[:,g];gap=np.minimum(guy.skull(q),guy.neck(q))-guy.hair(q)
+C=0;K=0
+for v,sx,fw in(('front',V['cx_front']+X[g],np.clip(front[g]+.1,0,1)),('back',V['cx_back']-X[g],np.clip(front[g]*-1+.1,0,1)),('side',V['z0_side']-Z[g],np.clip(side[g]+.1,0,1)*.8)):
+    raw,L=lab(v);hm=(L==1)&masks.hair(raw)&(np.array(Image.open(v+'.png'))[...,3]>250);hm=cv2.erode(hm.astype(np.uint8),np.ones((5,5)))>0
+    r=(even(raw,L,lab).astype('f4')+1)/(raw.astype('f4')+1);H=np.array(Image.open(f'../views/hi/{v}.png'))[...,:3];H=np.clip(H*cv2.resize(r,H.shape[1::-1]),0,255)
+    jx=edt(~(cv2.resize(hm.astype(np.uint8),H.shape[1::-1],interpolation=cv2.INTER_NEAREST)>0),return_distances=False,return_indices=True);H=H[jx[0],jx[1]]
+    c=np.stack([map_coordinates(H[...,j],[(Y[g]+.5)*hi-.5,(sx+.5)*hi-.5],order=1,mode='nearest') for j in range(3)],1);k_=(fw**3+1e-5)[:,None];C=C+c*k_;K=K+k_
+q=(S(0,2.5,gap)*S(135,160,Y[g])*S(12,0,Z[g])*(1-S(188,176,Y[g])*S(-38,-27,Z[g])))[:,None];T[i]=T[i]*(1-q)+C/K*q
 T=np.clip(T,0,255).astype(np.uint8);ix=edt(pid==0,return_distances=False,return_indices=True);Image.fromarray(T[ix[0],ix[1]]).save('tex.png')

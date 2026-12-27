@@ -9,19 +9,23 @@ P=[X.astype('f4'),y.astype('f4'),Z.astype('f4')];Q=[ax.astype('f4'),P[1],P[2]]
 def put(m,b,w):
     for s,k in(('.L',X>=0),('.R',X<0)): W[m&k,ix[b+s]]+=np.broadcast_to(w,nv)[m&k]
 def along(b,o=0): h,t=map(np.array,J[b]);u=(t-h)/np.linalg.norm(t-h);return (ax-h[0])*u[0]+(y-h[1])*u[1]+(Z-h[2])*u[2]
-torso={'chest':S(425,375,y),'spine':S(375,425,y)*S(525,475,y),'hips':S(475,525,y)}
-m=vp==1;h=S(258,222,y);c=S(236,276,y);W[m,ix['head']]=h[m]*(1-c)[m];W[m,ix['chest']]=c[m];W[m,ix['neck']]=np.clip(1-h*(1-c)-c,0,1)[m]
+torso={'chest':S(430,393,y),'spine':S(393,430,y)*S(487,445,y),'hips':S(445,487,y)}
+m=vp==1;h=S(251,218,y);c=S(232,271,y);W[m,ix['head']]=h[m]*(1-c)[m];W[m,ix['chest']]=c[m];W[m,ix['neck']]=np.clip(1-h*(1-c)-c,0,1)[m]
 W[vp==2,ix[json.load(open('../views.json')).get('part2_bone','head')]]=1
-m=vp==3;td=loft(P,TOR,2.25,capk=10);sd=chain(Q,[(140,325,-39),(200,424,-42)],[45,48],4);aw=S(-16,16,td-sd)*S(-15,40,along('upperarm'))
+m=vp==3;td=loft(P,TOR,2.25,capk=10);sd=cap(Q,*SLEEVE,29,31);aw=S(-11,11,td-sd)*S(-19,32,along('upperarm'))
 for b,w in torso.items():W[m,ix[b]]=(w*(1-aw))[m]
 put(m,'upperarm',aw)
 m=vp==4;e=S(-24,24,along('forearm'));w=S(-14,14,along('hand'));put(m,'upperarm',1-e);put(m,'forearm',e*(1-w));put(m,'hand',w*e)
-m=vp==5;t=S(585,672,y)*.95;W[m,ix['hips']]=(1-t)[m];sl=S(-14,14,X);W[m,ix['thigh.L']]=(t*sl)[m];W[m,ix['thigh.R']]=(t*(1-sl))[m]
-m=vp==6;k=S(705,768,y);a=S(868,896,y);put(m,'thigh',1-k);put(m,'shin',k*(1-a));put(m,'foot',k*a);m=vp==7;put(m,'foot',1.)
+m=vp==5;t=S(544,607,y);W[m,ix['hips']]=(1-t)[m];sl=S(-10,10,X);W[m,ix['thigh.L']]=(t*sl)[m];W[m,ix['thigh.R']]=(t*(1-sl))[m]
+m=vp==6;k=S(678,726,y);a=S(857,894,y);put(m,'thigh',1-k);put(m,'shin',k*(1-a));put(m,'foot',k*a);m=vp==7;put(m,'foot',1.)
 # soften the weights along the surface a little
 E=np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);dg=np.maximum(np.bincount(E.ravel(),minlength=nv),1)[:,None]
 for _ in range(3):
     s=np.zeros_like(W);np.add.at(s,E[:,0],W[E[:,1]]);np.add.at(s,E[:,1],W[E[:,0]]);W=.5*W+.5*s/dg
+# The panel under the suspended frames moves rigidly with the chest.
+panel=(vp==3)&(ax<54)&(y<378)&(Z>28)
+W[panel]=0
+W[panel,ix['chest']]=1
 W/=W.sum(1,keepdims=True)
 top=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,top,1);w/=w.sum(1,keepdims=True);wi=np.round(w*255).astype(int);wi[:,0]+=255-wi.sum(1)
 key=np.c_[F.ravel(),np.round(U.reshape(-1,2)*65535)].astype(np.int64);u,inv=np.unique(key,axis=0,return_inverse=True);v=u[:,0];assert len(u)<65536

@@ -358,7 +358,7 @@ let wear=()=>{},recast=()=>{};const shuffle=()=>{const a=[1,2,3,4];for(let i=3;i
 {
 const SCALE=3,SOLE=.427; // model meters to feet, ankle to ground
 const TEAM=['#d8321f','#1f5fbf'],SHIRT='#c4402f',lin=c=>new THREE.Color(c).convertSRGBToLinear(); // 1 mullet and visor, 2 long hair and hanging sunglasses, 3 backwards hat and sunglasses strap, 4 camo hat and beard
-const PAINTED=/[?&]now/.test(location.search)?{}:{1:'mullet',3:'backwards-hat',4:'bearded'}; // characters with their own picture for skin and clothes
+const PAINTED=/[?&]now/.test(location.search)?{}:{1:'mullet',2:'blond',3:'backwards-hat',4:'bearded'}; // characters with their own picture for skin and clothes
 const crew={}; // each character is one mesh, with a coat of paint per team
 function paintFor(C,team){
   if(C.geo[team])return C.geo[team];const{H,A}=C,g=new THREE.BufferGeometry(),n=H.v,rgb=new Float32Array(n*3),to=lin(TEAM[team]),from=lin(SHIRT),L=x=>x<.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);

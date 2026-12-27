@@ -101,7 +101,7 @@ else{
 const T=2.5,HX=2,HZ=4,R=.11,G=32.2,LIGHTS=10,CR=.27,CH=.62;
 const CUPS=[[-1.62,3.6],[1.62,3.6],[-1.62,-3.6],[1.62,-3.6]];
 // Random numbers live in the throw itself, so the same throw plays out the same on any phone.
-const BIG=1.45,HOT=2.1; // arcade: how much wider and taller big cups are, and how much faster a fireball leaves the table
+const POTW=1.65,POTH=1.15,POTIN=.58,HOT=2.1; // arcade: a pot's width and height next to a cup, how close to the middle a die must drop to sink in one, and how much faster a fireball leaves the table
 const HOW='Toss the die 10 feet up so it lands on their half and hits the grass. Win by 2, and every team gets the same number of tosses.';
 const AX=11,AZ=14; // swipe sensitivity for aim and depth
 const ARM=2.1,HANDR=.42,GRAZE=.75,DIVE=3.8; // feet: arm length, catch radius around the hand, fingertip graze, longest dive
@@ -117,7 +117,7 @@ function step0(s,d){
   const p=s.p,v=s.v,y0=p[1];s.ev=null;s.t+=d;
   if(s.set!==null){ // staying on the table, unless it slides off the edge
     s.set+=d;const q=Math.exp(-2.4*d);v[0]*=q;v[2]*=q;p[0]+=v[0]*d;p[2]+=v[2]*d;
-    for(const c of CUPS){const x=p[0]-c[0],z=p[2]-c[1],m=Math.hypot(x,z)||.01,w=CR*(s.big&&c[1]*s.dir>0?BIG:1)+R;if(m<w){p[0]=c[0]+x/m*w;p[2]=c[1]+z/m*w;v[0]*=.3;v[2]*=.3}}
+    for(const c of CUPS){const x=p[0]-c[0],z=p[2]-c[1],m=Math.hypot(x,z)||.01,w=CR*(s.big&&c[1]*s.dir>0?POTW:1)+R;if(m<w){p[0]=c[0]+x/m*w;p[2]=c[1]+z/m*w;v[0]*=.3;v[2]*=.3}}
     if(Math.abs(p[0])>HX||Math.abs(p[2])>HZ)s.set=null;else if(s.set>=SETTLE)s.done='table';
     return}
   if(s.t>6){s.face=s.face||1+Math.floor(rnd(s)*6);s.done=Math.abs(p[0])<HX&&Math.abs(p[2])<HZ?'table':'floor';return} // no throw lasts this long
@@ -128,12 +128,12 @@ function step0(s,d){
     else if(p[1]>lo&&p[1]<T+R&&y0<T+R){if(Math.abs(oz)>=HZ){p[2]=oz;v[2]*=-.4}else if(Math.abs(ox)>=HX){p[0]=ox;v[0]*=-.4}}
   }
   for(let i=0;i<4;i++){
-    const dx=p[0]-CUPS[i][0],dz=p[2]-CUPS[i][1],q=Math.hypot(dx,dz)||.001,big=s.big&&CUPS[i][1]*s.dir>0?BIG:1,cr=CR*big,top=T+CH*big;
+    const dx=p[0]-CUPS[i][0],dz=p[2]-CUPS[i][1],q=Math.hypot(dx,dz)||.001,pot=s.big&&CUPS[i][1]*s.dir>0,cr=CR*(pot?POTW:1),top=T+CH*(pot?POTH:1);
     if(q>cr+R||p[1]>top+R||p[1]<T)continue;
     if(s.tip===i)continue;
     const mine=CUPS[i][1]*s.dir>0,pow=Math.hypot(...v);
     if(!s.first){s.first='cup';s.ok=mine}
-    if(y0>=top&&v[1]<0&&q<cr*(big>1?.66:.86)){s.done='sink';s.cup=i;s.ev='sink';return}
+    if(y0>=top&&v[1]<0&&q<cr*(pot?POTIN:.86)){s.done='sink';s.cup=i;s.ev='sink';return}
     const tipped=rnd(s)<.3&&pow>13;s.hit={i,x:-dx/q,z:-dz/q,pow,tipped};if(tipped)s.tip=i;
     const nx=dx/q,nz=dz/q;
     p[0]=CUPS[i][0]+nx*(cr+R+.01);p[2]=CUPS[i][1]+nz*(cr+R+.01);
@@ -442,19 +442,26 @@ const NEAR=.19,FAR=.3; // feet across: close to the camera, and the most it may 
 const dieScale=(at,px)=>{const f=H/(2*cam.position.distanceTo(at)*Math.tan(cam.fov*Math.PI/360));return Math.max(NEAR,Math.min(FAR,px/f))/.26};
 const die=makeDie(),die2=makeDie();die2.visible=false;
 const TOP=[0,1,2,3,4,5,6].map(n=>{const i=[1,6,2,5,3,4].indexOf(n),v=[0,0,0];if(i<0)return null;v[i>>1]=i%2?1:-1;return new THREE.Quaternion().setFromUnitVectors(new V(...v),UP)});
-cups.forEach(c=>c.userData={j:0,tx:0,tz:0,vx:0,vz:0,tip:0,goal:0,dx:0,dz:1,lvl:1,big:1,water:c.children[1]});
+const tall=u=>1+(POTH-1)*u.pot; // how tall it stands next to a cup
+// Arcade: a steel kitchen pot for each cup, with a band in the team's color. It stands in the cup's place while pots are on.
+const pots=CUPS.map(([,z],i)=>{const g=new THREE.Group(),r=CR*POTW,t=CH*POTH,steel=mat('#b9c2c9',{side:THREE.DoubleSide}),edge=mat('#e6ebee'),dark=mat('#7d878f'),team=mat(z>0?'#d8321f':'#1f5fbf');g.visible=false;cups[i].add(g);
+ add(new THREE.CylinderGeometry(r,r*.97,t,28,1,true),steel,0,t/2,0,g);add(cyl(r*.96,r*.96,.03,28),dark,0,.02,0,g);
+ add(new THREE.CylinderGeometry(r*1.012,r*.995,t*.2,28,1,true),team,0,t*.45,0,g);const e=add(new THREE.TorusGeometry(r,.03,8,30),edge,0,t,0,g);e.rotation.x=Math.PI/2;
+ for(const s of[-1,1]){const k=add(new THREE.TorusGeometry(.12,.032,8,16),dark,s*(r+.03),t*.76,0,g);k.rotation.x=Math.PI/2;k.scale.set(.85,1.15,1)}
+ return{g,water:add(cyl(r*.95,r*.95,.02,28),mat('#a9dcec'),0,t,0,g)}});
+cups.forEach(c=>c.userData={j:0,tx:0,tz:0,vx:0,vz:0,tip:0,goal:0,dx:0,dz:1,lvl:1,pot:0,cup:c.children.filter(m=>m.isMesh),water:c.children[1]});
 const drops=Array.from({length:46},()=>{const m=new THREE.Mesh(sph(.05,6),mat('#c4e8f3'));m.visible=false;m.userData={v:[0,0,0],t:0};scene.add(m);return m});let dropI=0;
 function splash(x,y,z,n,up){for(let i=0;i<n;i++){const m=drops[dropI++%drops.length],a=Math.random()*6.28,q=Math.random()*up*.38;m.position.set(x,y,z);m.scale.setScalar(.6+Math.random()*.9);m.userData={v:[Math.cos(a)*q,up*(.55+Math.random()*.6),Math.sin(a)*q],t:1.4};m.visible=true}}
-function knock(h){const u=cups[h.i].userData,c=CUPS[h.i],f=Math.min(1,h.pow/22);u.vx+=h.x*f*7;u.vz+=h.z*f*7;splash(c[0],T+CH*u.big,c[1],h.tipped?14:Math.round(f*7),4+f*4);if(h.tipped){u.goal=1;u.dx=h.x;u.dz=h.z}}
-function plunk(i){const u=cups[i].userData,c=CUPS[i];u.j=1;u.lvl=.6;splash(c[0],T+CH*u.big,c[1],26,10)}
+function knock(h){const u=cups[h.i].userData,c=CUPS[h.i],f=Math.min(1,h.pow/22);u.vx+=h.x*f*7;u.vz+=h.z*f*7;splash(c[0],T+CH*tall(u),c[1],h.tipped?14:Math.round(f*7),4+f*4);if(h.tipped){u.goal=1;u.dx=h.x;u.dz=h.z}}
+function plunk(i){const u=cups[i].userData,c=CUPS[i];u.j=1;u.lvl=.6;splash(c[0],T+CH*tall(u),c[1],26,10)}
 function moveCups(dt){cups.forEach((c,i)=>{const u=c.userData,n=Math.max(1,Math.ceil(dt*120)),h=dt/n;
   for(let k=0;k<n;k++){u.vx+=(-240*u.tx-9*u.vx)*h;u.vz+=(-240*u.tz-9*u.vz)*h;u.tx+=u.vx*h;u.tz+=u.vz*h}
-  u.big+=((bigCup(i)?BIG:1)-u.big)*(1-Math.exp(-dt*9));c.scale.setScalar(u.big);
+  u.pot+=((isPot(i)?1:0)-u.pot)*(1-Math.exp(-dt*10));{const P=pots[i],on=u.pot>.35;P.g.visible=on;for(const m of u.cup)m.visible=!on;if(on)P.g.scale.setScalar(.55+.45*u.pot)}
   u.tip+=(u.goal-u.tip)*(1-Math.exp(-dt*(u.goal?11:6)));if(u.j>0)u.j=Math.max(0,u.j-dt*1.4);
   const ax=u.tx+u.dx*u.tip*1.5,az=u.tz+u.dz*u.tip*1.5,m=Math.hypot(ax,az);
   c.quaternion.setFromAxisAngle(m>.0005?new V(az/m,0,-ax/m):new V(1,0,0),Math.min(1.55,m));
-  c.position.set(CUPS[i][0],T+Math.sin(Math.min(1.55,m))*CR*u.big*.9+Math.abs(Math.sin(u.j*9))*u.j*.3,CUPS[i][1]);
-  const full=u.lvl*(1-u.tip);u.water.visible=full>.08;u.water.position.y=.1+(CH-.1)*full;u.water.scale.setScalar(.8+.2*full);
+  c.position.set(CUPS[i][0],T+Math.sin(Math.min(1.55,m))*CR*(1+(POTW-1)*u.pot)*.9+Math.abs(Math.sin(u.j*9))*u.j*.3,CUPS[i][1]);
+  const full=u.lvl*(1-u.tip);u.water.visible=full>.08&&u.pot<=.35;{const w=pots[i].water;w.visible=full>.08;w.position.y=.08+(CH*POTH-.12)*full}u.water.position.y=.1+(CH-.1)*full;u.water.scale.setScalar(.8+.2*full);
   puddles[i].material.opacity+=((u.goal?.75:0)-puddles[i].material.opacity)*(1-Math.exp(-dt*5));puddles[i].visible=puddles[i].material.opacity>.02;puddles[i].position.set(CUPS[i][0]+u.dx*.75,T+.008,CUPS[i][1]+u.dz*.5)});
   for(const m of drops)if(m.visible){const u=m.userData;u.t-=dt;u.v[1]-=G*dt;m.position.x+=u.v[0]*dt;m.position.y+=u.v[1]*dt;m.position.z+=u.v[2]*dt;const on=Math.abs(m.position.x)<HX&&Math.abs(m.position.z)<HZ;if(u.t<0||m.position.y<(on?T:0))m.visible=false}}
 const flat=(g,c,o)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);return m};
@@ -494,12 +501,12 @@ let heat=0;const hot3=()=>heat>=3&&!arc;
 /* ---------- arcade: power-ups ---------- */
 // Good plays fill the bar, and a full bar gives a power-up: one for your toss and one for your defense at most. Never sold, only earned.
 // toss: used before your own toss. The others are used before their die lands, so the button is never in the way of a catch.
-const POW={fire:{n:'Fireball',toss:true,us:'Your toss comes off the table fast',foe:'Back up, it comes off fast'},big:{n:'Big cups',toss:true,us:'Aim for a cup',foe:'They are aiming at your cups'},
+const POW={fire:{n:'Fireball',toss:true,us:'Your toss comes off the table fast',foe:'Back up, it comes off fast'},big:{n:'Big pots',toss:true,us:'Their cups are pots now. Sink one',foe:'Your cups are pots now. Guard them'},
   slow:{n:'Slow‑mo',toss:false,us:'Time slows when it bounces',foe:'They get more time to catch it'},hands:{n:'Big hands',toss:false,us:'Much easier to catch',foe:'They catch almost anything they reach'}};
 const FULL=3,SLOW=.45,MITT=3,FAST=1.5; // plays to fill the bar, speed of time in slow-mo, how much wider a big hand catches, how much faster you run while time is slow
 let arc=false,act={us:null,foe:null},bag={us:[],foe:[]},juice={us:0,foe:0},foePow=null; // act: used on this toss. bag: held for later
 const slowK=()=>arc&&!rp&&st==='fly'&&S&&S.first&&!S.done&&(turn?act.us:act.foe)==='slow'?SLOW:1;
-const bigCup=i=>arc&&(CUPS[i][1]<0?act.us:act.foe)==='big',burning=()=>arc&&!rp&&(S?!!S.fire&&!S.done:!!heldBy&&st!=='rest'&&(turn?act.foe:act.us)==='fire');
+const isPot=i=>arc&&(CUPS[i][1]<0?act.us:act.foe)==='big',burning=()=>arc&&!rp&&(S?!!S.fire&&!S.done:!!heldBy&&st!=='rest'&&(turn?act.foe:act.us)==='fire');
 const held=(who,toss)=>bag[who].find(k=>POW[k].toss===toss);
 function fill(who){ // a full bar turns into the kind you are missing
   while(juice[who]>=FULL&&bag[who].length<2){juice[who]-=FULL;const b=bag[who],toss=b.length?!POW[b[0]].toss:Math.random()<.5,two=Object.keys(POW).filter(k=>POW[k].toss===toss),k=two[Math.floor(Math.random()*2)];b.push(k);
@@ -592,7 +599,7 @@ let paused=false;const pause=v=>{if(vs){view('vsLive');$('menu').hidden=!v;if(v)
   paused=v;$('resume').hidden=!v;$('menu').hidden=!v;joy=swipe=touch=null;keys={};if(v){view('solo');head('Paused')}};
 $('menuB').onclick=()=>{if(st!=='menu')pause($('menu').hidden)};$('resume').onclick=()=>pause(false);showPick();view('solo');
 // Where a finished toss really ended up. The drawn die can be somewhere else, for example halfway through a skipped replay.
-const restSpot=()=>S&&S.done==='sink'?new V(CUPS[S.cup][0],T+cups[S.cup].userData.big*(.16+(CH-.1)*.6),CUPS[S.cup][1]):S&&S.done?new V(S.p[0],S.done==='floor'?.1:S.p[1],S.p[2]):die.position.clone();
+const restSpot=()=>S&&S.done==='sink'?new V(CUPS[S.cup][0],T+tall(cups[S.cup].userData)*(.16+(CH-.1)*.6),CUPS[S.cup][1]):S&&S.done?new V(S.p[0],S.done==='floor'?.1:S.p[1],S.p[2]):die.position.clone();
 function next(){
   if(mode==='catch')turn=1;
   if(mode==='learn'){leg=0;turn=step5>2?1:0;if(step5>4){learned=true;try{localStorage.setItem('die-learned','1')}catch(e){}ringTo.visible=false;note('finish');menu('You are ready','Two extras: curve your swipe to spin the die, and if your toss stays on the table, call its number to throw again.');return}}
@@ -1114,7 +1121,7 @@ document.querySelectorAll('[data-c]').forEach(b=>press(b,()=>chatSay(b.dataset.c
 fx.addEventListener('pointerdown',e=>{if(lefty?e.clientX<W/2:e.clientX>W/2)chatOpen(false)});$('menuB').addEventListener('click',()=>chatOpen(false));
 chatReset();
 /* ---------- arcade on screen ---------- */
-const ICON={fire:'<path fill="#ff7a1f" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 1-5 1-9z"/>',big:'<path fill="#d8321f" d="M4 5h16l-2.6 16H6.6z"/><ellipse cx="12" cy="5" rx="8" ry="2.6" fill="#a9dcec"/>',
+const ICON={fire:'<path fill="#ff7a1f" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 1-5 1-9z"/>',big:'<path fill="#b9c2c9" d="M5 8h14v10a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18z"/><path fill="#d8321f" d="M5 12h14v3H5z"/><path d="M5 10H2.5v3H5M19 10h2.5v3H19"/><ellipse cx="12" cy="8" rx="7" ry="2.2" fill="#a9dcec"/>',
   slow:'<circle cx="12" cy="13" r="8.5" fill="#a9dcec"/><path d="M12 8v5l3.5 2M9.5 2h5"/>',hands:'<path fill="#ffb27a" d="M6 21v-6l-3-4 2-1 2.5 2.5V4.500h2.600V10h.6V3h2.600v7h.6V4.500h2.600V11h.6V7H20v8l-2 6z"/>'};
 let powKey='';function arcDraw(){const on=arc&&st!=='menu';$('pips').hidden=$('pows').hidden=!on;if(!on){powKey='';return}
   const show=[true,false].map(t=>act.us&&POW[act.us].toss===t?[act.us,'used']:held('us',t)?[held('us',t),usable(held('us',t))?'go':'']:null).filter(Boolean),key=JSON.stringify([show,juice.us]);if(key===powKey)return;powKey=key;
@@ -1181,6 +1188,7 @@ function tick(dt){clock2+=dt;dt*=slowK();
   if(S&&!S.done){
     if(mode==='match'&&!S.first&&!S.quiet&&!wind&&(turn||!yours)){S.quiet=true;hint()} // it is in the air: nothing left to read
     let left=vs?(S.acc||0)+dt*(S.first?1:S.rate||1):dt; // in a 1v1 every step is the same length, so both phones agree on every bounce
+    if(vs)S.acc=left; // keep what is too short for a step, or a slowed die never moves on a fast screen
     while((vs?left>=1/240:left>0)&&S&&!S.done){if(vs&&hear())break;const d=Math.min(1/240,left),vy=S.v[1];left-=d;S.acc=left;step(S,d);
       if(S.hit){knock(S.hit);S.hit=null}
       if(turn&&S.first&&S.ok&&!S.done)bodies();
@@ -1250,7 +1258,7 @@ function draw(dt){
   if(S&&!S.done&&!rp&&!(S.set>LOCK)){const q=S.set===null?1:.55*(1-S.set/SETTLE);die.rotation.x+=S.spin[0]*dt*q;die.rotation.y+=S.spin[1]*dt*q;die.rotation.z+=S.spin[2]*dt*q}
   if(S&&S.set>LOCK)die.quaternion.slerp(TOP[S.face],1-Math.exp(-dt*9));
   if(!(S&&S.done==='sink'&&(!rp||rp.hit)))die.scale.setScalar(dieScale(die.position,S&&S.set!==null?20:11));
-  if(S&&S.done==='sink'&&(!rp||rp.hit)){const c=cups[S.cup].position,b=cups[S.cup].userData;die.scale.setScalar(NEAR/.26);die.position.set(c.x,c.y+b.big*(.16+(CH-.1)*b.lvl)+.03*Math.sin(performance.now()/160),c.z)} // it floats
+  if(S&&S.done==='sink'&&(!rp||rp.hit)){const c=cups[S.cup].position,b=cups[S.cup].userData;die.scale.setScalar(NEAR/.26);die.position.set(c.x,c.y+tall(b)*(.16+(CH-.1)*b.lvl)+.03*Math.sin(performance.now()/160),c.z)} // it floats
   const over=S&&!S.done&&Math.abs(w[0])<HX&&Math.abs(w[2])<HZ;dot.visible=!!S&&!S.done;dot.position.set(w[0],over?T+.016:.03,w[2]);
   foot.visible=st!=='menu'&&!rp;foot.position.set(ctl.x,.05,ctl.z);foot.scale.setScalar(turn?ARM/.88:1);foot.material.opacity=turn?.45:.85;
   // See through your own players once the die is loose, so the catch is never hidden.

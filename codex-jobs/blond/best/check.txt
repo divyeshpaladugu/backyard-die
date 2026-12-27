@@ -1,0 +1,9 @@
+poke ready: 0% of 15 poses, deepest 0.0 cm
+poke toss: 0% of 60 poses, deepest 0.0 cm
+poke run: 0% of 60 poses, deepest 0.0 cm
+poke grab: 0% of 60 poses, deepest 0.0 cm
+poke dive: 0% of 40 poses, deepest 0.0 cm
+chest weight lens / shirt 1.0 0.7135373422048582
+budget 22329 29416 height 32.0 954.0
+poses with intersecting triangles (left thigh, right thigh, frames): [0 0 0]
+closest thigh and hem vertices (px) 5.663929620222856 pose run 122 closest lens and shirt vertices range 3.5141447563755572 3.5141447563756962

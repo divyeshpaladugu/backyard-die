@@ -1,0 +1,19 @@
+{
+ "cx_front": 226.55,
+ "cx_back": 226.25,
+ "z0_side": 227,
+ "ground": 954,
+ "hi": 1.470715835140998,
+ "head_bottom": 240,
+ "sleeve_x": 82,
+ "part2_bone": "chest",
+ "flat_shoes": 0,
+ "angle_from": [
+  39,
+  55
+ ],
+ "angle_ear": [
+  10,
+  27
+ ]
+}

@@ -36,7 +36,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #card #learn{min-height:142px;font-size:min(11.6vw,46px)}#learn span{display:block;font-size:.58em;margin-top:5px}
 #card .link{display:block;width:100%;min-height:44px;margin:6px 0 -6px;background:none;color:var(--ink);padding:4px;text-align:center}#card #chg{margin:2px 0 4px}.link u{text-underline-offset:4px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 10px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#card .pick{background:#fff8ea;color:var(--ink);padding:8px 4px}#card .pick[aria-pressed=true]{background:var(--ink);color:#fff}
-#botsV .two{margin:4px 0 12px}#palsV .two{margin:0 0 10px}#palsV .two button{min-height:92px}#palsV b{display:block;font:400 32px/1.1 "Bowlby One",Impact,sans-serif}#joinB,#hostA,#arcB,#go4,#vsTeams{width:100%}#hostA,#arcB{margin:0 0 10px}#vsOver .two,#ends{display:flex}#vsOver .two button,#ends button{flex:1 1 0}#pausedV .two,#vsLive .two,#vsOver .two{margin-top:10px}
+#botsV .two{margin:4px 0 12px}#palsV .two{margin:0 0 10px}#palsV .two button{min-height:92px}#palsV b{display:block;font:400 32px/1.1 "Bowlby One",Impact,sans-serif}#joinB,#hostA,#arcB,#go4,#vsTeams{width:100%}#card .lvB{margin:-6px 0 6px}#hostA,#arcB{margin:0 0 10px}#vsOver .two,#ends{display:flex}#vsOver .two button,#ends button{flex:1 1 0}#pausedV .two,#vsLive .two,#vsOver .two{margin-top:10px}
 #card .set{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;color:var(--ink);padding:0 2px;font-size:18px}.set i{width:56px;height:32px;border-radius:16px;padding:4px;background:#2b1a1255}.set i:after{content:'';display:block;width:24px;height:24px;border-radius:50%;background:#fff}.set[aria-pressed=true] i{background:var(--red)}.set[aria-pressed=true] i:after{margin-left:24px}#qrB{width:100%;margin-top:8px}#gearV .two{margin-top:10px}.qr svg{display:block;width:100%;border-radius:12px;background:#fff;fill:#000}#qrV{text-align:center}#siteQ{width:min(100%,270px,calc(100vh - 190px));margin:0 auto 10px}#menu #qrV p{margin:0 0 4px}#roomQ{width:min(210px,calc(100vh - 365px));min-width:130px;margin:6px auto 10px}#room.four #invite:has(#roomQ:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) min(140px,44%);column-gap:10px;align-items:center;margin-bottom:10px}#room.four #roomQ{grid-area:1/2/3/3;width:100%;min-width:0;margin:0}#ends button{white-space:nowrap;padding:10px 4px}#menu #room.four #roomMsg{margin:0}#menu #rules{margin:12px 2px 2px}
 #room{text-align:center}#code{display:block;font:400 clamp(48px,16vw,72px)/1.1 'Bowlby One',Impact,sans-serif;letter-spacing:.08em}#room form{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 8px}
 #room input{font:400 30px/1 'Bowlby One',Impact,sans-serif;letter-spacing:.15em;text-transform:uppercase;text-align:center;border:3px solid var(--ink);border-radius:12px;background:#fff8ea;color:var(--ink);min-height:56px;width:100%;-webkit-user-select:text;user-select:text}
@@ -73,11 +73,11 @@ body.lefty #pad{right:auto;left:14px}body.lefty #pows{right:auto;left:9px;justif
 <p id="ping" hidden></p></div>
 <div id="firstV" hidden><button id="learn" class="big">Learn it<span>in 30 seconds</span></button><button id="skip" class="link"><u>I already know how to play</u></button></div>
 <div id="homeV" hidden><button id="play" class="big">Play</button><button id="chg" class="link" data-open="botsV"><span id="now"></span> &nbsp;<u>Change</u></button>
-<button id="arcB" class="blue">Arcade, with power-ups</button><div class="two"><button data-open="palsV">Play friends</button><button id="prac" class="plain">Just catch</button></div></div>
+<button id="arcB" class="blue">Arcade, with power-ups</button><button class="link lvB"></button><div class="two"><button data-open="palsV">Play friends</button><button id="prac" class="plain">Just catch</button></div></div>
 <div id="botsV" hidden><div class="hd"><h2>Bot match</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><span>Bots</span><div class="three"><button class="pick" data-l="0">Easy</button><button class="pick" data-l="1">Normal</button><button class="pick" data-l="2">Hard</button></div>
 <span>First to</span><div class="two"><button class="pick" data-g="11">11</button><button class="pick" data-g="7">7, quick</button></div><button id="play2" class="big">Play</button></div>
-<div id="palsV" hidden><div class="hd"><h2>Play friends</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><div class="two"><button id="hostB" class="hot"><b>1v1</b>2 phones</button><button id="host4B" class="blue"><b>2v2</b>4 phones</button></div><button id="hostA" class="plain">1v1 Arcade, with power-ups</button><button id="joinB">Join with a code</button></div>
-<div id="gearV" hidden><div class="hd"><h2>Settings</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><button id="musB" class="set">Music<i></i></button><button id="sfxB" class="set">Sounds<i></i></button><button id="leftB" class="set">Left-handed<i></i></button>
+<div id="palsV" hidden><div class="hd"><h2>Play friends</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><div class="two"><button id="hostB" class="hot"><b>1v1</b>2 phones</button><button id="host4B" class="blue"><b>2v2</b>4 phones</button></div><button id="hostA" class="plain">1v1 Arcade, with power-ups</button><button class="link lvB"></button><button id="joinB">Join with a code</button></div>
+<div id="gearV" hidden><div class="hd"><h2>Settings</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><button id="musB" class="set">Music<i></i></button><button id="sfxB" class="set">Sounds<i></i></button><button id="leftB" class="set">Left-handed<i></i></button><button id="topB" class="set">Level 8 power-ups<i></i></button>
 <button id="qrB">Share with a QR code</button>
 <div class="two"><button id="learn2" class="plain">Learn it again</button><button id="rulesB" class="plain" aria-expanded="false">Rules</button></div><p id="rules" hidden></p></div>
 <div id="qrV" hidden><div class="hd"><h2>Scan to play</h2><button id="qrX" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><div id="siteQ" class="qr" role="img" aria-label="QR code for the game"></div><p>Have a friend point their phone’s camera at this.</p></div>
@@ -101,7 +101,7 @@ else{
 const T=2.5,HX=2,HZ=4,R=.11,G=32.2,LIGHTS=10,CR=.27,CH=.62;
 const CUPS=[[-1.62,3.6],[1.62,3.6],[-1.62,-3.6],[1.62,-3.6]];
 // Random numbers live in the throw itself, so the same throw plays out the same on any phone.
-const POTW=1.65,POTH=1.15,POTIN=.58,HOT=2.1; // arcade: a pot's width and height next to a cup, how close to the middle a die must drop to sink in one, and how much faster a fireball leaves the table
+const POTW=1.65,POTH=1.15,POTIN=.58,HOT=2.1,TOPW=2,TOPIN=.5,TOPHOT=2.15; // arcade: a pot's width and height next to a cup, how close to the middle a die must drop to sink in one (TOP: the same at card level 8), and how much faster a fireball leaves the table
 const HOW='Toss the die 10 feet up so it lands on their half and hits the grass. Win by 2, and every team gets the same number of tosses.';
 const AX=11,AZ=14; // swipe sensitivity for aim and depth
 const ARM=2.1,HANDR=.42,GRAZE=.75,DIVE=3.8; // feet: arm length, catch radius around the hand, fingertip graze, longest dive
@@ -117,7 +117,7 @@ function step0(s,d){
   const p=s.p,v=s.v,y0=p[1];s.ev=null;s.t+=d;
   if(s.set!==null){ // staying on the table, unless it slides off the edge
     s.set+=d;const q=Math.exp(-2.4*d);v[0]*=q;v[2]*=q;p[0]+=v[0]*d;p[2]+=v[2]*d;
-    for(const c of CUPS){const x=p[0]-c[0],z=p[2]-c[1],m=Math.hypot(x,z)||.01,w=CR*(s.big&&c[1]*s.dir>0?POTW:1)+R;if(m<w){p[0]=c[0]+x/m*w;p[2]=c[1]+z/m*w;v[0]*=.3;v[2]*=.3}}
+    for(const c of CUPS){const x=p[0]-c[0],z=p[2]-c[1],m=Math.hypot(x,z)||.01,w=CR*(s.big&&c[1]*s.dir>0?s.lv8?TOPW:POTW:1)+R;if(m<w){p[0]=c[0]+x/m*w;p[2]=c[1]+z/m*w;v[0]*=.3;v[2]*=.3}}
     if(Math.abs(p[0])>HX||Math.abs(p[2])>HZ)s.set=null;else if(s.set>=SETTLE)s.done='table';
     return}
   if(s.t>6){s.face=s.face||1+Math.floor(rnd(s)*6);s.done=Math.abs(p[0])<HX&&Math.abs(p[2])<HZ?'table':'floor';return} // no throw lasts this long
@@ -128,12 +128,12 @@ function step0(s,d){
     else if(p[1]>lo&&p[1]<T+R&&y0<T+R){if(Math.abs(oz)>=HZ){p[2]=oz;v[2]*=-.4}else if(Math.abs(ox)>=HX){p[0]=ox;v[0]*=-.4}}
   }
   for(let i=0;i<4;i++){
-    const dx=p[0]-CUPS[i][0],dz=p[2]-CUPS[i][1],q=Math.hypot(dx,dz)||.001,pot=s.big&&CUPS[i][1]*s.dir>0,cr=CR*(pot?POTW:1),top=T+CH*(pot?POTH:1);
+    const dx=p[0]-CUPS[i][0],dz=p[2]-CUPS[i][1],q=Math.hypot(dx,dz)||.001,pot=s.big&&CUPS[i][1]*s.dir>0,cr=CR*(pot?s.lv8?TOPW:POTW:1),top=T+CH*(pot?POTH:1);
     if(q>cr+R||p[1]>top+R||p[1]<T)continue;
     if(s.tip===i)continue;
     const mine=CUPS[i][1]*s.dir>0,pow=Math.hypot(...v);
     if(!s.first){s.first='cup';s.ok=mine}
-    if(y0>=top&&v[1]<0&&q<cr*(pot?POTIN:.86)){s.done='sink';s.cup=i;s.ev='sink';return}
+    if(y0>=top&&v[1]<0&&q<cr*(pot?s.lv8?TOPIN:POTIN:.86)){s.done='sink';s.cup=i;s.ev='sink';return}
     const tipped=rnd(s)<.3&&pow>13;s.hit={i,x:-dx/q,z:-dz/q,pow,tipped};if(tipped)s.tip=i;
     const nx=dx/q,nz=dz/q;
     p[0]=CUPS[i][0]+nx*(cr+R+.01);p[2]=CUPS[i][1]+nz*(cr+R+.01);
@@ -149,7 +149,7 @@ function step0(s,d){
       // Spin (eng) decides which way it breaks; a good run-up (rq) makes it come off harder.
       const k=rnd(s),flip=rnd(s)<.5?-1:1,e=s.eng,side=Math.abs(e)>.2?Math.sign(e):flip,calm=1-.6*Math.abs(e);v[1]=hit*(.36+.26*rnd(s));
       if(s.tame){v[1]=hit*.52;v[0]*=.5;v[2]*=.8}
-      else if(s.fire){v[1]=hit*(.42+.12*rnd(s));v[0]+=side*2.5*rnd(s);v[2]*=HOT} // arcade fireball
+      else if(s.fire){v[1]=hit*(.42+.12*rnd(s));v[0]+=side*2.5*rnd(s);v[2]*=s.lv8?TOPHOT:HOT} // arcade fireball
       else if(k<s.kick){v[0]+=side*(3.8+3.2*rnd(s));v[2]*=.4+.5*rnd(s);s.shot=true}
       else if(k<s.kick+.2){ // skids: hardly any bounce, and it leaves much faster than it landed
         s.skid=s.shot=true;v[1]=hit*(.1+.1*rnd(s));v[2]*=1.9+.8*rnd(s);v[0]=v[0]*1.4+side*4*rnd(s);s.spin=[34*s.dir,side*30,20]}
@@ -448,7 +448,7 @@ const pots=CUPS.map(([,z],i)=>{const g=new THREE.Group(),r=CR*POTW,t=CH*POTH,ste
  add(new THREE.CylinderGeometry(r,r*.97,t,28,1,true),steel,0,t/2,0,g);add(cyl(r*.96,r*.96,.03,28),dark,0,.02,0,g);
  add(new THREE.CylinderGeometry(r*1.012,r*.995,t*.2,28,1,true),team,0,t*.45,0,g);const e=add(new THREE.TorusGeometry(r,.03,8,30),edge,0,t,0,g);e.rotation.x=Math.PI/2;
  for(const s of[-1,1]){const k=add(new THREE.TorusGeometry(.12,.032,8,16),dark,s*(r+.03),t*.76,0,g);k.rotation.x=Math.PI/2;k.scale.set(.85,1.15,1)}
- return{g,water:add(cyl(r*.95,r*.95,.02,28),mat('#a9dcec'),0,t,0,g)}});
+ return{g,steel,plain:steel.color.clone(),iron:new THREE.Color('#4a5157').convertSRGBToLinear(),water:add(cyl(r*.95,r*.95,.02,28),mat('#a9dcec'),0,t,0,g)}});
 cups.forEach(c=>c.userData={j:0,tx:0,tz:0,vx:0,vz:0,tip:0,goal:0,dx:0,dz:1,lvl:1,pot:0,cup:c.children.filter(m=>m.isMesh),water:c.children[1]});
 const drops=Array.from({length:46},()=>{const m=new THREE.Mesh(sph(.05,6),mat('#c4e8f3'));m.visible=false;m.userData={v:[0,0,0],t:0};scene.add(m);return m});let dropI=0;
 function splash(x,y,z,n,up){for(let i=0;i<n;i++){const m=drops[dropI++%drops.length],a=Math.random()*6.28,q=Math.random()*up*.38;m.position.set(x,y,z);m.scale.setScalar(.6+Math.random()*.9);m.userData={v:[Math.cos(a)*q,up*(.55+Math.random()*.6),Math.sin(a)*q],t:1.4};m.visible=true}}
@@ -456,11 +456,11 @@ function knock(h){const u=cups[h.i].userData,c=CUPS[h.i],f=Math.min(1,h.pow/22);
 function plunk(i){const u=cups[i].userData,c=CUPS[i];u.j=1;u.lvl=.6;splash(c[0],T+CH*tall(u),c[1],26,10)}
 function moveCups(dt){cups.forEach((c,i)=>{const u=c.userData,n=Math.max(1,Math.ceil(dt*120)),h=dt/n;
   for(let k=0;k<n;k++){u.vx+=(-240*u.tx-9*u.vx)*h;u.vz+=(-240*u.tz-9*u.vz)*h;u.tx+=u.vx*h;u.tz+=u.vz*h}
-  u.pot+=((isPot(i)?1:0)-u.pot)*(1-Math.exp(-dt*10));{const P=pots[i],on=u.pot>.35;P.g.visible=on;for(const m of u.cup)m.visible=!on;if(on)P.g.scale.setScalar(.55+.45*u.pot)}
+  u.pot+=((isPot(i)?1:0)-u.pot)*(1-Math.exp(-dt*10));{const P=pots[i],on=u.pot>.35;P.g.visible=on;for(const m of u.cup)m.visible=!on;if(on){const k=.55+.45*u.pot,w=k*(maxed?TOPW/POTW:1);P.g.scale.set(w,k,w);P.steel.color.copy(maxed?P.iron:P.plain)}}
   u.tip+=(u.goal-u.tip)*(1-Math.exp(-dt*(u.goal?11:6)));if(u.j>0)u.j=Math.max(0,u.j-dt*1.4);
   const ax=u.tx+u.dx*u.tip*1.5,az=u.tz+u.dz*u.tip*1.5,m=Math.hypot(ax,az);
   c.quaternion.setFromAxisAngle(m>.0005?new V(az/m,0,-ax/m):new V(1,0,0),Math.min(1.55,m));
-  c.position.set(CUPS[i][0],T+Math.sin(Math.min(1.55,m))*CR*(1+(POTW-1)*u.pot)*.9+Math.abs(Math.sin(u.j*9))*u.j*.3,CUPS[i][1]);
+  c.position.set(CUPS[i][0],T+Math.sin(Math.min(1.55,m))*CR*(1+((maxed?TOPW:POTW)-1)*u.pot)*.9+Math.abs(Math.sin(u.j*9))*u.j*.3,CUPS[i][1]);
   const full=u.lvl*(1-u.tip);u.water.visible=full>.08&&u.pot<=.35;{const w=pots[i].water;w.visible=full>.08;w.position.y=.08+(CH*POTH-.12)*full}u.water.position.y=.1+(CH-.1)*full;u.water.scale.setScalar(.8+.2*full);
   puddles[i].material.opacity+=((u.goal?.75:0)-puddles[i].material.opacity)*(1-Math.exp(-dt*5));puddles[i].visible=puddles[i].material.opacity>.02;puddles[i].position.set(CUPS[i][0]+u.dx*.75,T+.008,CUPS[i][1]+u.dz*.5)});
   for(const m of drops)if(m.visible){const u=m.userData;u.t-=dt;u.v[1]-=G*dt;m.position.x+=u.v[0]*dt;m.position.y+=u.v[1]*dt;m.position.z+=u.v[2]*dt;const on=Math.abs(m.position.x)<HX&&Math.abs(m.position.z)<HZ;if(u.t<0||m.position.y<(on?T:0))m.visible=false}}
@@ -504,8 +504,8 @@ let heat=0;const hot3=()=>heat>=3&&!arc;
 const POW={fire:{n:'Fireball',toss:true,us:'Your toss comes off the table fast',foe:'Back up, it comes off fast'},big:{n:'Big pots',toss:true,us:'Their cups are pots now. Sink one',foe:'Your cups are pots now. Guard them'},
   slow:{n:'Slow‑mo',toss:false,us:'Time slows when it bounces',foe:'They get more time to catch it'},hands:{n:'Big hands',toss:false,us:'Much easier to catch',foe:'They catch almost anything they reach'}};
 const FULL=3,SLOW=.45,MITT=3,FAST=1.5; // plays to fill the bar, speed of time in slow-mo, how much wider a big hand catches, how much faster you run while time is slow
-let arc=false,act={us:null,foe:null},bag={us:[],foe:[]},juice={us:0,foe:0},foePow=null; // act: used on this toss. bag: held for later
-const slowK=()=>arc&&!rp&&st==='fly'&&S&&S.first&&!S.done&&(turn?act.us:act.foe)==='slow'?SLOW:1;
+let arc=false,maxed=false,wantTop=false,act={us:null,foe:null},bag={us:[],foe:[]},juice={us:0,foe:0},foePow=null; // act: used on this toss. bag: held for later
+const slowK=()=>arc&&!rp&&st==='fly'&&S&&S.first&&!S.done&&(turn?act.us:act.foe)==='slow'&&!((S.slowFor||0)>(maxed?2:1.2))?SLOW:1; // slow-mo lasts 1.2 seconds, 2 at level 8
 const isPot=i=>arc&&(CUPS[i][1]<0?act.us:act.foe)==='big',burning=()=>arc&&!rp&&(S?!!S.fire&&!S.done:!!heldBy&&st!=='rest'&&(turn?act.foe:act.us)==='fire');
 const held=(who,toss)=>bag[who].find(k=>POW[k].toss===toss);
 function fill(who){ // a full bar turns into the kind you are missing
@@ -517,7 +517,7 @@ const usable=k=>!!k&&arc&&!act.us&&!paused&&!rp&&(POW[k].toss?yours&&!turn&&st==
 function usePow(k){if(!bag.us.includes(k)||!usable(k))return;spend('us',k);if(vs)send({k:'pow',seq,p:k})}
 function spend(who,k){act[who]=k;bag[who]=bag[who].filter(q=>q!==k);fill(who);const p=POW[k];call((who==='us'?'':foes()+': ')+p.n,p[who],1500);play(k==='fire'?'kick':'cup',.8,k==='slow'?.55:k==='fire'?.7:1.3);if(who==='us')buzz(25)}
 const heedPow=()=>{if(foePow&&foePow.seq===seq){const k=foePow.p;foePow=null;if(!act.foe)spend('foe',k)}}; // theirs arrives before or after this phone reaches the same toss
-function arcade(){act={us:null,foe:null};foePow=null;for(const w of['us','foe']){juice[w]=0;bag[w]=[]}if(!arc)return;
+function arcade(){if(!vs)maxed=wantTop;act={us:null,foe:null};foePow=null;for(const w of['us','foe']){juice[w]=0;bag[w]=[]}if(!arc)return;
   for(const w of['us','foe']){if(vs&&w==='foe')continue;bag[w]=[Object.keys(POW)[Math.floor(Math.random()*4)]]}} // everyone starts with one, so the first tosses already have something in them
 const showHeat=()=>{$('heat').className=hot3()?'hot':'';[...$('heat').children].forEach((e,i)=>e.className=i<heat?'on':'')};
 const heatUp=()=>{if(mode==='learn'||arc)return;heat=Math.min(5,heat+1);showHeat();if(heat===3)$('c2').textContent+='. Heating up!';if(heat===5)$('c2').textContent+='. On fire!'};
@@ -631,7 +631,7 @@ const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/.75;
 function handPos(){return palm(...heldBy).toArray()}
 function launch(land,h,jump,eng=0,rq=0){const p=heldBy[0],a=p.arms[heldBy[1]],f=palm(p,heldBy[1]).toArray();
   S=toss(f,land,Math.max(h,f[1]+.6),turn?1:-1);S.by=p;S.wind=wind;S.jump=!!jump;if(p!==ctl){rq=jump?.8:.1;eng=mode!=='learn'&&Math.random()<(turn?BOT[level].spin:.4)?(Math.random()<.5?-1:1)*(.4+.6*Math.random()):0}
-  if(arc){const k=turn?act.foe:act.us;S.fire=k==='fire';S.big=k==='big'}
+  if(arc){const k=turn?act.foe:act.us;S.fire=k==='fire';S.big=k==='big';S.lv8=maxed}
   S.eng=eng;S.rq=rq;S.kick=.16+.2*rq;S.spin=[9-4*Math.abs(eng),eng*30,4];
   // The spin bends the path but still lands on the aimed spot. Bots also allow for the breeze.
   {const t=Math.sqrt(2*(S.h-f[1])/G)+Math.sqrt(2*(S.h-T-R)/G);S.v[0]-=(eng*CURL+(p!==ctl?wind:0))*t/2}
@@ -687,7 +687,7 @@ function grab(x,y,sure){
   for(let t=1/120;t<.75;t+=1/120){step(c,1/120);if(c.done)break;if(t<.07||c.p[1]<.2||!past(c.p)||ahead(c.p)<-.4)continue;
     const cr=p.dv?0:Math.max(0,Math.min(1.1,3.3-c.p[1])),D=Math.hypot(c.p[0]-p.x,c.p[2]-p.z);
     const far=sh?sh.distanceTo(new V(...c.p)):Math.hypot(D,c.p[1]-3.98+cr);
-    if(far<ARM+(mitt?1.1:.1)&&(!hit||t<.4)){hit={t,w:[...c.p],cr,dive:false};break}
+    if(far<ARM+(mitt?maxed?1.3:1.1:.1)&&(!hit||t<.4)){hit={t,w:[...c.p],cr,dive:false};break}
     if(!hit&&!p.dv&&D<DIVE&&t>.18&&D-ARM*.9<10*t)hit={t,w:[...c.p],cr:0,dive:true}}
   if(!sure&&(!hit||hit.dive)){pend={x,y,t:.09};return}
   const none=!hit;if(none){const e=copy(S);for(let i=0;i<60&&!e.done;i++)step(e,1/240);hit={t:.25,w:[...e.p],cr:.4,dive:!p.dv}}
@@ -752,7 +752,7 @@ function feel(dt,was){ // is the hand on the die?
   const p=ctl,G=p.grab;if(!G)return;
   if(S&&!S.done&&st==='fly'&&turn&&was&&G.t>G.T*.45&&past(S.p)){
     const h=p.g.localToWorld(handAt(p,G)),a=new V(...was),b=new V(...S.p),d=new THREE.Line3(a,b).closestPointToPoint(h,true,new V()).distanceTo(h);
-    if(d<HANDR*(arc&&act.us==='hands'?MITT:hot3()?1.15:1)){caught(p,true);return}
+    if(d<HANDR*(arc&&act.us==='hands'?MITT*(maxed?1.1:1):hot3()?1.15:1)){caught(p,true);return}
     if(d>G.last&&G.last<GRAZE&&!tries){tries++;plan=null;S.touch=p;S.v[1]=8+Math.random()*3;S.v[0]=S.v[0]*.25+(Math.random()-.5)*4;S.v[2]=S.v[2]*.2+(Math.random()-.5)*2;p.grab=null;p.crT=0;rest(p);if(vs)bump('bobble');play('catch',.45,1.3);call('Bobbled!','Still alive',600);return}
     G.last=d}
   if(G.t>G.T+.16){p.grab=null;p.crT=0;rest(p);lock=.08;if(S&&!S.done&&st==='fly'){S.why=whyOf(G);call(G.far?'Too far':'Missed',S.why,800)}}
@@ -852,7 +852,7 @@ const later=f=>{if(!LAG){f();return}const now=performance.now();due=Math.max(due
 const send=m=>club&&club.host?hostIn(club.seat,m):later(()=>{if(conn&&conn.open)conn.send(m)});
 const quick=m=>club&&club.host?hostIn(club.seat,m):later(()=>{if(fast&&fast.readyState==='open')fast.send(JSON.stringify(m))});
 const foe=i=>bots[1-i];
-const SENT=['p','v','dir','h','wind','eng','rq','tip','kick','spin','seed','first','ok','cup','done','t','hits','set','face','skid','shot','jump','fire','big'];
+const SENT=['p','v','dir','h','wind','eng','rq','tip','kick','spin','seed','first','ok','cup','done','t','hits','set','face','skid','shot','jump','fire','big','lv8'];
 function pack(){const c=copy(S),o={touch:S.touch?1+Math.max(0,us.indexOf(S.touch)):0,kicked:S.kicked?1+Math.max(0,us.indexOf(S.kicked)):0};if(c.mir)flip(c);for(const f of SENT)if(c[f]!==undefined)o[f]=c[f];return o}
 const unpack=o=>{const by=n=>n?turn?us[n-1]:foe(n-1):null;Object.assign(S,o,{touch:by(o.touch),kicked:by(o.kicked),stay:undefined,hit:null});if(S.mir)flip(S)}; // touch, kicked: which defender, counted from 1
 const bump=how=>{const was=S.ver||'';if(four())S.ver=club.seat+':'+ ++club.n;send({k:'bump',seq,t:S.t,how,s:pack(),base:was,ver:S.ver})};
@@ -894,7 +894,7 @@ function onMsg(m){if(!m||!conn&&!club)return;heard=performance.now();
   if(m.k==='q'){const v=performance.now()-m.t;pings.push(v);all.push(v);if(pings.length>9)pings.shift();$('ping').textContent='Connection: '+Math.round(rtt())+' ms';return}
   if(m.k==='hi'){if(m.v!==1)drop('The two phones have different versions','Refresh the page on both, then try again.');else if(role==='host'&&!vs)vsStart(0);return}
   if(club&&clubMsg(m))return;
-  if(m.k==='start'){arc=!!m.arc;vsBegin(m.home,m.cast);return}
+  if(m.k==='start'){arc=!!m.arc;maxed=!!m.top;vsBegin(m.home,m.cast);return}
   if(m.k==='bye'){drop('They left','The other player left the match.');return}
   if(m.k==='full'){drop('That match is full','Two people are already playing with that code.');return}
   if(!vs)return;
@@ -916,7 +916,7 @@ function onMsg(m){if(!m||!conn&&!club)return;heard=performance.now();
   if(m.k==='grab'){const arm=A(m.arm);freeHand(p,arm);p.grab={arm,t:0,T:m.T,from:palm(p,arm),to:new V(...turned(m.to)),last:9};p.crT=m.cr;return}
   if(m.k==='dive'){p.x=F*m.x;p.z=F*m.z;dive(p,turned(m.w),m.t);return}
   if(m.k==='swingleg'){p.x=F*m.x;p.z=F*m.z;swing(p,turned(m.w),m.T);p.kick.vx=F*m.vx;p.kick.vz=F*m.vz}}
-const vsStart=h=>{const cast=shuffle();arc=isA(code);send({k:'start',arc,home:1-h,cast:[...cast].reverse()});vsBegin(h,cast)}; // the other phone sees the table turned around
+const vsStart=h=>{const cast=shuffle();arc=isA(code);maxed=wantTop;send({k:'start',arc,top:maxed,home:1-h,cast:[...cast].reverse()});vsBegin(h,cast)}; // the other phone sees the table turned around
 function vsBegin(h,cast){meet_();vs={over:false};seq=foeSet=mSeen=0;foeBid=foeAim=foeSum=null;evq=[];log=[];all=[];told=false;for(const p of bots){p.net=null;p.x=p.hx;p.z=p.hz}
   awake();$('ping').hidden=false;if(document.activeElement)document.activeElement.blur();begin('match',11,h,cast)}
 const awake=()=>{if(vs&&!document.hidden&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})};document.addEventListener('visibilitychange',awake); // the screen stays on through a match
@@ -1123,6 +1123,9 @@ chatReset();
 /* ---------- arcade on screen ---------- */
 const ICON={fire:'<path fill="#ff7a1f" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 1-5 1-9z"/>',big:'<path fill="#b9c2c9" d="M5 8h14v10a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18z"/><path fill="#d8321f" d="M5 12h14v3H5z"/><path d="M5 10H2.5v3H5M19 10h2.5v3H19"/><ellipse cx="12" cy="8" rx="7" ry="2.2" fill="#a9dcec"/>',
   slow:'<circle cx="12" cy="13" r="8.5" fill="#a9dcec"/><path d="M12 8v5l3.5 2M9.5 2h5"/>',hands:'<path fill="#ffb27a" d="M6 21v-6l-3-4 2-1 2.5 2.5V4.500h2.600V10h.6V3h2.600v7h.6V4.500h2.600V11h.6V7H20v8l-2 6z"/>'};
+// The test switch between level 1 and level 8 power-ups. It counts for both sides. In a 1v1 the host's switch counts, from the next match.
+const showTop=()=>{document.querySelectorAll('.lvB').forEach(b=>b.innerHTML=`Power-ups at level ${wantTop?8:1} &nbsp;<u>Try level ${wantTop?1:8}</u>`);$('topB').setAttribute('aria-pressed',wantTop)};
+const flipTop=()=>{wantTop=!wantTop;if(!vs)maxed=wantTop;setFlag('die-top',wantTop);showTop();noise.tick()};wantTop=flag('die-top');showTop();document.querySelectorAll('.lvB,#topB').forEach(b=>b.onclick=flipTop);
 let powKey='';function arcDraw(){const on=arc&&st!=='menu';$('pips').hidden=$('pows').hidden=!on;if(!on){powKey='';return}
   const show=[true,false].map(t=>act.us&&POW[act.us].toss===t?[act.us,'used']:held('us',t)?[held('us',t),usable(held('us',t))?'go':'']:null).filter(Boolean),key=JSON.stringify([show,juice.us]);if(key===powKey)return;powKey=key;
   [...$('pips').children].forEach((e,i)=>e.className=i<juice.us?'on':'');$('pips').setAttribute('aria-label',`${juice.us} of ${FULL} to your next power-up`);
@@ -1134,10 +1137,10 @@ const mitts=[...us,...bots].map((p,n)=>p.arms.map(m=>{const g=new THREE.Group(),
   for(let i=0;i<4;i++)add(cyl(.075,.085,.4,10),c,-.21+i*.14,.45+(i===1||i===2?.05:0),0,g),add(sph(.076,8),c,-.21+i*.14,.65+(i===1||i===2?.05:0),0,g);
   const t=add(cyl(.075,.09,.34,10),c,-m.s*.36,.14,0,g);t.rotation.z=m.s*.9;g.visible=false;g.scale.setScalar(.01);scene.add(g);return{g,c,z:0}}));
 const mX=new V(),mY=new V(),mZ=new V(),mM=new THREE.Matrix4(),mQ=new THREE.Quaternion();
-function arcScene(){glow.visible=burning();if(glow.visible){glow.position.copy(die.position);glow.position.y+=.06;glow.scale.setScalar(die.scale.x*(1+.18*Math.sin(clock2*31)+.1*Math.sin(clock2*47)))}
+function arcScene(){glow.visible=burning();if(glow.visible){glow.position.copy(die.position);glow.position.y+=.06;glow.scale.setScalar(die.scale.x*(maxed?1.8:1)*(1+.18*Math.sin(clock2*31)+.1*Math.sin(clock2*47)))}
   [...us,...bots].forEach((p,n)=>p.arms.forEach((m,a)=>{const k=mitts[n][a],on=arc&&st!=='menu'&&(n<2?act.us:act.foe)==='hands';k.z+=((on?1:0)-k.z)*.2;k.g.visible=k.z>.03;if(!k.g.visible)return;
     m.h.getWorldPosition(k.g.position);p.g.getWorldQuaternion(mQ);mY.copy(m.pf).applyQuaternion(mQ).normalize();mZ.copy(m.pn).applyQuaternion(mQ);mX.crossVectors(mY,mZ);if(mX.lengthSq()<.01)mX.set(1,0,0);mX.normalize();mZ.crossVectors(mX,mY);
-    k.g.quaternion.setFromRotationMatrix(mM.makeBasis(mX,mY,mZ));k.g.scale.setScalar(1.6*k.z);k.c.transparent=p.fade<1;k.c.opacity=p.fade}))}
+    k.g.quaternion.setFromRotationMatrix(mM.makeBasis(mX,mY,mZ));k.g.scale.setScalar((maxed?2.1:1.6)*k.z);k.c.transparent=p.fade<1;k.c.opacity=p.fade}))}
 let viewT=0;press($('viewB'),()=>{farView=!farView;try{localStorage.setItem('die-view',farView?'far':'close')}catch(e){}
   $('viewT').textContent=farView?'Far view':'Close view';$('viewT').classList.add('on');clearTimeout(viewT);viewT=setTimeout(()=>$('viewT').classList.remove('on'),1400);note('view',{to:farView?'far':'close'})});
 
@@ -1152,7 +1155,7 @@ function overlay(){chatDraw();arcDraw();
   c2.setTransform(D,0,0,D,0,0);c2.clearRect(0,0,W,H);
   if(slowK()<1){c2.fillStyle='rgba(40,96,200,.2)';c2.fillRect(0,0,W,H)}
   const flame=S&&S.fire&&!rp;
-  if((S||rp)&&trail.length>1){c2.lineCap='round';for(let i=1;i<trail.length;i++){if(rp&&cam.position.distanceTo(new V(...trail[i]))<4.5)continue;const a=scr(trail[i-1]),b=scr(trail[i]);c2.strokeStyle=flame?`rgba(255,${60+Math.round(i/trail.length*130)},20,${i/trail.length*.9})`:`rgba(255,255,255,${i/trail.length*.75})`;c2.lineWidth=(1+i/trail.length*5)*(flame?2:1);c2.beginPath();c2.moveTo(a.x,a.y);c2.lineTo(b.x,b.y);c2.stroke()}}
+  if((S||rp)&&trail.length>1){c2.lineCap='round';for(let i=1;i<trail.length;i++){if(rp&&cam.position.distanceTo(new V(...trail[i]))<4.5)continue;const a=scr(trail[i-1]),b=scr(trail[i]);c2.strokeStyle=flame?`rgba(255,${60+Math.round(i/trail.length*130)},20,${i/trail.length*.9})`:`rgba(255,255,255,${i/trail.length*.75})`;c2.lineWidth=(1+i/trail.length*5)*(flame?maxed?3.2:2:1);c2.beginPath();c2.moveTo(a.x,a.y);c2.lineTo(b.x,b.y);c2.stroke()}}
   for(const b of bubs){const v=new V(b.p.x,6+b.p.y,b.p.z).project(cam),beh=v.z>1;let x=(beh?-v.x:v.x)*W/2+W/2,y=beh?H*.55:(1-v.y)/2*H;c2.font='700 17px Karla,system-ui,sans-serif';const w=c2.measureText(b.text).width+22,q=Math.min(1,b.t*5);
     x=Math.max(w/2+8,Math.min(W-w/2-8,x));y=Math.max(150,Math.min(H-150,y-12));c2.globalAlpha=q;c2.fillStyle=b.p===ctl?'#d8321f':'#fff8ea';c2.strokeStyle='#2b1a12';c2.lineWidth=2.5;c2.beginPath();
     const X=x-w/2,Y=y-32,R=10;c2.moveTo(X+R,Y);c2.arcTo(X+w,Y,X+w,Y+32,R);c2.arcTo(X+w,Y+32,X,Y+32,R);c2.lineTo(x+7,Y+32);c2.lineTo(x,Y+41);c2.lineTo(x-7,Y+32);c2.arcTo(X,Y+32,X,Y,R);c2.arcTo(X,Y,X+w,Y,R);c2.closePath();c2.fill();c2.stroke();
@@ -1167,7 +1170,7 @@ function overlay(){chatDraw();arcDraw();
     c2.fillStyle=joy?'#d8321f':'#fff8ea';c2.beginPath();c2.arc(c.x+x*c.r*.62,c.y+y*c.r*.62,25,0,7);c2.fill();c2.stroke();c2.globalAlpha=1;
     if(!joy&&teachJoy()){const u=clock2*.9%1;c2.globalAlpha=1-u;c2.beginPath();c2.arc(c.x,c.y,c.r+u*22,0,7);c2.stroke();c2.globalAlpha=1;c2.font='700 17px Karla,system-ui,sans-serif';c2.textAlign='center';c2.textBaseline='bottom';c2.lineWidth=4;c2.lineJoin='round';c2.strokeStyle='#2b1a12';c2.fillStyle='#fff';const X=Math.max(66,Math.min(W-66,c.x));c2.strokeText('Put thumb here',X,c.y-c.r-26);c2.fillText('Put thumb here',X,c.y-c.r-26)}}
 }
-function tick(dt){clock2+=dt;dt*=slowK();
+function tick(dt){clock2+=dt;{const k=slowK();if(k<1)S.slowFor=(S.slowFor||0)+dt;dt*=k}
   if(rp){playReplay(dt);return}
   if(lock>0)lock-=dt;if(tapAt&&(tapAt.t-=dt)<=0)tapAt=null;const was=S&&[...S.p];
   if(st!=='menu')control(dt);if(vs)vsTick(dt);
@@ -1311,7 +1314,7 @@ const q=Math.max(0,Math.min(1,1-(rp.end-rp.at)/.6)),e=q*q*(3-2*q); // wide from 
 }
 let last=0;const loop=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!paused)tick(mode==='learn'&&turn&&S&&S.first&&!S.done?dt*.55:dt);draw(dt);if(vs)vsSend(dt);requestAnimationFrame(loop)};
 const start=d=>{if(d&&d.mode&&d.mode!=='learn'&&d.st!=='menu'){mode=d.mode;leg=d.leg||0;goal=d.goal||11;sets=d.sets||1;me=d.me;them=d.them;turn=d.turn;stats=d.stats;$('menu').hidden=true;next()}else paint();requestAnimationFrame(loop)};
-window.dieGame={get arc(){return{on:arc,act,bag,juice}},usePow,get ears(){return{heard:plays,on:Object.keys(on),tune,music,sfx,state:ac&&ac.state,bufs:Object.keys(bufs)}},recast:o=>recast(o),get vs(){return vs&&{...vs,seq,foeSet,log,rtt:rtt(),peak:pings.length?Math.max(...pings):0,route}},SW,setLevel,GD,WIDE,CTL,toss,step,copy,meet,past,CAM,cam,us,bots,CUPS,get s(){return{st,turn,leg,me,them,stats,S,W,H,ctl,lock,bid,heldBy,rp,sets,goal,both,heat,bubs,step5,mode,level,cups,first,die2,joy,far:farView}},scr};
+window.dieGame={get arc(){return{on:arc,act,bag,juice,maxed}},usePow,get ears(){return{heard:plays,on:Object.keys(on),tune,music,sfx,state:ac&&ac.state,bufs:Object.keys(bufs)}},recast:o=>recast(o),get vs(){return vs&&{...vs,seq,foeSet,log,rtt:rtt(),peak:pings.length?Math.max(...pings):0,route}},SW,setLevel,GD,WIDE,CTL,toss,step,copy,meet,past,CAM,cam,us,bots,CUPS,get s(){return{st,turn,leg,me,them,stats,S,W,H,ctl,lock,bid,heldBy,rp,sets,goal,both,heat,bubs,step5,mode,level,cups,first,die2,joy,far:farView}},scr};
 const hot=window.claude&&window.claude.hot;
 hot&&hot.snapshot&&hot.snapshot(()=>({mode,me,them,turn,leg,goal,sets,stats,st}));
 hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});

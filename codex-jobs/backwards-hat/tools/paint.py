@@ -2,6 +2,7 @@ import numpy as np,cv2
 from PIL import Image
 from scipy.ndimage import distance_transform_edt as edt,binary_erosion as er
 from masks import lab
+from even import even
 import json;VW=json.load(open('../views.json'))
 d=np.load('maps.npz');pos,nor,pid=d['pos'],d['nor'],d['pid'];T=pid.shape[0]
 X=pos[...,0];Y=VW['ground']-pos[...,2];Z=-pos[...,1];n=nor/np.maximum(np.linalg.norm(nor,axis=2,keepdims=True),1e-6);nx,nz=n[...,0],-n[...,1]
@@ -12,12 +13,12 @@ V=dict(front=(X+VW['cx_front'],Y,nz),back=(VW['cx_back']-X,Y,-nz),side=(VW['z0_s
 SW={1:1.,2:1.,3:1.,4:1.,5:.0,6:.9,7:1.}
 col=np.zeros((T,T,3),'f4');W=np.zeros((T,T),'f4')
 for name,(sx,sy,f) in V.items():
-    rgb,L=lab(name)
+    raw,L=lab(name);rgb=even(raw,L,lab);gain=(rgb.astype('f4')+1)/(raw.astype('f4')+1)
     for p in range(1,8):
         i=pid==p;k=er(L==p,iterations={1:4,2:3,7:1}.get(p,8))
         if not i.any() or not k.any():continue
         # colours of this part spread outward so nothing else can bleed in
-        if HI!=1:big=np.array(Image.open(f'../views/hi/{name}.png'))[...,:3];k=cv2.resize(k.astype(np.uint8),big.shape[1::-1],interpolation=cv2.INTER_NEAREST)>0
+        if HI!=1:big=np.array(Image.open(f'../views/hi/{name}.png'))[...,:3];big=np.clip(big*cv2.resize(gain,big.shape[1::-1]),0,255).astype(np.uint8);k=cv2.resize(k.astype(np.uint8),big.shape[1::-1],interpolation=cv2.INTER_NEAREST)>0
         else:big=rgb
         ix=edt(~k,return_distances=False,return_indices=True);fill=big[ix[0],ix[1]];far=edt(~k)/HI;sm=cv2.GaussianBlur(fill,(0,0),4*HI);a=np.clip((far-1)/6,0,1)[...,None];fill=(fill*(1-a)+sm*a).astype(np.uint8)
         c=cv2.remap(fill,(sx*HI).astype('f4'),(sy*HI).astype('f4'),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype('f4')

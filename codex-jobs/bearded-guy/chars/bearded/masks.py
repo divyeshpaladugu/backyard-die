@@ -34,3 +34,13 @@ def lab(view):
 if __name__=='__main__':
     P=np.array([[255,255,255],[255,170,120],[60,90,30],[200,0,0],[255,210,0],[0,140,140],[180,90,255],[0,0,0]],np.uint8)
     Image.fromarray(np.hstack([P[lab(v)[1]] for v in('front','side','back')])).save('lab.png')
+
+def ear_contours(view):
+    # Interior limits of the helix at each row, excluding the sideburn.
+    if view=='side':
+        return [(131,201,207),(134,196,212),(139,192,215),(144,195,216),
+                (151,190,216),(157,190,214),(164,190,211),(170,191,206),
+                (175,192,200),(177,193,196)]
+    # The lit front edge of the left ear.
+    return [(133,260,260),(138,257,262),(145,256,263),(150,257,266),
+            (158,258,267),(166,260,268),(171,263,268),(174,266,268)]

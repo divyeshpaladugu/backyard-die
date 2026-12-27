@@ -102,7 +102,7 @@ else{
 const T=2.5,HX=2,HZ=4,R=.11,G=32.2,LIGHTS=10,CR=.27,CH=.62;
 const CUPS=[[-1.62,3.6],[1.62,3.6],[-1.62,-3.6],[1.62,-3.6]];
 // Random numbers live in the throw itself, so the same throw plays out the same on any phone.
-const HOW='Toss it 10 feet up onto their half. Grass is 1 point, cup then grass 2, in a cup 3. A catch stops it. Win by 2, and both teams get the same number of tosses.';
+const HOW='Toss it 10 feet up onto their half. Grass is 1 point, cup then grass 2, in a cup 3. A catch stops it. A toss that misses the table can be kicked up and caught for 1 point, 3 times a match. Win by 2, and both teams get the same number of tosses.';
 const AX=11,AZ=14; // swipe sensitivity for aim and depth
 const ARM=2.1,HANDR=.42,GRAZE=.75,DIVE=3.8; // feet: arm length, catch radius around the hand, fingertip graze, longest dive
 let wind=0;
@@ -111,7 +111,7 @@ const SETTLE=1.8,LOCK=.95; // seconds to come to rest, and how long you have to 
 const rnd=s=>{s.seed=(s.seed*16807)%2147483647;return s.seed/2147483647};
 function toss(from,land,h,dir){
   const vy=Math.sqrt(2*G*(h-from[1])),t=vy/G+Math.sqrt(2*(h-T-R)/G);
-  return{p:[...from],v:[(land[0]-from[0])/t,vy,(land[1]-from[2])/t],dir,h,wind:0,eng:0,rq:0,tip:-1,hit:null,kick:.24,spin:[9,6,4],seed:1+Math.floor(Math.random()*2e9),first:null,ok:false,cup:-1,done:null,t:0,hits:0,ev:null,set:null,face:0};
+  return{p:[...from],v:[(land[0]-from[0])/t,vy,(land[1]-from[2])/t],dir,h,wind:0,eng:0,rq:0,tip:-1,hit:null,wide:false,kicks:0,need:0,kick:.24,spin:[9,6,4],seed:1+Math.floor(Math.random()*2e9),first:null,ok:false,cup:-1,done:null,t:0,hits:0,ev:null,set:null,face:0};
 }
 function step0(s,d){
   const p=s.p,v=s.v,y0=p[1];s.ev=null;s.t+=d;
@@ -121,7 +121,7 @@ function step0(s,d){
     if(Math.abs(p[0])>HX||Math.abs(p[2])>HZ)s.set=null;else if(s.set>=SETTLE)s.done='table';
     return}
   if(s.t>6){s.face=s.face||1+Math.floor(rnd(s)*6);s.done=Math.abs(p[0])<HX&&Math.abs(p[2])<HZ?'table':'floor';return} // no throw lasts this long
-  v[1]-=G*d;if(!s.first)v[0]+=(s.wind+s.eng*CURL)*d;p[0]+=v[0]*d;p[1]+=v[1]*d;p[2]+=v[2]*d;
+  v[1]-=G*d;if(!s.first&&!s.touch)v[0]+=(s.wind+s.eng*CURL)*d;p[0]+=v[0]*d;p[1]+=v[1]*d;p[2]+=v[2]*d;
   const top=T+CH;
   if(s.touch&&Math.abs(p[0])<HX&&Math.abs(p[2])<HZ){ // a knocked die bounces off the side or underside of the table, never up through it
     const lo=T-.4,ox=p[0]-v[0]*d,oz=p[2]-v[2]*d;
@@ -133,7 +133,7 @@ function step0(s,d){
     if(q>CR+R||p[1]>top+R||p[1]<T)continue;
     if(s.tip===i)continue;
     const mine=CUPS[i][1]*s.dir>0,pow=Math.hypot(...v);
-    if(!s.first){s.first='cup';s.ok=mine}
+    if(!s.first&&!s.touch){s.first='cup';s.ok=mine;s.wide=false}
     if(y0>=top&&v[1]<0&&q<CR*.86){s.done='sink';s.cup=i;s.ev='sink';return}
     const tipped=rnd(s)<.3&&pow>13;s.hit={i,x:-dx/q,z:-dz/q,pow,tipped};if(tipped)s.tip=i;
     const nx=dx/q,nz=dz/q;
@@ -146,7 +146,7 @@ function step0(s,d){
     p[1]=T+R;if(s.touch){v[0]=v[1]=v[2]=0;s.ev='table';s.done='back';return}
     const hit=-v[1];s.ev='table';s.hits++;s.spin=[0,1,2].map(()=>(rnd(s)-.5)*44);
     // A die lands on a face, an edge or a corner. A corner shoots it sideways, a flat face skids it.
-    if(!s.first){s.first='table';s.ok=p[2]*s.dir>0;s.land=[p[0],p[2]];
+    if(!s.first){s.first='table';s.wide=false;s.ok=p[2]*s.dir>0;s.land=[p[0],p[2]];
       // Spin (eng) decides which way it breaks; a good run-up (rq) makes it come off harder.
       const k=rnd(s),flip=rnd(s)<.5?-1:1,e=s.eng,side=Math.abs(e)>.2?Math.sign(e):flip,calm=1-.6*Math.abs(e);v[1]=hit*(.36+.26*rnd(s));
       if(s.dead){v[1]=hit*.08;v[0]*=.3;v[2]*=.25}
@@ -169,9 +169,13 @@ function flip(s){for(const a of[s.p,s.v])for(const i of[0,2])a[i]=-a[i];s.dir=-s
   if(s.cup>=0)s.cup=3-s.cup;if(s.tip>=0)s.tip=3-s.tip;if(s.hit)s.hit={...s.hit,i:3-s.hit.i,x:-s.hit.x,z:-s.hit.z}}
 function step(s,d){if(!s.mir){step0(s,d);return}flip(s);step0(s,d);flip(s)}
 const copy=s=>({...s,p:[...s.p],v:[...s.v]});
+// A toss that misses the whole table (wide) can still be played: kick it up, then your other player catches it for a point.
+// need: how many kicks that takes, one more each time the team scores this way in a match. 0: they already have all MOSTK of them.
+const MOSTK=3,played=s=>!!(s.first||s.wide),fair=s=>s.first?s.ok:s.wide,short=s=>s.wide?Math.max(0,s.need-s.kicks):0; // played: past its first bounce, or never getting one. short: kicks still missing
+const misses=s=>{const c=copy(s);for(let i=0;i<900&&!c.done&&!c.first;i++)step(c,1/240);return !c.first};
 // Where a defender should meet the die: falling past chest height beyond the table.
-function meet(s){const c=copy(s);let n=0;while(!c.done&&n++<1500){step(c,1/240);if(c.first&&(Math.abs(c.p[2])>HZ+.35||Math.abs(c.p[0])>HX+.35)&&c.v[1]<0&&c.p[1]<3.4)break}return c}
-const worth=s=>s.touch&&(s.done==='sink'||s.done==='back')?(s.done==='back'&&s.cup>=0?2:1):s.done==='sink'?(s.ok?3:0):s.done==='floor'&&s.ok?(s.cup>=0?2:1):0;
+function meet(s){const c=copy(s);let n=0;while(!c.done&&n++<1500){step(c,1/240);if(played(c)&&(Math.abs(c.p[2])>HZ+.35||Math.abs(c.p[0])>HX+.35)&&c.v[1]<0&&c.p[1]<3.4)break}return c}
+const worth=s=>s.wide?0:s.touch&&(s.done==='sink'||s.done==='back')?(s.done==='back'&&s.cup>=0?2:1):s.done==='sink'?(s.ok?3:0):s.done==='floor'&&s.ok?(s.cup>=0?2:1):0;
 
 /* ---------- scene ---------- */
 const V=THREE.Vector3,scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(56,1,.1,200);
@@ -485,7 +489,8 @@ function stays(){ // will it come to rest here, or slide off the edge?
   if(S.set===null)return false;if(S.stay===undefined){const c=copy(S);for(let i=0;i<900&&!c.done&&c.set!==null;i++)step(c,1/240);S.stay=c.done==='table'}return S.stay}
 const shoulder=()=>st!=='menu';
 // Bot levels. catch: added to their catch odds, cup: how often they aim at a cup, miss: aim error, run: how often they run up, spin: how often they spin it.
-const BOT=[{catch:-.2,cup:.2,miss:1.35,run:.25,spin:.15,kick:.2},{catch:0,cup:.38,miss:1,run:.5,spin:.4,kick:.4},{catch:.1,cup:.55,miss:.72,run:.85,spin:.65,kick:.6}];
+// wide: how often they miss the whole table, save: how often they go for a kick point when you do.
+const BOT=[{wide:.12,save:.15,catch:-.2,cup:.2,miss:1.35,run:.25,spin:.15,kick:.2},{wide:.08,save:.3,catch:0,cup:.38,miss:1,run:.5,spin:.4,kick:.4},{wide:.05,save:.45,catch:.1,cup:.55,miss:.72,run:.85,spin:.65,kick:.6}];
 let level=1;try{const v=localStorage.getItem('die-bots');if(v!==null&&BOT[+v])level=+v}catch(e){}
 const lv=()=>coach?0:level; // the lesson's round is always against easy bots
 const setLevel=v=>{level=v;document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===v));try{localStorage.setItem('die-bots',v)}catch(e){}};setLevel(level);
@@ -510,11 +515,13 @@ const LESSON=[
  {k:'cups',t:'Go for the cups',p:'On the grass: 1 point\nOff a cup, then the grass: 2 points\nStays in a cup: 3 points\nTo aim, swipe toward the cup you want.',b:'Try it',need:1,hint:'Swipe toward one of the blue cups'},
  {k:'call',t:'Call the number',p:'Sometimes your toss stays on the table. Call the number it will land on before it stops. Guess it and you throw again.',b:'Try it',need:1,hint:'Swipe up. This one will stay on the table'},
  {k:'catch',t:'Catch',p:'Now they toss. Run to where the die comes off the table and tap the die to grab it.\nCatch it before the grass and they get nothing.',b:'Try it',need:2,hint:'Run to the yellow ring'},
- {k:'kick',t:'Kick save',p:'Die too low to catch? Swipe up to kick it into the air.\nThen your other player has to catch it. You get one kick.',b:'Try it',need:1,hint:'Run to the yellow ring'},
+ {k:'kick',t:'Kick save',p:'Die too low to catch? Swipe up to kick it into the air.\nThen your other player catches it, or kicks it back. Kick as many times as you need.',b:'Try it',need:1,hint:'Run to the yellow ring'},
+ {k:'free',t:'Kick point',p:'If their toss misses the whole table, you can score. Kick it up, then catch it with your other player: 1 point.\nYour second one takes 2 kicks, your third takes 3. Three is the most in a match.',b:'Try it',need:1,hint:'Run to the yellow ring'},
  {k:'round',t:'Now a real round',p:'You play both of your players. The game picks who you are, and the white ring shows you.\nBoth of yours toss, then both of theirs. A match is first to 11, win by 2.',b:'Play the round'}];
 let step5=0,coach=false,les={};const newStep=()=>{les={n:0,miss:0,kicks:0,f:{},fresh:true,tip:''}};newStep(); // coach: the real round at the end. les.f: what already happened in this toss
 const at=(...k)=>mode==='learn'&&k.includes(LESSON[step5]&&LESSON[step5].k);
 let learned=false;try{learned=localStorage.getItem('die-learned')==='1'}catch(e){}
+let fk=[0,0]; // kick points this match: yours, theirs
 let bid=0,goal=11,sets=1,rp=null,rec=[],clock=0,first=null,shift=new V();
 const over=p=>Math.abs(p[0])<=HX&&Math.abs(p[2])<=HZ;
 const canCall=()=>(mode!=='learn'||at('call'))&&st==='fly'&&S&&!turn&&S.by===ctl&&S.first&&S.ok&&!S.done&&!S.low&&S.p[1]>=T&&over(S.p)&&(S.set!==null||S.hits>1||Math.hypot(S.v[0],S.v[2])<2.6)&&!(S.set>LOCK);
@@ -578,7 +585,7 @@ let home=0; // which team tosses first in a set
 // Anonymous play counts, see track.js.
 const note=(...a)=>window.track&&window.track(...a),BOT_NAMES=['easy','normal','hard'],kind=()=>mode==='learn'?'lesson':mode==='catch'?'catch':four()?'2v2':vs?'1v1':'bots';
 function begin(m,g,t0=0,order,from){coach=m==='round';if(coach)m='match';recast(order);heat=0;showHeat();bubs=[];$('heat').hidden=m==='learn'||coach;paused=false;$('resume').hidden=true;goal=g||11;sets=1;rp=null;rec=[];sound();setTune('match');
-  mode=m;me=them=0;turn=home=t0;leg=0;S=null;heldBy=null;stats={seen:0,got:0,sink:0};markOn=false;$('menu').hidden=true;if(m==='catch')ctl.tz=8.4;if(from)({me,them,turn,leg,sets}=from);
+  mode=m;me=them=0;fk=[0,0];turn=home=t0;leg=0;S=null;heldBy=null;stats={seen:0,got:0,sink:0};markOn=false;$('menu').hidden=true;if(m==='catch')ctl.tz=8.4;if(from){({me,them,turn,leg,sets}=from);if(from.fk)fk=[...from.fk]}
   if(!coach)note(from&&from.again?'back':'start',{kind:kind(),goal:m==='match'?goal:null,bots:m==='match'&&!vs?BOT_NAMES[level]:null,view:farView?'far':'close'});showCoach();next()}
 $('play').onclick=$('play2').onclick=()=>{meet_();begin('match',len)};$('learn').onclick=$('learn2').onclick=()=>{step5=0;newStep();begin('learn')};$('prac').onclick=()=>{meet_();begin('catch')};$('skip').onclick=()=>{meet_();view('solo')};
 $('again').onclick=()=>{if(mode==='learn')$('learn').onclick();else begin(coach?'round':mode,goal)};$('quit').onclick=()=>menu();$('rulesB').onclick=()=>{const v=$('rules').hidden;$('rules').hidden=!v;$('rulesB').setAttribute('aria-expanded',v);if(v&&$('card').getBoundingClientRect().top<$('logo').getBoundingClientRect().bottom)$('logo').hidden=true};$('rules').textContent=HOW;
@@ -590,7 +597,7 @@ $('menuB').onclick=()=>{if(st!=='menu')pause($('menu').hidden)};$('resume').oncl
 const restSpot=()=>S&&S.done==='sink'?new V(CUPS[S.cup][0],T+.16+(CH-.1)*.6,CUPS[S.cup][1]):S&&S.done?new V(S.p[0],S.done==='floor'?.1:S.p[1],S.p[2]):die.position.clone();
 function next(){
   if(mode==='catch')turn=1;
-  if(mode==='learn'){leg=0;turn=at('catch','kick')?1:0;les.f={}}
+  if(mode==='learn'){leg=0;turn=at('catch','kick','free')?1:0;les.f={}}
   if(coach&&sets>1){lessonDone();return}
   const again=S&&S.dir<0&&!turn&&!leg,up=four()?whoTosses():null,got=up?up===ctl&&!leg&&(heldBy&&heldBy[0]===ctl||ctl.hold>=0)?ctl:null:turn||leg||again?null:heldBy&&us.includes(heldBy[0])?heldBy[0]:us.find(p=>p.hold>=0)||null; // your guy already holding a die throws first
   if(mode==='learn')ctl=lead=us[1];else if(!turn&&!up){if(!leg&&!again)lead=got||us[1];ctl=leg?partner(lead):lead}
@@ -619,6 +626,7 @@ const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/.75;
 function handPos(){return palm(...heldBy).toArray()}
 function launch(land,h,jump,eng=0,rq=0){const p=heldBy[0],a=p.arms[heldBy[1]],f=palm(p,heldBy[1]).toArray();
   S=toss(f,land,Math.max(h,f[1]+.6),turn?1:-1);S.by=p;S.wind=wind;S.jump=!!jump;if(p!==ctl){rq=jump?.8:.1;eng=mode!=='learn'&&Math.random()<(turn?BOT[lv()].spin:.4)?(Math.random()<.5?-1:1)*(.4+.6*Math.random()):0}
+  S.need=mode==='match'?fk[turn?0:1]<MOSTK?fk[turn?0:1]+1:0:at('free')?1:0;
   S.eng=eng;S.rq=rq;S.kick=.16+.2*rq;S.spin=[9-4*Math.abs(eng),eng*30,4];
   // The spin bends the path but still lands on the aimed spot. Bots also allow for the breeze.
   {const t=Math.sqrt(2*(S.h-f[1])/G)+Math.sqrt(2*(S.h-T-R)/G);S.v[0]-=(eng*CURL+(p!==ctl?wind:0))*t/2}
@@ -632,35 +640,38 @@ function myToss(land,h,eng){if(mode==='match'&&!coach&&fresh())try{localStorage.
   if(j){p.air=AIR;p.cr=.3;p.jx=rx*.75;p.jz=rz<0?-Math.min(-rz*.75,Math.max(1.4,(p.z-4)/AIR)):rz*.75;play('toss',.3,.8)}
   if(vs)send({k:'swing',seq,i:us.indexOf(p),arm:heldBy[1],T,jump:j,x:p.x,z:p.z,jx:p.jx,jz:p.jz})}
 function botThrow(){let l;if(Math.random()<(turn?BOT[lv()].cup:.38)){const c=CUPS[Math.random()<.5?0:1],e=.62*(turn?BOT[lv()].miss:1);l=[c[0]+gauss()*e,c[1]+gauss()*e]}else l=[gauss()*1.1,2.6+gauss()*.9];if(mode==='catch')l[0]=(Math.random()*2-1)*1.7;
-  if(mode==='learn'){launch([.9+Math.random()*.6,2.7],12,false);S.tame=true;S.eng=0;S.kick=0;return}
+  if(mode==='learn'){launch(at('free')?[2.7+Math.random()*.5,4.2]:[.9+Math.random()*.6,2.7],12,false);S.tame=true;S.eng=0;S.kick=0;return}
   if(!turn)l[1]=Math.abs(l[1]);
+  if(mode==='match'&&!coach&&turn&&Math.random()<BOT[lv()].wide){launch(Math.random()<.5?[(Math.random()<.5?-1:1)*(2.3+Math.random()*1.2),2+Math.random()*2.3]:[Math.random()*4-2,4.3+Math.random()*1.2],10.8+Math.random()*2.6,!!leap);return}
   const slip=mode==='match'&&Math.random()<.02;if(slip)l=[(Math.random()<.5?-1:1)*1.62+gauss()*.3,3.6+gauss()*.3];
   launch([Math.max(-1.9,Math.min(1.9,l[0])),Math.max(.5,Math.min(3.9,l[1]))*(turn?1:-1)*(slip?-1:1)],Math.random()<.04?9.2:10.6+Math.random()*3,!!leap)}
 function score(n,a,b){if(mode==='match'){turn?them+=n:me+=n}paint();call(a,b);finish(1.7)}
 function finish(t){open4=false;st='rest';wait=vs?Math.min(t,1.3):t;hint();after=()=>{if(mode==='learn'){grade();return}if(leg){leg=0;turn=1-turn;if(turn===home)sets++}else{leg=1;swapDice=true}next()}}
 function caught(p,byMe){let S0='';if(vs&&byMe)send({k:'got',seq,t:S.t,i:us.indexOf(p),arm:p.grab?p.grab.arm:0});
   for(const q of[...us,...bots])if(q!==p&&!q.grab)rest(q);
-  const w=[...S.p],G=p.grab,dove=!!p.dv,arm=G?G.arm:nearer(p,new V(...w)),K=S.kicked;freeHand(p,arm);heldBy=[p,arm];p.got=dove?null:{arm,t:0,at:new V(...w),how:G&&G.how||'scoop'};shift.copy(p.got?p.got.at:palm(p,arm)).sub(palm(p,arm));p.grab=null;p.crT=0;
+  const w=[...S.p],G=p.grab,dove=!!p.dv,arm=G?G.arm:nearer(p,new V(...w)),K=S.kicked,kp=S.wide&&!!K;freeHand(p,arm);heldBy=[p,arm];p.got=dove?null:{arm,t:0,at:new V(...w),how:G&&G.how||'scoop'};shift.copy(p.got?p.got.at:palm(p,arm)).sub(palm(p,arm));p.grab=null;p.crT=0;
   if(!leg){p.hold=arm;first={p,arm}}
   p.arms[arm].to.set(p.arms[arm].s*(dove?.4:.5),dove?5.6:3.75,p.face*(dove?.1:1.15));S=null;play('catch',.85);
   if(vs&&vs.four){vs.got[leg]=turn?us.indexOf(p):1-bots.indexOf(p)}
-  if(K){const mineK=K===ctl||byMe;if(four()&&turn)S0=`${byMe?nameOf(partner(ctl)):'You'} kicked it, ${byMe?'you':nameOf(p)} caught it`;if(both&&turn)S0='Kicked it with one, caught it with the other';if(turn&&mineK){stats.seen++;stats.got++}paint();call(turn?'Kick save!':foes()+' kick-saved it',turn?S0||(byMe?'He kicked it, you caught it':'You kicked it, he caught it'):'One kicked, the other caught');finish(turn&&byMe?1.1:1.6);open4=byMe&&four();if(turn&&mineK){heatUp();buzz([25,40,45])}if(byMe)les.got='kick';return}
+  if(kp&&mode==='match'){turn?me++:them++;fk[turn?0:1]++;if(vs)vs.kp=seq}
+  if(K){const mineK=K===ctl||byMe;if(four()&&turn)S0=`${byMe?nameOf(partner(ctl)):'You'} kicked it, ${byMe?'you':nameOf(p)} caught it`;if(both&&turn)S0='Kicked it with one, caught it with the other';if(turn&&mineK){stats.seen++;stats.got++}paint();if(kp){const n=fk[turn?0:1];call(turn?'Kick point!':foes()+' got a kick point',mode!=='match'?'They missed the table, so it is yours':n<MOSTK?`1 point. ${turn?'Your':'Their'} next one takes ${n+1} kicks`:`1 point. That is all ${MOSTK} for this match`)}else call(turn?'Kick save!':foes()+' kick-saved it',turn?S0||(byMe?'He kicked it, you caught it':'You kicked it, he caught it'):'One kicked, the other caught');finish(turn&&byMe?1.1:1.6);open4=byMe&&four();if(turn&&mineK){heatUp();buzz([25,40,45])}if(byMe)les.got='kick';return}
   if(byMe){stats.seen++;stats.got++;paint();call('Caught!',dove?'Full-out dive':tries?'Off the bobble':'Clean one-hander');heatUp();buzz(35);les.got='catch';finish(dove?1.25:.85);open4=four();return}
   else if(turn)call(four()?nameOf(p)+' got it':'Teammate got it',dove?'Laid out for it':four()?'':'He had that side');
   else call(foes()+' caught it',dove?'With a dive':'Try a corner, or hit a cup');finish(1.6)}
 // A tap sends your player's real hand to where the die will be. The catch only counts if the hand gets there.
 let pend=null,kq=0,touch=null;
 function grab(x,y,sure){
-  if(!sure){const q=S&&S.first&&!S.done?scr(S.p):null;if(st==='fly'&&!(q&&S.ok&&S.kicked!==ctl&&past(S.p)&&Math.hypot(q.x-x,q.y-y)<120)){pend={x,y,t:.09};return}}
+  if(!sure){const q=S&&played(S)&&!S.done?scr(S.p):null;if(st==='fly'&&!(q&&fair(S)&&!short(S)&&S.kicked!==ctl&&past(S.p)&&Math.hypot(q.x-x,q.y-y)<120)){pend={x,y,t:.09};return}}
   tapAt={x,y,t:.3};
   if(st!=='fly'||!turn||!S||S.done||lock>0||ctl.grab)return;
-  if(!S.first){ // a tap while it is still in the air is a call, so your teammate stays off it
+  if(!played(S)){ // a tap while it is still in the air is a call, so your teammate stays off it
     if(both&&mode!=='learn'){switchTo(partner(ctl),'tap');return}
     if(four()){if(!S.called){S.called=true;say(ctl,'Mine!');send({k:'mine'});noise.tick();buzz(15)}return}
     if(mode==='match'&&!S.called){S.called=true;S.claim='you';say(ctl,'Mine!');const m=partner(ctl);if(m!==S.by){m.tx=m.hx;m.tz=7.4;say(m,'Yours!',.9)}noise.tick();buzz(15)}
     else if(mode==='learn')call('Too early','Wait for it to bounce',800);return}
-  if(!S.ok)return;
-  if(S.kicked===ctl){lock=.15;call('Not yours',four()?'You kicked it, they have to catch':'You kicked it, he has to catch',700);return}
+  if(!fair(S))return;
+  if(short(S)){call('Kick it first',S.need>1?`${short(S)} more ${short(S)>1?'kicks':'kick'}, then the catch`:'Swipe up. Then the catch is worth a point',800);return}
+  if(S.kicked===ctl){lock=.15;call('Not yours',four()?'You kicked it, they have to get it':'You kicked it, he has to get it',700);return}
   if(!past(S.p)){lock=.25;call('Over the table','You can only grab it past the edge',700);return}
   const p=ctl,ahead=w=>{const q=p.g.quaternion,f=new V(0,0,p.face).applyQuaternion(q);return p.dv?1:(w[0]-p.x)*f.x+(w[2]-p.z)*f.z};
   if(ahead(S.p)<-.4){lock=.2;call('Behind you','Get back behind it',800);return}
@@ -703,34 +714,35 @@ function cross(){
   b.tx=at[0]+(b.x>at[0]?.9:-.9);b.tz=Math.max(4.7,at[2]+.5)} // he is already on his way until your thumb takes over
 const partner=p=>us.includes(p)?us[0]===p?us[1]:us[0]:bots[0]===p?bots[1]:bots[0];
 const swing=(p,w,T)=>{const c=p.g.worldToLocal(new V(...w));p.kick={t:0,T,leg:c.x>0?1:0,to:new V(...w)}};
-function boot(p,off){S.from=[p.x,p.z];const mineBoot=both&&p===ctl;if(mineBoot)switchTo(partner(p),'kick'); // off: how far from the middle of the foot, a poor kick flies wide
-  const o=partner(p),h=Math.max(8,S.p[1]+6),e=.35+off*1.3,tx=o.x+gauss()*e,tz=o.z+(p.face<0?-.5:.5)+gauss()*e,vy=Math.sqrt(2*G*(h-S.p[1])),t=vy/G+Math.sqrt(2*(h-3.2)/G);
-  S.v=[(tx-S.p[0])/t,vy,(tz-S.p[2])/t];S.kicked=S.touch=p;S.bod=9;S.skid=false;S.spin=[14,9,-11];tries=0;plan=null;play('kick',.9);if(p===ctl||mineBoot){buzz(20);les.kicks++}
+function boot(p,miss){S.from=[p.x,p.z];const mineBoot=both&&p===ctl;if(mineBoot)switchTo(partner(p),'kick'); // miss: how far from the middle of the foot, a poor kick flies wide
+  const o=partner(p),h=Math.max(8,S.p[1]+6),e=.35+miss*1.3,tx=o.x+gauss()*e,tz=o.z+(p.face<0?-.5:.5)+gauss()*e,vy=Math.sqrt(2*G*(h-S.p[1])),t=vy/G+Math.sqrt(2*(h-3.2)/G);
+  S.v=[(tx-S.p[0])/t,vy,(tz-S.p[2])/t];S.kicked=S.touch=p;S.kicks=(S.kicks||0)+1;S.aim=undefined;S.bod=9;S.skid=false;S.spin=[14,9,-11];tries=0;plan=null;play('kick',.9);if(p===ctl||mineBoot){buzz(20);les.kicks++}
   if(vs)bump('kick');
-  if(o===ctl){S.mine=true;call(mineBoot?'Good kick!':'Kicked to you!',mineBoot?'Now catch it with your other player':'Only you can catch it',1100)}
-  else{if(p===ctl){S.mine=true;call('Good kick!','Your teammate has to catch it',900)}
+  const left=short(S);
+  if(o===ctl){S.mine=true;left?call(`Kick ${S.kicks} of ${S.need}`,'Kick it again with your other player',1100):call(mineBoot?'Good kick!':'Kicked to you!',S.wide?'Catch it for a point':mineBoot?'Now catch it with your other player':'Only you can catch it',1100)}
+  else{if(p===ctl){S.mine=true;left?call(`Kick ${S.kicks} of ${S.need}`,'Your teammate has to kick it too',900):call('Good kick!',S.wide?'Your teammate can catch it for a point':'Your teammate has to catch it',900)}
     if(vs)return; // a real person on another phone goes for it
-    const m=meet(S);if(!m.done){const d=Math.hypot(o.x-m.p[0],o.z-m.p[2]);plan={who:o,t:m.t,at:[...m.p],get:d<8&&Math.random()<.76-.07*d};o.sp=11;o.tx=m.p[0]+(o.x>m.p[0]?.9:-.9);o.tz=m.p[2]+(o.face<0?.6:-.6)}}}
+    const m=meet(S);if(!m.done){const d=Math.hypot(o.x-m.p[0],o.z-m.p[2]);plan={who:o,t:m.t,at:[...m.p],get:!left&&d<8&&Math.random()<.76-.07*d};if(!plan.get&&Math.random()<(left?.75:S.wide?0:BOT[lv()].kick*.5))plan.kick=true;o.sp=11;o.tx=m.p[0]+(o.x>m.p[0]?.9:-.9);o.tz=m.p[2]+(o.face<0?.6:-.6)}}}
 const KICK=3.7; // feet: how far a lunging kick reaches
 function wantKick(){pend=null;if(les.hold){if(les.hold.k!=='kick')return;letHold()}if(st!=='fly'||!turn||!S||S.done||ctl.dv||ctl.kick)return;
-  if(S.kicked){call('One kick only',S.kicked===ctl?four()?'Your teammate has to catch it':'He has to catch it':'Catch this one',600);return}
+  if(S.kicked===ctl){call('Not yours','Your other player has to get it',600);return}
   if(ctl.grab){ctl.grab=null;ctl.crT=0;rest(ctl)}lock=0;kq=.32;tryKick(0)}
 function tryKick(dt){ // keep the swipe alive for a moment, so a slightly early one still works
-  if(kq<=0)return;const p=ctl;if(st!=='fly'||!S||S.done||S.kicked||p.dv){kq=0;return}
+  if(kq<=0)return;const p=ctl;if(st!=='fly'||!S||S.done||S.kicked===p||p.dv){kq=0;return}
   kq-=dt;let w=null,T=0;
-  if(S.first&&S.ok){const c=copy(S);for(let t=1/120;t<.3;t+=1/120){step(c,1/120);if(c.done)break;const D=Math.hypot(c.p[0]-p.x,c.p[2]-p.z);
+  if(fair(S)){const c=copy(S);for(let t=1/120;t<.3;t+=1/120){step(c,1/120);if(c.done)break;const D=Math.hypot(c.p[0]-p.x,c.p[2]-p.z);
     if(t>.06&&past(c.p)&&c.p[1]<2.3&&c.p[1]>.12&&D<KICK&&D-1.9<13*t){w=[...c.p];T=t;break}}}
   if(!w){if(kq>0)return;
-    if(!S.first||!past(S.p)){call(S.first?'Over the table':'Too early',S.first?'Kick it past the edge':'It has to bounce first',600);return}
-    if(!S.ok)return;w=[p.x+(S.p[0]>p.x?.8:-.8),.9,p.z-1.6];T=.14}
+    if(!played(S)||!past(S.p)){call(played(S)?'Over the table':'Too early',played(S)?'Kick it past the edge':'It has to bounce first',600);return}
+    if(!fair(S))return;w=[p.x+(S.p[0]>p.x?.8:-.8),.9,p.z-1.6];T=.14}
   kq=0;swing(p,w,T);p.kick.live=true;
   const x=w[0]-p.x,z=w[2]-p.z,D=Math.hypot(x,z)||1,go=Math.max(0,Math.min(D-1.7,KICK-1.7))/T;p.kick.vx=x/D*go;p.kick.vz=z/D*go;if(vs)send({k:'swingleg',i:us.indexOf(p),x:p.x,z:p.z,w,T,vx:p.kick.vx,vz:p.kick.vz})}
 addEventListener('keydown',e=>{if(e.key==='k'||e.key===' '){if(st==='fly')e.preventDefault();wantKick()}});
 function boots(){ // did a foot reach the die this frame?
   const K=ctl.kick;if(K&&K.live&&S&&!S.done&&st==='fly'&&K.t>=K.T*.75){
     const l=ctl.legs[K.leg],foot=l.localToWorld(new V(0,-2.15,0)),knee=l.localToWorld(new V(0,-1.1,0)),d=new THREE.Line3(knee,foot).closestPointToPoint(new V(...S.p),true,new V()).distanceTo(new V(...S.p));
-    if(d<.8&&!S.kicked){K.live=false;boot(ctl,d)}else if(K.t>K.T+.1){K.live=false;call('Missed the kick','',500)}}
-  if(plan&&plan.kick&&S&&!S.done&&!S.kicked&&past(S.p)&&S.v[1]<0){const p=plan.who,D=Math.hypot(S.p[0]-p.x,S.p[2]-p.z);
+    if(d<.8&&S.kicked!==ctl&&fair(S)){K.live=false;boot(ctl,d)}else if(K.t>K.T+.1){K.live=false;call('Missed the kick','',500)}}
+  if(plan&&plan.kick&&S&&!S.done&&S.kicked!==plan.who&&past(S.p)&&S.v[1]<0){const p=plan.who,D=Math.hypot(S.p[0]-p.x,S.p[2]-p.z);
     if(!p.kick&&!p.dv&&D<3.2){const c=copy(S);for(let i=0;i<16&&!c.done;i++)step(c,1/120);if(!c.done&&c.p[1]<1.7)swing(p,c.p,.13)} // start the swing early enough to see it
     if(S.p[1]<1.7&&D<2.7){if(!p.kick)swing(p,S.p,.02);boot(p,.35)}}}
 const aimed=(x,y)=>Math.abs(x)>Math.abs(y)?`Tapped too far ${x<0?'left':'right'}`:`Tapped too ${y<0?'high':'low'}`;
@@ -754,7 +766,8 @@ function resolve(){
   const n=worth(S),s=S,them_=turn,tm=!turn&&s.by!==ctl?'Your teammate. ':'';
   if(them_&&s.ok&&(s.done==='floor'||s.done==='back')&&s.mine){stats.seen++}
   const own=!s.touch&&s.done==='sink'&&CUPS[s.cup][1]*s.dir<0;
-  if(own){ // sank your own cup: a point for the other team
+  if(s.wide&&s.kicks)score(0,them_?'So close':'They missed it',(short(s)?`It needed ${s.need} kicks and a catch`:'Kicked up, but not caught')+'. No points');
+  else if(own){ // sank your own cup: a point for the other team
     if(mode==='match'){if(turn)me++;else them++}paint();call('Own cup!',turn?'1 point for you':(s.by===ctl?'':'Your teammate. ')+'1 point for them');finish(1.7)}
   else if(s.touch&&(s.done==='back'||s.done==='sink'))score(n,them_?'Back on the table':'Point!',(them_?'It came off you, so their ':'It came off them, so your ')+(n>1?n+' points':'point'));
   else if(s.done==='sink'&&s.ok){if(s.by===ctl)stats.sink++;score(3,them_?'They sank it':'Sink!',tm+'3 points')}
@@ -785,7 +798,7 @@ const advance=()=>{step5++;note('lesson_step',{step:step5,v:2});newStep();play('
 $('skipS').onclick=()=>{if(mode==='learn'&&!les.card&&step5<LESSON.length-1){step5++;newStep();next()}};
 function lessonNext(){ // a new try is set up. The first one of a step opens its card
   const L=LESSON[step5];les.got='';les.s=null;les.wait=0;bar.visible=at('watch','toss','runup');half.visible=at('watch','toss','runup');
-  if(at('catch','kick')){ctl.drv=false;ctl.tx=4.3;ctl.tz=8.3}
+  if(at('catch','kick','free')){ctl.drv=false;ctl.tx=4.3;ctl.tz=8.3}
   if(at('run'))setRing();
   const say=()=>hint(les.tip||hand(L.hint||''));say();
   if(les.fresh){les.fresh=markOn=false;hint();$('call').classList.remove('on');joy=swipe=touch=null;les.card=()=>{if(at('round')){step5=LESSON.length-1;begin('round',11)}else say()};showCoach(`${step5+1} of ${LESSON.length}`,L.t,L.p,L.b)}
@@ -805,7 +818,7 @@ function grade(){ // the toss is over: did it work, and if not, what to change
   else{good=les.got==='kick'||les.kicks>1;tip=les.got?'Nice catch. This time let it drop, then swipe up':les.kicks?'Good kick. Now tap it with your other player':'Get to the ring, let it drop, then swipe up'}
   if(good){les.miss=0;if(++les.n>=L.need){advance();return}tip=turn?'Nice. One more, a bit faster':'Nice. One more'}else les.miss++;
   les.tip=tip;next()}
-const lessonPace=()=>mode!=='learn'?1:at('watch')?.8:!turn||!S||S.done?1:at('catch')&&les.n?.8:S.first?.55:.8;
+const lessonPace=()=>mode!=='learn'?1:at('watch')?.8:!turn||!S||S.done?1:at('catch')&&les.n?.8:played(S)?.55:.8;
 // Can he get a hand, or a foot, on the die a moment from now?
 function inReach(foot){const p=ctl,c=copy(S);if(p.dv||p.grab||p.kick||!past(S.p)||!foot&&S.v[1]>0)return false;const q=scr(S.p);if(q.x<20||q.x>W-20||q.y<70||q.y>H-30)return false;
   for(let t=1/120;t<(foot?.18:.3);t+=1/120){step(c,1/120);if(c.done)return false;if(t<.09||!past(c.p))continue;const D=Math.hypot(c.p[0]-p.x,c.p[2]-p.z);
@@ -821,7 +834,8 @@ function lessonTick(dt){const f=les.f;
     return}
   if(at('call')){if(!f.call&&!bid&&S.set>.12&&canCall()){f.call=true;hold_('call','Which number will it land on? Tap one')}return}
   if(!turn)return;
-  if(!f.ring){f.ring=true;const m=meet(S);if(!m.done){ringTo.visible=true;ringTo.position.set(m.p[0],.06,Math.max(5.2,m.p[2]+.9))}hint(hand(LESSON[step5].hint))}
+  if(!f.ring&&(S.wide||!at('free'))){f.ring=true;const m=meet(S);if(!m.done){ringTo.visible=true;ringTo.position.set(m.p[0],.06,Math.max(5.2,m.p[2]+.9))}hint(hand(LESSON[step5].hint))}
+  if(at('free')&&!S.wide)return;
   if(S.kicked){ringTo.visible=false;if(!f.after&&S.kicked!==ctl&&inReach()){f.after=true;hold_('grab','Now tap the die to catch it')}return}
   if(at('catch')){if(!les.n&&!f.grab&&inReach()){f.grab=true;hold_('grab','Now! Tap the die')}else if(S.first&&past(S.p)&&!f.grab){f.grab=true;hint('Tap the die')}}
   else if(!f.kick&&inReach(true)){f.kick=true;hold_('kick','Now! Swipe up to kick it')}}
@@ -847,11 +861,11 @@ const stick=()=>({x:lefty?W-Math.min(84,W*.21):Math.min(84,W*.21),y:H-112,r:54})
 // The joystick starts wherever the running thumb lands: left, or right for a lefty. near: a touch this close to a loose die is always a catch, even on the joystick side.
 const CTL={near:70};
 const base=()=>joy?{x:joy.cx,y:joy.cy,r:54}:stick();
-const loose=()=>turn&&st==='fly'&&S&&S.first&&S.ok&&!S.done;
+const loose=()=>turn&&st==='fly'&&S&&played(S)&&fair(S)&&!S.done;
 const letGo=e=>{const j=joy;joy=null;if(loose()&&e&&e.timeStamp-j.t<240&&j.sy-e.clientY>45&&j.sy-e.clientY>Math.abs(e.clientX-j.sx))wantKick()}; // a quick flick up with the left thumb kicks too
 const steer=(x,y)=>{const c=base(),dx=(x-c.x)/c.r,dy=(y-c.y)/c.r,q=Math.max(1,Math.hypot(dx,dy));joy.x=dx/q;joy.y=dy/q;if(!knowsJoy&&q>=1&&!teachJoy()){knowsJoy=true;setFlag('die-joy',true)}};
 fx.onpointerdown=e=>{e.preventDefault();if(st==='menu'||paused||les.card||at('watch')||vs&&!$('menu').hidden)return;if(rp){if(rp.hold||rp.i>8)endReplay();return}try{fx.setPointerCapture(e.pointerId)}catch(_){}
-  const x=e.clientX,y=e.clientY,c=stick(),die_=turn&&S&&S.first?scr(S.p):null,onDie=die_&&!S.done&&Math.hypot(die_.x-x,die_.y-y)<CTL.near,zone=(lefty?x>W*.5:x<W*.5)&&y>H*.28;
+  const x=e.clientX,y=e.clientY,c=stick(),die_=turn&&S&&played(S)&&fair(S)&&!short(S)?scr(S.p):null,onDie=die_&&!S.done&&Math.hypot(die_.x-x,die_.y-y)<CTL.near,zone=(lefty?x>W*.5:x<W*.5)&&y>H*.28;
   if(les.hold){ // time is stopped until the right move is made
     if(les.hold.k==='grab'){if(die_&&Math.hypot(die_.x-x,die_.y-y)<120){letHold();les.f.aim=true;touch={id:e.pointerId,x,y,t:e.timeStamp};grab(x,y,true)}else hint('Tap the die itself')}
     else if(les.hold.k==='kick')touch={id:e.pointerId,x,y,t:e.timeStamp};
@@ -906,15 +920,15 @@ const later=f=>{if(!LAG){f();return}const now=performance.now();due=Math.max(due
 const send=m=>club&&club.host?hostIn(club.seat,m):later(()=>{if(conn&&conn.open)conn.send(m)});
 const quick=m=>club&&club.host?hostIn(club.seat,m):later(()=>{if(fast&&fast.readyState==='open')fast.send(JSON.stringify(m))});
 const foe=i=>bots[1-i];
-const SENT=['p','v','dir','h','wind','eng','rq','tip','kick','spin','seed','first','ok','cup','done','t','hits','set','face','skid','shot','jump'];
+const SENT=['p','v','dir','h','wind','eng','rq','tip','kick','spin','seed','first','ok','cup','done','t','hits','set','face','skid','shot','jump','wide','kicks','need'];
 function pack(){const c=copy(S),o={touch:S.touch?1+Math.max(0,us.indexOf(S.touch)):0,kicked:S.kicked?1+Math.max(0,us.indexOf(S.kicked)):0};if(c.mir)flip(c);for(const f of SENT)if(c[f]!==undefined)o[f]=c[f];return o}
 const unpack=o=>{const by=n=>n?turn?us[n-1]:foe(n-1):null;Object.assign(S,o,{touch:by(o.touch),kicked:by(o.kicked),stay:undefined,hit:null});if(S.mir)flip(S)}; // touch, kicked: which defender, counted from 1
 const bump=how=>{const was=S.ver||'';if(four())S.ver=club.seat+':'+ ++club.n;send({k:'bump',seq,t:S.t,how,s:pack(),base:was,ver:S.ver})};
 function vsNext(){ // both phones just moved on to the same toss
   since=0;told=false;evq=[];
-  if(yours){send({k:'aim',seq,turn,leg,sets,me,them,i:us.indexOf(ctl),arm:heldBy[1],wind});return}
+  if(yours){send({k:'aim',seq,turn,leg,sets,me,them,i:us.indexOf(ctl),arm:heldBy[1],wind,fk});return}
   if(foeAim&&foeAim.seq===seq)takeAim()}
-function takeAim(){const a=foeAim,m8=ours(a),side=m8?us:bots,p=m8?us[a.i]:foe(a.i),arm=m8?a.arm:1-a.arm,old=palm(...heldBy);foeAim=null;if(m8)[a.me,a.them]=[a.them,a.me];
+function takeAim(){const a=foeAim,m8=ours(a),side=m8?us:bots,p=m8?us[a.i]:foe(a.i),arm=m8?a.arm:1-a.arm,old=palm(...heldBy);foeAim=null;if(m8)[a.me,a.them]=[a.them,a.me];fk=m8?[...a.fk]:[a.fk[1],a.fk[0]];
   if(a.me!==them||a.them!==me||a.leg!==leg){log.push({seq,off:[me,them,leg,a.them,a.me,a.leg]});me=a.them;them=a.me;leg=a.leg;paint()} // should never happen
   for(const b of side)b.hold=-1;heldBy=[p,arm];shift.add(old.sub(palm(p,arm)));wind=m8?a.wind:-a.wind;
   if(!leg){const q=partner(p);q.hold=q.x>0?0:1;first={p:q,arm:q.hold};rest(q)}
@@ -923,7 +937,7 @@ function vsToss(){const f=S.p[1],t=(Math.sqrt(2*(S.h-f)/G)+Math.sqrt(2*(S.h-T-R)
 function hear(done){ // the defender's phone said what happened to the die: show it when our die gets to that moment
   while(evq.length&&S&&st==='fly'&&(done||evq[0].t<=S.t+1e-6)){const e=evq.shift();
     if(e.k==='bump'){unpack(e.s);if(!S.done)done=false;e.how==='kick'?play('kick',.9):play('catch',.5,e.how==='bobble'?1.3:.7);
-      call(e.how==='kick'?'They kicked it up':e.how==='bobble'?'They bobbled it':'Off their body',e.how==='kick'?'Their partner has to catch it':'Still alive',800);continue}
+      call(e.how==='kick'?'They kicked it up':e.how==='bobble'?'They bobbled it':'Off their body',e.how==='kick'?short(S)?`They need ${short(S)} more`:S.wide?'A catch gets them a point':'Their partner has to catch it':'Still alive',800);continue}
     log.push({seq,r:e.k==='got'?'got':S&&e.s.done,wait:S.late||0});
     if(e.k==='got'){const p=foe(e.i);p.grab={arm:1-e.arm};caught(p,false);return true}
     unpack(e.s);bid=e.bid;if(S.done==='sink')plunk(S.cup);resolve();return true}
@@ -946,10 +960,11 @@ function vsSend(dt){sentAt+=dt;if(sentAt<.033||st==='menu')return;sentAt=0;quick
 function onMsg(m){if(!m||!conn&&!club)return;heard=performance.now();
   if(m.k==='p'){if(club&&m.lag){club.lag=m.lag;club.off=m.off}send({k:'q',t:m.t});return}
   if(m.k==='q'){const v=performance.now()-m.t;pings.push(v);all.push(v);if(pings.length>9)pings.shift();$('ping').textContent='Connection: '+Math.round(rtt())+' ms';return}
-  if(m.k==='hi'){if(m.v!==1)drop('The two phones have different versions','Refresh the page on both, then try again.');else if(role==='host'&&!vs)vsStart(0);return}
+  if(m.k==='hi'){if(m.v!==2)drop('The two phones have different versions','Refresh the page on both, then try again.');else if(role==='host'&&!vs)vsStart(0);return}
   if(club&&clubMsg(m))return;
   if(m.k==='start'){vsBegin(m.home,m.cast);return}
   if(m.k==='bye'){drop('They left','The other player left the match.');return}
+  if(m.k==='old'){drop('The phones have different versions','Refresh the page, then join again.');return}
   if(m.k==='full'){drop('That match is full','Two people are already playing with that code.');return}
   if(!vs)return;
   if(m.k==='again'){if(role==='host'&&vs.over)vsStart(1-home);return}
@@ -998,7 +1013,7 @@ function link(c){ // the two phones are connected
   try{fast=c.peerConnection.createDataChannel('fast',{negotiated:true,id:900,ordered:false,maxRetransmits:0});fast.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(_){}}}catch(e){fast=null}
   pings=[];clearTimeout(retry);clearInterval(beat);beat=setInterval(()=>{send({k:'p',t:performance.now()});if(performance.now()-heard>25000)lost('Connection lost','The other phone went quiet for too long.')},500);
   setTimeout(async()=>{try{const s=await c.peerConnection.getStats();let id;s.forEach(x=>{if(x.type==='transport')id=x.selectedCandidatePairId});s.forEach(x=>{if(x.type==='candidate-pair'&&(x.id===id||!id&&x.selected)){const l=s.get(x.localCandidateId),r=s.get(x.remoteCandidateId);route=[l,r].some(y=>y&&y.candidateType==='relay')?'through a relay':'phone to phone';note('room_route',{relay:route==='through a relay'})}})}catch(e){}},2500);
-  send(club?{k:'hi4',v:1,id:myId,name:myName()}:{k:'hi',v:1})}
+  send(club?{k:'hi4',v:2,id:myId,name:myName()}:{k:'hi',v:2})}
 const newCode=()=>{const c=n=>Array.from({length:n},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');if(club)return'2'+c(3);let k=c(4);while(is4(k))k=c(4);return k};
 const NOLINE='Could not reach the matchmaking service. Check your connection and try again.';
 async function host(){sound();role='host';room('Host a match');roomSay('Getting a code…');
@@ -1083,7 +1098,7 @@ function greet(c){const l={c,fast:null,heard:performance.now(),pings:[],seat:-1}
 function hostHear(l,m){if(!m||!club||!club.host||l.dead)return;l.heard=performance.now();
   if(m.k==='p'){post(l,{k:'q',t:m.t});return}
   if(m.k==='q'){l.pings.push(l.heard-m.t);if(l.pings.length>9)l.pings.shift();return}
-  if(m.k==='hi4'){sit(l,m);return}
+  if(m.k==='hi4'){if(m.v!==2){post(l,{k:'old'});return}sit(l,m);return}
   if(l.seat<0)return;if(m.k==='bye'){gone(l);return}hostIn(l.seat,m)}
 function sit(l,m){const s=club.seats;let i=s.findIndex(q=>q&&q.id===m.id);if(i<0)i=s.findIndex(q=>!q||!q.on); // your own seat back, or any open one
   if(i<0||i===club.seat){post(l,{k:'full'});setTimeout(()=>l.c.close(),1500);return}
@@ -1116,9 +1131,9 @@ function hostIn(f,m){if(!club)return;m={...m,f};const r=club.ref;
 function judge(){const r=club.ref;if(!r||r.shut||!r.by)return;const M=Object.values(r.miss);
   if([0,1].every(i=>{const s=r.team*2+i;return r.miss[s]||s!==club.seat&&!club.links[s]})||performance.now()>r.by){r.shut=true;tell({...M.find(m=>m.bid)||M[0],k:'res'})}}
 // Start a match, or put all four phones back on the same toss after someone rejoins.
-function deal(first){const again=first===undefined,names=club.seats.map((s,i)=>s&&s.name||'Player '+(i+1)),d=again?{me,them,turn,home,leg,sets,lead:vs.lead,cast:vs.cast}:{me:0,them:0,turn:first,home:first,leg:0,sets:1,lead:1,cast:shuffle()};
+function deal(first){const again=first===undefined,names=club.seats.map((s,i)=>s&&s.name||'Player '+(i+1)),d=again?{me,them,fk,turn,home,leg,sets,lead:vs.lead,cast:vs.cast}:{me:0,them:0,turn:first,home:first,leg:0,sets:1,lead:1,cast:shuffle()};
   Object.assign(d,{k:'go',seq:seq+10,names,again});club.ref=null;
-  club.links.forEach((l,i)=>{if(l)post(l,i>>1===club.seat>>1?{...d,seat:i}:{...d,seat:i,me:d.them,them:d.me,turn:1-d.turn,home:1-d.home,cast:[...d.cast].reverse()})});begin4({...d,seat:club.seat})}
+  club.links.forEach((l,i)=>{if(l)post(l,i>>1===club.seat>>1?{...d,seat:i}:{...d,seat:i,me:d.them,them:d.me,fk:d.fk&&[d.fk[1],d.fk[0]],turn:1-d.turn,home:1-d.home,cast:[...d.cast].reverse()})});begin4({...d,seat:club.seat})}
 function begin4(d){const was=d.again&&vs?stats:null;club.seat=d.seat;club.names=d.names;club.set=[0,0,0,0];club.sums=[];
   meet_();vs={over:false,four:true,me:d.seat&1,lead:d.lead,got:[],again:true,cast:d.cast};both=false;open4=false;ctl=us[vs.me];seq=foeSet=d.seq;foeBid=foeAim=null;evq=[];hold=null;first=null;swapDice=false;heldBy=null;
   for(const p of[...us,...bots]){p.net=null;p.hold=-1;p.grab=null;if(p!==ctl||!d.again){p.x=p.hx;p.z=p.hz}}
@@ -1137,10 +1152,10 @@ function ruled(e){const p=seated(e.f),me_=e.f===club.seat;
     if(S&&st==='fly'){p.grab={arm:e.arm};caught(p,false)}return}
   if(e.k==='bump'){if(me_||open4||!S||st!=='fly')return;
     const now=S.t+(S.late||0);unpack(e.s);Object.assign(S,{ver:e.ver,late:0,sent:false,acc:0,from:undefined,aim:undefined});tries=0;kq=0;
-    if(e.how==='kick'){S.bod=9;S.from=[p.x,p.z];S.mine=true;play('kick',.9);call('Kicked to you!','Only you can catch it',1100);buzz(20)}else{play('catch',.5,e.how==='bobble'?1.3:.7);call(e.how==='bobble'?nameOf(p)+' bobbled it':'Off the body','Still alive',800)}
+    if(e.how==='kick'){S.bod=9;S.from=[p.x,p.z];S.mine=true;play('kick',.9);call('Kicked to you!',short(S)?'Kick it up again':S.wide?'Catch it for a point':'Only you can catch it',1100);buzz(20)}else{play('catch',.5,e.how==='bobble'?1.3:.7);call(e.how==='bobble'?nameOf(p)+' bobbled it':'Off the body','Still alive',800)}
     while(!S.done&&S.t<now)step(S,1/240);return} // catch up with the time it took to get here
   log.push({seq,r:e.s.done});
-  if(open4){stats.got=Math.max(0,stats.got-1);stats.seen=Math.max(0,stats.seen-1);open4=false;heldBy=null;vs.got[leg]=undefined;ctl.hold=-1;S={mir:true,by:foe(leg?1-vs.lead:vs.lead)}} // your catch came in far too late to count
+  if(open4){stats.got=Math.max(0,stats.got-1);stats.seen=Math.max(0,stats.seen-1);open4=false;if(vs.kp===seq){me--;fk[0]--;vs.kp=0;paint()}heldBy=null;vs.got[leg]=undefined;ctl.hold=-1;S={mir:true,by:foe(leg?1-vs.lead:vs.lead)}} // your catch came in far too late to count
   if(!S)return;unpack(e.s);bid=e.bid;st='fly';if(S.done==='sink')plunk(S.cup);resolve()}
 $('host4B').onclick=host4;$('go4').onclick=()=>{if(club&&club.host&&!vs&&club.links.filter(Boolean).length===3)deal(Math.random()<.5?0:1)};$('vsTeams').onclick=()=>send({k:'teams'});
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(club&&+b.dataset.s!==club.seat)send({k:'seat',i:+b.dataset.s})});
@@ -1219,12 +1234,14 @@ function tick(dt){clock2+=dt;if(les.card||les.hold)return;
   else if(st==='rest'){wait-=dt;if(heldBy&&!heldBy[0].dv&&wait<.35){const[p,a]=heldBy;p.arms[a].to.set(p.arms[a].s*.5,3,p.face*.9)}if(wait<=0&&!open4){const f=after;after=null;f&&f()}}
   if(S&&!S.done){
     if(mode==='match'&&!S.first&&!S.quiet&&!wind&&(turn||!yours)){S.quiet=true;hint()} // it is in the air: nothing left to read
-    let left=vs?(S.acc||0)+dt*(S.first?1:S.rate||1):dt; // in a 1v1 every step is the same length, so both phones agree on every bounce
+    let left=vs?(S.acc||0)+dt*(S.first||S.kicks?1:S.rate||1):dt; // in a 1v1 every step is the same length, so both phones agree on every bounce
     while((vs?left>=1/240:left>0)&&S&&!S.done){if(vs&&hear())break;const d=Math.min(1/240,left),vy=S.v[1];left-=d;S.acc=left;step(S,d);
       if(S.hit){knock(S.hit);S.hit=null}
       if(turn&&S.first&&S.ok&&!S.done)bodies();
       if(S.ev&&noise[S.ev])noise[S.ev==='table'&&S.skid?'skid':S.ev]();
       if(vy>0&&S.v[1]<=0&&!S.first&&S.h<LIGHTS&&st==='fly'){score(0,'Too low',S.h.toFixed(1)+' ft, it has to clear 10');if(S.by===ctl)cool();S.low=true;break}
+      if(S.need&&!played(S)&&!S.done&&!S.looked&&S.v[1]<=0&&!S.low){S.looked=true; // on its way down: will it miss everything?
+        if(misses(S)){S.wide=true;hint();if(turn)call(S.need>1?`Wide! ${S.need} kicks`:'Wide! Kick it',S.need>1?'Then a catch is worth a point':'Then catch it for a point',1300);defend()}}
       if(S.first&&!S.seen){S.seen=true;hint();if(S.land&&S.by===ctl){mark.position.set(S.land[0],T+.012,S.land[1]);markOn=true}
         if(S.ok&&!S.low&&!S.done)defend()}
       if(S.ev==='cup'&&S.ok&&!S.low&&!S.done)defend();
@@ -1241,7 +1258,7 @@ function tick(dt){clock2+=dt;if(les.card||les.hold)return;
     const v=S.v[1],t=(v+Math.sqrt(v*v+2*G*Math.max(0,S.p[1]-T)))/G+.45,x=S.p[0]+S.v[0]*t,z=Math.max(5,S.p[2]+S.v[2]*t),m=partner(ctl);
     S.claim=Math.hypot(m.x-x,m.z-z)<Math.hypot(ctl.x-x,ctl.z-z)?'mate':'you';say(m,S.claim==='mate'?'Mine!':'Yours!');if(S.claim==='mate'){m.sp=10;m.tx=x;m.tz=Math.max(5.4,z+.9)}}
   for(const b of bubs)b.t-=dt;bubs=bubs.filter(b=>b.t>0);
-  if(turn&&S&&S.first&&past(S.p))S.near=Math.min(S.near??99,Math.hypot(S.p[0]-ctl.x,S.p[2]-ctl.z));
+  if(turn&&S&&played(S)&&past(S.p))S.near=Math.min(S.near??99,Math.hypot(S.p[0]-ctl.x,S.p[2]-ctl.z));
   if(S&&S.by&&S.t>.35&&!S.down&&!S.by.toss){S.down=true;if(!S.by.grab)rest(S.by)}
   if(ctl.grab)ctl.grab.t+=dt;
   for(const p of[...us,...bots])if(p.grab&&p.grab.auto&&(p.grab.t+=dt)>p.grab.T+.16){p.grab=null;p.crT=0;rest(p)}
@@ -1281,6 +1298,7 @@ function defend(){
   const go=()=>{p.sp=11;p.tx=m.p[0]+s*.9;p.tz=turn?Math.max(4.7,m.p[2]+.6):Math.min(-4.7,m.p[2]-.6)};
   const d=gap(p),time=m.t-S.t,s=p.x>m.p[0]?1:-1;odds-=.045*(S.h-10)+.09*d+(S.cup>=0?.3:0);
   plan={who:p,t:m.t,at:[...m.p],get:time*11>d-3.5&&Math.random()<odds};
+  if(S.wide){plan.get=false;plan.kick=mode==='match'&&time*11>d-3&&Math.random()<BOT[lv()].save;if(plan.kick)go();else plan=null;return}
   if(mode==='learn'){plan.get=at('watch')&&les.n>0;return go()}
   if(!plan.get&&Math.random()<(turn?.4:BOT[lv()].kick))plan.kick=true;
   go();
@@ -1296,12 +1314,12 @@ function draw(dt){
   const over=S&&!S.done&&Math.abs(w[0])<HX&&Math.abs(w[2])<HZ;dot.visible=!!S&&!S.done;dot.position.set(w[0],over?T+.016:.03,w[2]);
   foot.visible=st!=='menu'&&!rp;foot.position.set(ctl.x,.05,ctl.z);foot.scale.setScalar(turn?ARM/.88:1);foot.material.opacity=turn?.45:.85;
   // See through your own players once the die is loose, so the catch is never hidden.
-  const loose1=shoulder()&&S&&(turn&&S.first&&!S.done||stays())&&!rp,hides=q=>{ // is his body between the camera and the die?
+  const loose1=shoulder()&&S&&(turn&&played(S)&&!S.done||stays())&&!rp,hides=q=>{ // is his body between the camera and the die?
     if(!loose1)return false;const ax=S.p[0]-eye.x,az=S.p[2]-eye.z,t=((q.x-eye.x)*ax+(q.z-eye.z)*az)/(ax*ax+az*az||1);return t>0&&t<.97&&Math.hypot(eye.x+ax*t-q.x,eye.z+az*t-q.z)<.75&&eye.y+(S.p[1]-eye.y)*t<5.5};
   for(const p of us){const f=turn&&S&&S.first&&!S.done&&!shoulder()?.6:(farView||p===ctl)&&hides(p)?.18:shoulder()&&!farView&&p!==ctl&&Math.hypot(p.x-eye.x,p.z-eye.z)<Math.hypot(ctl.x-eye.x,ctl.z-eye.z)+1.5?.25:1;if(p.fade!==f){p.fade+=(f-p.fade)*Math.min(1,dt*16);if(Math.abs(p.fade-f)<.02)p.fade=f;p.ms.forEach(m=>{m.transparent=p.fade<1;m.opacity=p.fade})}}
   mark.visible=markOn&&!rp&&(st==='aim'||st==='leap');
   moveCups(rp?dt*rp.rate:dt);
-  const rests=stays(),k=S&&(!S.done||rests),def=turn&&st!=='menu',loose=k&&turn&&S.first,wide=st==='aim'||st==='leap'||(def&&!loose&&st!=='rest')?Math.sign(ctl.x)*Math.max(0,Math.abs(ctl.x)-2.3):0,tx=loose?w[0]*.55:wide+(k?w[0]*.18:0),ty=k?2.6+Math.max(-1.2,(w[1]-3)*.4):2.6,tz=k&&S.first&&turn?2:def?.6:-.4;
+  const rests=stays(),k=S&&(!S.done||rests),def=turn&&st!=='menu',loose=k&&turn&&played(S),wide=st==='aim'||st==='leap'||(def&&!loose&&st!=='rest')?Math.sign(ctl.x)*Math.max(0,Math.abs(ctl.x)-2.3):0,tx=loose?w[0]*.55:wide+(k?w[0]*.18:0),ty=k?2.6+Math.max(-1.2,(w[1]-3)*.4):2.6,tz=k&&S.first&&turn?2:def?.6:-.4;
   const mine=st==='aim'||st==='leap'||st==='rest'&&heldBy&&heldBy[0]===ctl&&leg&&mode==='match',Q=GD,guard=turn&&!mine,falling=k&&S.v[1]<-Q.when,phase=mine?CAM.aim:guard?loose?(S.kicked||S.touch)&&Q.pass.face?Q.pass:Q.loose:falling?Q.drop:Q.air:CAM.air,E=n=>1-Math.exp(-dt*n);
   const fov=!shoulder()?56:farView?WIDE.f:phase.f;if(!rp)nf+=(fov-nf)*E(guard?Q.zoom:CAM.zoom);
   if(rp){const c=CUPS[rp.cup],a=Math.sign(c[0]),b=Math.sign(c[1]);
@@ -1344,7 +1362,7 @@ const q=Math.max(0,Math.min(1,1-(rp.end-rp.at)/.6)),e=q*q*(3-2*q); // wide from 
 }
 let last=0;const loop=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!paused)tick(dt*lessonPace());draw(dt);if(vs)vsSend(dt);requestAnimationFrame(loop)};
 const start=d=>{if(d&&d.mode&&d.mode!=='learn'&&d.st!=='menu'){mode=d.mode;leg=d.leg||0;goal=d.goal||11;sets=d.sets||1;me=d.me;them=d.them;turn=d.turn;stats=d.stats;$('menu').hidden=true;next()}else paint();requestAnimationFrame(loop)};
-window.dieGame={get lesson(){return{k:mode==='learn'?LESSON[step5].k:coach?'round':'',n:les.n,miss:les.miss,hold:les.hold&&les.hold.k,card:!!les.card,ring:[ringTo.position.x,ringTo.position.z],pace:lessonPace()}},get ears(){return{heard:plays,on:Object.keys(on),tune,music,sfx,state:ac&&ac.state,bufs:Object.keys(bufs)}},recast:o=>recast(o),get vs(){return vs&&{...vs,seq,foeSet,log,rtt:rtt(),peak:pings.length?Math.max(...pings):0,route}},SW,setLevel,GD,WIDE,CTL,toss,step,copy,meet,past,CAM,cam,us,bots,CUPS,get s(){return{st,turn,leg,me,them,stats,S,W,H,ctl,lock,bid,heldBy,rp,sets,goal,both,heat,bubs,step5,mode,level,cups,first,die2,joy,far:farView}},scr};
+window.dieGame={get lesson(){return{fk,k:mode==='learn'?LESSON[step5].k:coach?'round':'',n:les.n,miss:les.miss,hold:les.hold&&les.hold.k,card:!!les.card,ring:[ringTo.position.x,ringTo.position.z],pace:lessonPace()}},get ears(){return{heard:plays,on:Object.keys(on),tune,music,sfx,state:ac&&ac.state,bufs:Object.keys(bufs)}},recast:o=>recast(o),get vs(){return vs&&{...vs,seq,foeSet,log,rtt:rtt(),peak:pings.length?Math.max(...pings):0,route}},SW,setLevel,GD,WIDE,CTL,toss,step,copy,meet,past,CAM,cam,us,bots,CUPS,get s(){return{st,turn,leg,me,them,stats,S,W,H,ctl,lock,bid,heldBy,rp,sets,goal,both,heat,bubs,step5,mode,level,cups,first,die2,joy,far:farView}},scr};
 const hot=window.claude&&window.claude.hot;
 hot&&hot.snapshot&&hot.snapshot(()=>({mode,me,them,turn,leg,goal,sets,stats,st}));
 hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});

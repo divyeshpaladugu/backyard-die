@@ -1,0 +1,31 @@
+import bpy,numpy as np,cv2,time
+from PIL import Image
+from scipy.ndimage import distance_transform_edt as edt,binary_erosion as er
+from masks import lab
+N=['head','hat','shirt','arms','shorts','legs','flips'];ID=dict(head=1,hat=2,shirt=3,arms=4,shorts=5,legs=6,flips=7)
+TRI=dict(head=7000,hat=3600,shirt=5200,arms=5600,shorts=1900,legs=4600,flips=1700);T=2048
+from json import load;G=load(open('../views.json'))['ground']
+bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;obs=[]
+for n in N:
+    d=np.load(f'm_{n}.npz');v=d['v'];f=d['f'][:,::-1];w=np.c_[v[:,0],-v[:,2],G-v[:,1]]
+    m=bpy.data.meshes.new(n);m.vertices.add(len(w));m.vertices.foreach_set('co',w.astype('f4').ravel());m.loops.add(f.size);m.loops.foreach_set('vertex_index',f.astype('i4').ravel());m.polygons.add(len(f));m.polygons.foreach_set('loop_start',np.arange(0,f.size,3,dtype='i4'));m.update(calc_edges=True)
+    o=bpy.data.objects.new(n,m);sc.collection.objects.link(o);md=o.modifiers.new('d','DECIMATE');md.ratio=TRI[n]/len(f);md.use_symmetry=False
+    bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.modifier_apply(modifier='d');obs.append(o)
+    a=m.attributes.new('part','INT','FACE');a.data.foreach_set('value',np.full(len(m.polygons),ID[n],'i4'))
+bpy.ops.object.join();o=bpy.context.object;m=o.data;m.shade_smooth()
+uv=m.uv_layers.new(name='uv');bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project(angle_limit=1.15,island_margin=.0025,area_weight=.3);
+bpy.ops.object.mode_set(mode='OBJECT')
+nv=len(m.vertices);co=np.empty(nv*3,'f4');m.vertices.foreach_get('co',co);co=co.reshape(-1,3);no=np.empty(nv*3,'f4');m.vertices.foreach_get('normal',no);no=no.reshape(-1,3)
+F=np.empty(len(m.loops),'i4');m.loops.foreach_get('vertex_index',F);F=F.reshape(-1,3);U=np.empty(len(m.loops)*2,'f4');m.uv_layers[0].data.foreach_get('uv',U);U=U.reshape(-1,3,2);pt=np.empty(len(F),'i4');m.attributes['part'].data.foreach_get('value',pt)
+print('verts',nv,'tris',len(F));t0=time.time()
+pos=np.zeros((T,T,3),'f4');nor=np.zeros((T,T,3),'f4');pid=np.zeros((T,T),np.uint8)
+for k in range(len(F)):
+    q=np.c_[U[k,:,0]*T,(1-U[k,:,1])*T];x0,y0=np.floor(q.min(0)-1).astype(int);x1,y1=np.ceil(q.max(0)+1).astype(int);x0=max(x0,0);y0=max(y0,0)
+    X,Y=np.meshgrid(np.arange(x0,min(x1,T))+.5,np.arange(y0,min(y1,T))+.5);(ax,ay),(bx,by),(cx,cy)=q;D=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
+    if abs(D)<1e-9:continue
+    u=((by-cy)*(X-cx)+(cx-bx)*(Y-cy))/D;v=((cy-ay)*(X-cx)+(ax-cx)*(Y-cy))/D;w=1-u-v;i=(u>-.08)&(v>-.08)&(w>-.08)
+    if not i.any():continue
+    b=np.stack([u[i],v[i],w[i]],1);yy=(Y[i]-.5).astype(int);xx=(X[i]-.5).astype(int);pos[yy,xx]=b@co[F[k]];nor[yy,xx]=b@no[F[k]];pid[yy,xx]=pt[k]
+print('raster',round(time.time()-t0,1))
+np.savez('mesh.npz',co=co,no=no,F=F,U=U,pt=pt);np.savez('maps.npz',pos=pos,nor=nor,pid=pid)
+bpy.ops.wm.save_as_mainfile(filepath=__import__('os').path.abspath('guy.blend'))

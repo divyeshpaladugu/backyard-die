@@ -580,7 +580,7 @@ const LOOPS={menu:[26.3196,63.2446,.8],match:[6.5428,66.5468,.3],point:[14.4999,
 if(/[?&]music=country/.test(location.search))LOOPS.match=LOOPS.point=Object.assign([15.1308,75.1308,.3],{file:'country'}); // the calmer match track, kept to compare
 let ac=null,out=null;const plays={},last_={},files={},bufs={},on={};
 const saved=k=>{try{return localStorage.getItem(k)!=='0'}catch(e){return true}};let music=saved('die-music'),sfx=saved('die-sfx');
-const file=n=>files[n]=files[n]||fetch('sounds/'+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete files[n];return null});
+const file=n=>files[n]=files[n]||fetch('../sounds/'+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete files[n];return null});
 const decode=async n=>{if(bufs[n])return bufs[n];const d=await file(n);if(!d||!ac)return bufs[n]||null;try{const b=await new Promise((ok,no)=>ac.decodeAudioData(d.slice(0),ok,no));delete files[n];return bufs[n]=b}catch(e){return null}};
 const voice=(b,v,rate,at,len)=>{const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=v;n.connect(g).connect(out);n.start(0,at,len)};
 // v is loudness, rate is pitch. A sound that has not loaded yet is skipped.

@@ -25,6 +25,7 @@ r("tuck(H,pos,col,si,sw);crew[n]=hire(H,{pos,nor,col,si,sw,idx})", "crew[n]=hire
 r("return C.geo[team]=g}", "g.setAttribute('uv',A.uv);g.deleteAttribute('color');return C.geo[team]=g}")
 r("const m=new THREE.MeshLambertMaterial({vertexColors:true,skinning:true}),bones",
   "const tx=new THREE.TextureLoader().load('chars/'+GUYS[A.n]+'.jpg');tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;const m=new THREE.MeshLambertMaterial({map:tx,skinning:true}),bones")
+r("'sounds/'+n", "'../sounds/'+n")
 # all cups are red now
 r("mat(z>0?'#d8321f':'#1f5fbf',{side:THREE.DoubleSide})", "mat('#d8321f',{side:THREE.DoubleSide})")
 r("mat(z>0?'#a82416':'#174a96')", "mat('#a82416')")

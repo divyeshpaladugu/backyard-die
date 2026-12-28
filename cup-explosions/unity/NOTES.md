@@ -8,7 +8,7 @@ What plays when a die sinks in a cup. Looks only: no effect on the die, the scor
 
 **The Shop and Locker preview is new too:** `../shop-preview/UNITY-PREVIEW.md`.
 
-Watch them here: https://raw.githack.com/divyeshpaladugu/backyard-die/f3dfb3dfd5/splash-preview/index.html
+Watch them here: https://raw.githack.com/divyeshpaladugu/backyard-die/a28bf2f8ed/splash-preview/index.html
 
 ## Files
 - `BoomCore.cs`: how every piece moves. No Unity types in it.

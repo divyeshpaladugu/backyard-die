@@ -16,3 +16,8 @@ for s in ['lino','comic','tattoo','match','fortune']:
         if s=='tattoo' and n=='lids': # the drink came out brown: make it water
             a=np.asarray(p).astype(int).copy();h,w=a.shape[:2];y0,y1,x0,x1=int(h*.6),int(h*.665),int(w*.25),int(w*.56);q=a[y0:y1,x0:x1];k=(q[...,0]-q[...,2]>35)&(q[...,0]<185)&(q[...,0]-q[...,1]<75);L=q.mean(2);q[k]=np.stack([L*.75+20,L*.95+45,L+75],2)[k].clip(0,255);p=Image.fromarray(a.astype(np.uint8))
         p.save(f'{O}/{s}/{n}.jpg',quality=90)
+# third round, painted by Codex: even sheets, so halves are enough
+for s in ['mystic','toon','skate','crate','pulp','magic']:
+    os.makedirs(f'{O}/{s}',exist_ok=True);im=Image.open(D+f'out/{s}.png').convert('RGB');W,H=im.size;m=22 if s=='toon' else 13;g=20 if s=='toon' else 12
+    for n,x,y in(('fireball',0,0),('lids',1,0),('ghost',0,1),('feet',1,1)):
+        im.crop((W//2+g if x else m,H//2+g if y else m,W-m if x else W//2-g,H-m if y else H//2-g)).save(f'{O}/{s}/{n}.jpg',quality=90)

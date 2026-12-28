@@ -1,18 +1,86 @@
-"""The chosen look, Comic + fortune: cuts all ten cards from four sheets into OUTDIR/<card>.jpg"""
+"""The chosen look, Comic + fortune: paints the dots on each blank die and writes the ten cards to OUTDIR/<card>.jpg"""
 import os,sys
-import numpy as np
-from PIL import Image,ImageEnhance,ImageFilter
-D=os.path.dirname(os.path.abspath(__file__))+'/';O=sys.argv[1];os.makedirs(O,exist_ok=True)
-# card: sheet, column, row, crop inside the panel (left, top, right, bottom as shares)
-C={'fireball':('mystic2',0,0),'lids':('mystic2',1,0),'ghost':('mystic2',0,1),'feet':('mystic2',1,1),
-'drop':('b2-more-b',0,0),'zigzag':('b2-more-b',1,0),'pots':('b2-more-b',0,1),'slowmo':('b2-more-a',1,1,(.05,0,1,.84)),
-'hands':('b2-hands-b',0,0,(0,0,1,.86)),'tramp':('b2-hands-b',1,0)}
-for n,(s,x,y,*c) in C.items():
-    im=Image.open(D+f'out/{s}.png').convert('RGB');W,H=im.size;m=12;g=11
-    p=im.crop((W//2+g if x else m,H//2+g if y else m,W-m if x else W//2-g,H-m if y else H//2-g))
-    if c:w,h=p.size;l,t,r,b=c[0];p=p.crop((int(w*l),int(h*t),int(w*r),int(h*b)))
-    p=p.resize((720,round(720*p.height/p.width)),Image.LANCZOS)
-    if s!='mystic2': # the later sheets came out greyer and grainier: match the first
-        p=p.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.UnsharpMask(3,90,2))
-        a=np.asarray(p).astype(np.float32);a=(a-14)*(255/(232-14));p=ImageEnhance.Color(Image.fromarray(a.clip(0,255).astype(np.uint8))).enhance(1.12)
-    p.save(f'{O}/{n}.jpg',quality=86)
+import cv2,numpy as np
+from PIL import Image,ImageDraw,ImageFilter
+from dots import paint
+D=os.path.dirname(os.path.abspath(__file__))+'/out/';O=sys.argv[1];os.makedirs(O,exist_ok=True)
+# card: picture, dots on the (top, left, right) sides, the die's seven corners: top, left, middle, right, bottom left, bottom, bottom right
+C={'fireball':('n-fireball-b',(5,1,3),[(386,318),(180,411),(377,521),(589,409),(195,655),(384,770),(592,650)]),
+'pots':('n-pots-b',(6,5,3),[(387,119),(290,167),(385,224),(480,168),(285,272),(379,331),(474,275)]),
+'drop':('n-drop-b',(3,6,5),[(382,520),(240,591),(383,664),(527,589),(243,756),(382,841),(524,754)]),
+'ghost':('f-ghost',(6,2,4),[(384,152),(174,248),(382,357),(593,246),(177,500),(382,616),(588,502)]),
+'zigzag':('n-zigzag-a',(5,4,1),[(333,425),(163,558),(346,677),(516,535),(203,739),(381,851),(540,719)]),
+'hands':('n-hands-a',(4,1,5),[(385,65),(313,104),(378,153),(451,102),(314,181),(379,223),(451,183)]),
+'tramp':('g-tramp-a',(1,5,4),[(390,411),(254,484),(370,573),(507,482),(262,609),(367,686),(491,614)]),
+'slowmo':('s2-a',(3,1,2),[(384,117),(327,148),(376,185),(436,148),(328,205),(377,241),(436,205)]),
+'lids':('b2-lids-a',None,None),'feet':('f-feet',None,None)}
+# every (top, left, right) a real die can show: 1, 2, 3 run counterclockwise around their corner, opposite sides add up to 7
+def real(t,l,r):
+    f=[(n if n<4 else 7-n) for n in (t,l,r)];odd=tuple(f) in ((1,3,2),(3,2,1),(2,1,3));return (odd+sum(n>3 for n in (t,l,r)))%2==0
+def hexmask(size,p,grow=0):
+    m=Image.new('L',size);ImageDraw.Draw(m).polygon([p[i] for i in (0,1,4,5,6,3)],fill=255)
+    return m.filter(ImageFilter.MaxFilter(grow)) if grow else m
+def rub(im,spots):
+    m=np.zeros((im.height,im.width),np.uint8)
+    for x,y,rx,ry,t in spots:cv2.ellipse(m,((x,y),(2*rx,2*ry),t),255,-1)
+    im.paste(Image.fromarray(cv2.inpaint(np.asarray(im).copy(),m,4,cv2.INPAINT_TELEA)))
+def shape(im,pts):
+    k=Image.new('L',(im.width*4,im.height*4));ImageDraw.Draw(k).polygon([(x*4,y*4) for x,y in pts],fill=255);return k.resize(im.size,Image.LANCZOS)
+def fix(im,n):
+    """small slips the reviewers found"""
+    if n=='pots':rub(im,[(363,371,4,4.5,0),(508,377,4,4,0),(544,379,4,3.5,0)])
+    if n=='hands':rub(im,[(657,273,17,5,-22)])
+    if n=='slowmo': # the little finger of his back hand
+        k=im.crop((700,665,760,710)).resize((480,360),Image.LANCZOS);o=np.asarray(k).astype(int);f=k.copy();d=ImageDraw.Draw(f)
+        for w,c in ((8.6,(12,8,8)),(4.6,(176,88,36))):
+            q=[((x-700)*8,(y-665)*8) for x,y in ((710,684.5),(719,685),(729,687.5),(738,692))];d.line(q,fill=c,width=int(w*8),joint='curve')
+            for x,y in q:d.ellipse((x-w*4,y-w*4,x+w*4,y+w*4),fill=c)
+        blue=Image.fromarray(((o[...,2]>o[...,0]+40)*255).astype(np.uint8)) # behind the other fingers
+        k.paste(f,(0,0),blue);im.paste(k.resize((60,45),Image.LANCZOS),(700,665))
+    if n=='zigzag': # a scrap of yellow behind the die
+        k=shape(im,[(423,471.5),(437,470.5),(445,471),(458,480),(472,496),(482,508),(470,500.5),(440,482.5)])
+        g=Image.new('RGB',im.size);g.paste(im.crop((460,445,540,500)),(420,458));im.paste(g,(0,0),k)
+    if n=='ghost': # let the planks show through the shadow, so it isn't a hole
+        d=ImageDraw.Draw(im);d.line((338,739.5,462,739.5),fill=(8,8,8),width=4)
+        a=np.asarray(im).astype(np.float32);R,G,B=a[...,0],a[...,1],a[...,2];m=np.zeros(R.shape,np.float32) # clouds that don't match the sky outside, half a star under the cost
+        for x0,y0,x1,y1 in ((193,398,285,462),(480,430,573,500)):m[y0:y1,x0:x1]=((R>B-22)&(R>G))[y0:y1,x0:x1]
+        m=cv2.dilate(m,np.ones((5,5)));m[:,:191]=0;m[:,575:]=0;m[205:268,72:124]=1;m[625:634,518:546]=1
+        for x0,y0,x1,y1 in ((180,396,193,466),(560,428,592,502)): # and their peach tint in the glass edge
+            t=a[y0:y1,x0:x1];p=((t[...,0]>t[...,1]+4)&(t[...,0]>150)&(m[y0:y1,x0:x1]<1))[...,None];t[:]=np.where(p,(203,228,216),t)
+        ok=1-cv2.dilate(m,np.ones((3,3)));ok*=((B>R+35)&(B>G+45));w=cv2.GaussianBlur(ok,(0,0),14)[...,None]
+        sky=cv2.GaussianBlur(a*ok[...,None],(0,0),14)/np.maximum(w,1e-4)+np.random.default_rng(2).normal(0,2.2,R.shape)[...,None]
+        s=cv2.GaussianBlur(m,(0,0),.7)[...,None];im.paste(Image.fromarray((a*(1-s)+sky*s).clip(0,255).astype(np.uint8)));d=ImageDraw.Draw(im)
+        k=shape(im,[(383,772),(364,776),(186,840),(180,847),(187,854),(368,930),(383,933),(398,930),(582,854),(589,847),(582,840),(402,776)])
+        w=Image.new('RGB',im.size,(52,16,9));e=ImageDraw.Draw(w);rng=np.random.default_rng(4)
+        for x in range(190,590,7): # grain runs toward the same far point as the planks
+            y=rng.integers(775,905);f=lambda y,x=x:383+(x-383)*(y-420)/430;y2=y+rng.integers(14,46);e.line((f(y),y,f(y2),y2),fill=(26,8,6),width=1)
+        for a in ((268,800,236,887),(383,768,383,938),(499,800,531,887)):e.line(a,fill=(8,6,6),width=5)
+        im.paste(w,(0,0),k)
+for n,(s,num,p) in C.items():
+    im=Image.open(D+f'{s}.png').convert('RGB')
+    if n=='lids': # this die came with wrong dots: rub them out first
+        a=np.asarray(im).copy();m=np.zeros(a.shape[:2],np.uint8)
+        for x,y,rx,ry,t in ((684,434.5,8,7,-60),(662.5,453.5,8,7,-60),(693,450.5,8,7,-60),(670.5,468.5,8,7,-60),(716,476,8,6,-20),(687,488.5,8,6,-20),(699,496,8,6,-20)):
+            cv2.ellipse(m,((x,y),(2*rx,2*ry),t),255,-1)
+        im=Image.fromarray(cv2.inpaint(a,m,4,cv2.INPAINT_TELEA))
+        k=Image.new('L',(im.width*4,im.height*4));ImageDraw.Draw(k).polygon([(x*4,y*4) for x,y in ((698,417),(719,431),(732.5,449),(740,467.5),(727,461),(713.5,454),(712,448))],fill=255)
+        im.paste(im.getpixel((708,433)),(0,0),k.resize(im.size,Image.LANCZOS)) # the narrow side: flat cream again
+        assert real(4,2,1) # same turn: left, bottom, right
+        t,l,c,r,bl,b=(694,413),(646,450),(711,456),(746,474),(665,492),(698,510);f=(729,431)
+        paint(im,[(4,[t,c,bl,l]),(2,[bl,c,r,b]),(1,[t,f,r,c])],r=.11)
+    elif num:
+        assert real(*num),(n,num);t,l,c,r,bl,b,br=p
+        t=(t[0]*.93+c[0]*.07,t[1]*.93+c[1]*.07) # the outline is thickest at the back: keep the top dots in the middle
+        top=[l,c,r,t] if n=='drop' else [t,l,c,r] # keeps the 3 clear of the parachute's ring
+        fix(im,n);paint(im,[(num[0],top),(num[1],[l,c,b,bl]),(num[2],[c,r,br,b])],alpha=.8 if n=='ghost' else 1,ink=(236,255,240) if n=='ghost' else (22,19,20))
+    if n=='slowmo': # fading copies of the finished die along its bounce
+        die=im.copy();m=hexmask(im.size,p).filter(ImageFilter.GaussianBlur(5)).point(lambda v:255 if v>132 else 0).filter(ImageFilter.GaussianBlur(.8));clean=im.copy()
+        for dx,dy,o in ((-128,112,.42),(-72,46,.68)):
+            q=clean.copy();q.paste(die,(dx,dy));q=Image.blend(clean,q,o);k=Image.new('L',im.size);k.paste(m,(dx,dy));im.paste(q,(0,0),k)
+        im.paste(die,(0,0),m)
+    if n=='hands': # headroom, so the cost and level don't cover the fingertips
+        sky=im.crop((470,0,768,128)).transpose(Image.FLIP_TOP_BOTTOM);big=Image.new('RGB',(im.width,991))
+        for i,x in enumerate((470,172,-126)):big.paste(sky.transpose(Image.FLIP_LEFT_RIGHT) if i%2 else sky,(x,0))
+        big.paste(im,(0,128));im=big
+    if n=='feet':im=im.resize((768,965),Image.LANCZOS) # so the window shows his hair and the whole flip-flop
+    im.save(f'{O}/{n}.jpg',quality=92)

@@ -2,7 +2,7 @@
 
 What plays when a die sinks in a cup. Looks only: no effect on the die, the score or the timing of a match. Divyesh said to keep all eight. They have not yet answered on the more detailed versions in here or on the sounds, so small changes may follow.
 
-Watch them here: https://raw.githack.com/divyeshpaladugu/backyard-die/LINKHASH/cup-explosions/index.html
+Watch them here: https://raw.githack.com/divyeshpaladugu/backyard-die/d16496020b/cup-explosions/index.html
 
 ## Files
 - `BoomCore.cs`: how every piece moves. No Unity types in it.

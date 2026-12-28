@@ -6,6 +6,8 @@
 
 **New: an Invite friends sticker at the top.** See `INVITE-STICKER.md`.
 
+**The gear moved (December 28).** It is at the top right now, 336, 66, 44, 44 (small phone 306, 66), and Invite sits where it was. See `INVITE-STICKER.md`. Tapping the place's name opens the climb: `CLIMB.md`. Newest mock-up: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v27/index.html
+
 **The background changed.** `PLAY-BACKGROUNDS.md` replaces the tilted photo.
 
 Divyesh picked this one on Dec 28, 2026 ("Let's go with 2"). See `screens/play.png`, `screens/play-small-phone.png` and `screens/pick-a-match.png`. Colours, fonts, tape and the top and bottom bars are in `LOCKER-AND-FRIENDS.md`.
@@ -26,7 +28,7 @@ Left, top, width, height in points, before tilting. The photo takes whatever hei
 | Toss card (left) | 34, 90, 68, 94 | 34, 90, 68, 94 |
 | Defense card (right) | 288, 90, 68, 94 | 258, 90, 68, 94 |
 | Match type | centred, 606, 44 tall | centred, 422, 44 tall |
-| Settings gear | 336, 606, 44, 44 | 306, 422, 44, 44 |
+| Settings gear | 336, 66, 44, 44 | 306, 66, 44, 44 |
 | Play | 12, 654, 366, 104 | 12, 470, 336, 84 |
 | Bottom tabs | 772, 72 tall | 568, 72 tall |
 

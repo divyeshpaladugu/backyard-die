@@ -12,7 +12,7 @@
 
 ## Way in
 
-- Play page (`play-with-season-button.jpg`): the flamingo with "Season" on white under it, 10, 594, 60, 56, left of the match type. The gear is on the right. It opens Daily until today's reward is collected, then Season.
+- Play page (`play-with-season-button.jpg`): the flamingo with "Season" on white under it, 10, 594, 60, 56, left of the match type. Invite is on the right. It opens Daily until today's reward is collected, then Season.
 - Red dot, 15, when anything is waiting.
 - The pass is also at the top of the Shop.
 
@@ -22,7 +22,7 @@ Seven boxes, four then three, each 84 x 115 with 7 between. Day 7 is twice as wi
 
 | Day | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
-| Gives | 50 Coins | 10 copies | 75 Coins | 10 Diamond Dice | 100 Coins | 15 copies | 200 Coins and 25 Diamond Dice |
+| Gives | 50 Coins | 10 copies | 75 Coins | 10 Diamond Dice | 100 Coins | 15 copies | 200 Coins and 15 Diamond Dice |
 
 - One finished online match a day unlocks the next box. **Missing a day never resets it.** After day 7 it starts again at 1.
 - Today's box is yellow. Collected ones fade to a third with a green tick.
@@ -42,6 +42,16 @@ Seven boxes, four then three, each 84 x 115 with 7 between. Day 7 is twice as wi
 **Buying** (`season-buy-pass.jpg`): everything in it, then "One payment, never renews." If you've already passed some rows it adds "You get the 11 pass rewards you already reached right away." Then Apple's own purchase screen. Show the price the store returns, not a fixed "$4.99". Restore purchases goes in Settings.
 
 **Totals**: free side 3,000 Coins, 50 Diamond Dice, 60 copies. Pass side 6,000 Coins, 300 Diamond Dice, 120 copies.
+
+## Tap a reward to see it (added December 28)
+
+Asked for by Divyesh, 12:27 PM New York. Exact code: `see`, `passSay` in `menus-v27/app.js`. Picture: `screens/v26/see1.png`.
+
+- Tapping any item on either side opens the Shop's try-on page, reached or not: outfits on one guy, dice turning in 3D, your banner large, emotes playing. Coins, Dice and spares still just collect.
+- Under it: "Pass reward, tier 6", one line, then Collect if it's ready, or "Get the pass $4.99", and Back. Back returns to the same spot in the list.
+- **The cup explosion stays a secret.** The page shows only the "?" on red, says "Secret cup explosion", and "It plays when you sink the die. What it looks like stays a secret until you get it." Claude's pick: emotes are shown because people should see what they pay for.
+- The season's two emotes and its explosion aren't made yet. The mock-up plays other moves.
+- Day 7 is 200 Coins and 15 Diamond Dice now, down from 25. That helps pay for the climb.
 
 ## Card copies (`pick-a-card.jpg`)
 

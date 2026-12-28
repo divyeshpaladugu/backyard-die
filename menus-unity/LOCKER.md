@@ -4,8 +4,8 @@
 
 This replaces "Locker" in `LOCKER-AND-FRIENDS.md` and the two buttons in `TABS.md`.
 
-- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v25/index.html
-- Exact code: `locker()`, `PARTS`, `playBoom` in `menus-v25/app.js`. Pictures: `screens/v25/locker-outfit.jpg`, `locker-banner.jpg`, `locker-splash.jpg`.
+- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v27/index.html
+- Exact code: `locker()`, `PARTS`, `playBoom` in `menus-v27/app.js`. Pictures: `screens/v25/locker-outfit.jpg`, `locker-banner.jpg`, `locker-splash.jpg`.
 
 ## Places (left, top, width, height)
 
@@ -14,12 +14,21 @@ This replaces "Locker" in `LOCKER-AND-FRIENDS.md` and the two buttons in `TABS.m
 | Your banner, large, with level, name, trophies | 14, 62, 309, 68 | 14, 58, 279, 52 |
 | Pencil, changes your name | 330, 62, 46, 68 | 300, 58, 46, 52 |
 | Box the two guys are drawn in | 0, 132, 390, 428 | 0, 112, 360, 274 |
-| Your die on the grass | 166, 486, 58, 58 | 157, 330, 46, 46 |
-| Your cup on the grass | 308, 458, 70, 92 | 294, 310, 54, 70 |
+| Your die on the grass, 3D | 166, 478, 65, 68 | 158, 331, 48, 48 |
+| Your cup on the grass, 3D | 309, 429, 80, 111 | 271, 300, 53, 74 |
 | The row | 0, 564, 390, 60 | 0, 390, 360, 52 |
 | Tray, scrolls | 0, 624, 390, 148 | 0, 442, 360, 126 |
 
 The small banner in the top left fades out on this page only, since the large one replaces it. Coins, Diamond Dice and friends stay.
+
+## The die and cup are 3D (added December 28, 12:28 PM)
+
+Divyesh asked whether they should be 3D like the guys. Claude said yes and built it. Picture: `screens/v26/locker.png`.
+
+- Real objects standing on the grass in the same scene and light as the guys, with a soft shadow. No white sticker edge. Use the game's own die, in the skin they have on, and the new red cup model with that die resting in it.
+- Larger than life so they read on a phone: next to a guy about 6 feet tall, the die is 0.84 feet and the cup 1.1.
+- Tapping the die makes it hop and roll once, a little under a second, and opens Dice. Tapping the cup makes it bump and opens Splash. Picking a new die rolls it too. With less motion on, they stay still.
+- The small pictures in the row stay pictures.
 
 ## The row
 
@@ -30,7 +39,7 @@ Widths at 390: 53, 43, 59, 66, 57, 46, 57. The words don't fit seven equal width
 - The tray shows only what they own, then "More in the Shop", which jumps to that part of the Shop.
 - **Tapping the thing works too**: banner, die, cup, or a guy's hat, face or shirt.
 - With Banner, Dice or Splash open, tapping a guy goes back to his clothes.
-- The die is 1.35 times as large while Dice is open. Changing it changes the one on the grass.
+- The die is 1.33 times as large while Dice is open. Changing it changes the one on the grass.
 - Banners are three to a row, 44 tall. Everything else is five.
 - The page opens on Outfit.
 

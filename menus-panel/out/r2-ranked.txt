@@ -1,0 +1,15 @@
+1. I disagree most with the skeptic (Neighbor's Complaint File). A live 1v1 game is not a scrapbook. Typewriter ink, red pen notes, manila dividers, and burnt holes in Fireball wreck split-second readability. On screen 8, Slow-mo already blocks Blondie's face and Fireball hides its 4 cost while lighting two of three yellow bars. Instant-photo clutter turns an existing HUD problem into a mess. Worse, the skeptic doesn't even know how die plays yet and builds the whole menu around a joke instead of the match.
+
+2. Scores (play / human-made / fast phone read):
+Lawn Chair & Flipboard (mine): 9 / 8 / 9 — flaw: push it too dry and it feels like a sterile gym scoreboard with no yard humor.
+Cookout Scorepad (casual): 8 / 8 / 9
+Backyard Field Day (highschool): 8 / 8 / 8
+Bounce Print League (artist): 7 / 9 / 7
+Under the Die Table (college): 6 / 9 / 5
+Neighbor's Complaint File (skeptic): 4 / 9 / 3
+
+3. Lawn Chair & Flipboard wins. Condensed numbers, dark nameplates, and clean strap tabs let me watch the die arc instead of brown bars and giant gingham. Steal flat ink, one hard afternoon shadow, and the crooked-pip loading animation from Bounce Print League. Steal loose shop items with handwritten prices from Under the Die Table to break up those identical cream boxes. Steal plain number labels from Cookout Scorepad. Add real level-4 stats on Big pots, not just a border note.
+
+4. What ruins Lawn Chair & Flipboard: putting real striped webbing texture behind names, buttons, or the match score. Stripes behind text repeat the exact Checkered and String lights disaster on the banner screen. Keep webbing strictly as edge trim.
+
+5. Favorite currencies: casual's Blue Ticket (cobalt notched rectangle, one cream punch hole) and Gold Die (tilted yellow cube, three dark pips). Cleaner at 24 pixels than my own Yard Ticket, because cutting the center stripe kills leftover noise.

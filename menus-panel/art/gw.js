@@ -1,0 +1,1 @@
+const S=require('./serve.js');(async()=>{const{b,pg}=await S.open(null,390,844,2,{hasTouch:true,isMobile:true});await pg.evaluate(()=>{MOCK.me.cup='gold';MOCK.me.wat='tailgate';MOCK.end(true)});await pg.waitForFunction(()=>!MOCK.busy);await pg.waitForTimeout(2500);await pg.screenshot({path:'out/gw.png'});await b.close()})()

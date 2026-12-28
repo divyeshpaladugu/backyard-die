@@ -1,6 +1,6 @@
 #!/bin/bash
 # Asks six made-up players about the menus, then has them argue. Half run on Codex and half on Antigravity, so two different models disagree.
-# Usage: ./run.sh 1   then   ./run.sh 2
+# Rounds 1 and 2 used old/. Usage now: ./run.sh 3   then   ./run.sh 4
 cd "$(dirname "$0")"; mkdir -p out; R=$1
 ask(){ local id=$1 tool=$2 P; P=$(python3 -c "import json,sys;print(open('round$R.txt').read().replace('{WHO}',json.load(open('people.json'))['$id']))")
  if [ -s "out/r$R-$id.txt" ]; then return; fi

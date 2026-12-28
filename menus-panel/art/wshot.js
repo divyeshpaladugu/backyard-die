@@ -1,0 +1,5 @@
+const S=require('./serve.js');(async()=>{const W=+process.argv[2]||390,H=+process.argv[3]||844,sc=+process.argv[4]||1,T=process.argv[5]||'w';const J=[];for(const won of[1,0])for(const v of[1,2,3,4])J.push([won,v]);const L=J.slice();await Promise.all([0,1,2].map(async()=>{let j;while(j=J.shift()){const[won,v]=j;const{b,pg}=await S.open(null,W,H,sc,{hasTouch:true,isMobile:true});pg.on('pageerror',e=>console.log('ERR',e.message));await pg.waitForTimeout(500);await pg.evaluate(([w,v])=>{MOCK.me.opt.win=v;MOCK.end(!!w)},[won,v]);await pg.waitForFunction(()=>!MOCK.busy,null,{timeout:20000});await pg.waitForTimeout(2600);await pg.evaluate(w=>{MOCK.emote(w?0:1,'bring_it');},won);await pg.waitForTimeout(1300);await pg.screenshot({path:`out/${T}-${won}${v}.png`});await b.close()}}));
+require('child_process').execSync(`/tmp/m/v/bin/python -c "
+from PIL import Image
+for w in (1,0):
+    L=[Image.open(f'out/${T}-{w}{v}.png').convert('RGB') for v in (1,2,3,4)];a,h=L[0].size;im=Image.new('RGB',((a+10)*4,h));[im.paste(x,(i*(a+10),0)) for i,x in enumerate(L)];im.save(f'out/${T}-s{w}.png')"`)})()

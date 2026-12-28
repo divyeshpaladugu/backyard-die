@@ -1,0 +1,60 @@
+// Everything the screens show. Names, prices and levels are samples from the money and cards plans.
+const GUYS = { mullet: 'Mullet', bearded: 'Red Beard', blond: 'Blondie', 'backwards-hat': 'Shades' };
+const OUTFITS = { classic: { n: 'Classic', own: 1 }, luau: { n: 'Luau', own: 1 }, picnic: { n: 'Picnic', coins: 2500 }, rugby: { n: 'Rugby', coins: 4000 }, tiedye: { n: 'Tie-dye', gold: 500 } };
+const HATS = { '': { n: 'Their own', own: 1 }, bucket: { n: 'Bucket', own: 1 }, straw: { n: 'Straw', coins: 1500 }, cowboy: { n: 'Cowboy', gold: 100 } };
+const SHADES = { '': { n: 'Their own', own: 1 }, wrap: { n: 'Wraparounds', coins: 1500 } };
+const DICE = { white: { n: 'Classic', own: 1 }, red: { n: 'Red', own: 1 }, wood: { n: 'Wood', coins: 1500 }, camo: { n: 'Camo', coins: 2500 }, melon: { n: 'Watermelon', gold: 100 }, disco: { n: 'Disco', gold: 100 } };
+const svg = (w, h, s) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${s}</svg>`)}")`;
+const flower = (x, y, c, r = 5) => [0, 72, 144, 216, 288].map(a => `<circle cx='${x + r * Math.sin(a / 57.3)}' cy='${y - r * Math.cos(a / 57.3)}' r='${r * .72}' fill='${c}'/>`).join('') + `<circle cx='${x}' cy='${y}' r='${r * .5}' fill='#ffb32e'/>`;
+const BANNERS = {
+  picnic: { n: 'Picnic', own: 1, p: 'conic-gradient(#d8321f 25%,#ee9a8a 0 50%,#fff6e4 0 75%,#ee9a8a 0)', s: '16px 16px' },
+  chair: { n: 'Lawn chair', own: 1, p: 'repeating-linear-gradient(0deg,#0000 0 9px,#3f8f5fcc 9px 14px,#0000 14px 18px,#ffb32ecc 18px 21px),repeating-linear-gradient(90deg,#fff6e4 0 9px,#3f8f5f 9px 14px,#fff6e4 14px 18px,#ffb32e 18px 21px)' },
+  luau: { n: 'Luau', coins: 1500, p: svg(44, 44, `<rect width='44' height='44' fill='#0f8f8a'/>${flower(11, 12, '#fff1d6')}${flower(33, 33, '#ff7d62')}`) },
+  camo: { n: 'Camo', coins: 1500, p: svg(80, 44, `<rect width='80' height='44' fill='#8a8a5c'/><path d='M0 8q14-10 26 0t20 2-8 12-24 2-14-8zM50 30q10-9 22-2t8 14H52z' fill='#4d5533'/><path d='M28 26q12-6 18 2t-6 12-18-2zM56 0h20q0 10-10 12T56 0z' fill='#6b4f33'/><path d='M4 34q8-6 14 0t-4 10H0zM40 8q8-2 10 4t-8 5z' fill='#b7ae86'/>`) },
+  sunset: { n: 'Sunset', coins: 2500, p: 'linear-gradient(#3b2a63 0 20%,#8c3b6e 0 40%,#d9503f 0 60%,#f58a2c 0 80%,#ffc93c 0)' },
+  lights: { n: 'String lights', gold: 100, p: svg(66, 44, `<rect width='66' height='44' fill='#16294a'/><path d='M0 9q33 20 66 0' stroke='#0a1220' stroke-width='2' fill='none'/>${[[11, 17], [33, 23], [55, 17]].map(([x, y]) => `<circle cx='${x}' cy='${y}' r='9' fill='#ffd76b' opacity='.28'/><circle cx='${x}' cy='${y}' r='4.5' fill='#ffe9a8'/>`).join('')}`) },
+  race: { n: 'Checkered', gold: 100, p: 'conic-gradient(#fff 25%,#222 0 50%,#fff 0 75%,#222 0)', s: '15px 15px' },
+  gold: { n: 'High roller', gold: 1000, p: svg(44, 44, `<rect width='44' height='44' fill='#d08c12'/>${[[2, 4], [24, 22]].map(([x, y]) => `<rect x='${x}' y='${y}' width='18' height='18' rx='4' fill='#ffd24a'/><g fill='#7a4300'><circle cx='${x + 5}' cy='${y + 5}' r='2'/><circle cx='${x + 9}' cy='${y + 9}' r='2'/><circle cx='${x + 13}' cy='${y + 13}' r='2'/></g>`).join('')}`) },
+};
+const T = '#e02a1a', D = '#1f5bff';
+const CARDS = {
+  fireball: { n: 'Fireball', slot: 'toss', lv: 4, have: 26, d: 'Your toss leaves the table about twice as fast.', a: 'They can back up early, or use Slow-mo.' },
+  pots: { n: 'Big pots', slot: 'toss', lv: 3, have: 23, d: 'Their cups turn into big kitchen pots for one toss.', a: 'They can guard the rebounds, or use Lids.' },
+  slowmo: { n: 'Slow-mo', slot: 'def', lv: 3, have: 14, d: 'Time slows after the bounce, and you run faster.', a: 'They can aim for a cup, since a sink can’t be caught.' },
+  hands: { n: 'Big hands', slot: 'def', lv: 2, have: 11, d: 'Your hands grow and catch from further away.', a: 'They can toss away from both of your guys.' },
+  drop: { n: 'Drop shot', slot: 'toss', lv: 0, at: 8, d: 'Lands soft and barely rolls off the edge.', a: 'They can step in close.' },
+  ghost: { n: 'Ghost die', slot: 'toss', lv: 0, at: 12, d: 'Fades out at the top and comes back at the bounce.', a: 'They can follow its shadow on the table.' },
+  lids: { n: 'Lids', slot: 'def', lv: 0, at: 10, d: 'Your cups are covered for one toss.', a: 'They can aim for open table.' },
+  second: { n: 'Second chance', slot: 'def', lv: 0, at: 14, d: 'Your first miss pops back up once.', a: 'They can make you run, so the second try is hard too.' },
+};
+const NEED = [0, 0, 5, 10, 20, 40, 60, 90, 120], COST = [0, 0, 100, 200, 300, 500, 800, 1200, 1900]; // to reach that level
+const PACKS = [[100, '$0.99', 'pack1'], [500, '$4.99', 'pack2'], [1050, '$9.99', 'pack3'], [2200, '$19.99', 'pack4']];
+const SW = [[100, 2000], [500, 10000]];
+const ARENAS = [['Backyard', 0], ['Frat House', 300], ['Tailgate', 700], ['Beach', 1200], ['Rooftop', 1800]].map(([n, at]) => ({ n, at, img: 'img/a-' + n.toLowerCase().replace(' ', '-') + '.jpg', x: { Backyard: 62, 'Frat House': 40, Tailgate: 60, Beach: 45, Rooftop: 55 }[n] }));
+// The choices behind the Options tab.
+const COINS = { coin_stack: 'Stack', coin_stackcup: 'Stack, cup on top', coin_cup: 'One coin' };
+// earned in matches, then mostly bought. An empty earned picture means whichever yellow coin is picked.
+const MONEY = [
+  ['Coins', '', 'Diamond Dice', 'diamond_die'], ['Coins', '', 'Diamonds', 'diamond'], ['Coins', '', 'Ice Dice', 'ice'], ['Coins', '', 'Emeralds', 'emerald'], ['Coins', '', 'Clovers', 'clover'],
+  ['Coins', '', 'Fireflies', 'fireflies'], ['Coins', '', 'Marbles', 'marble'], ['Tickets', 'blue_ticket', 'Gold Dice', 'gold_die'], ['Lids', 'blue_lid', 'Gold Dice', 'gold_die'], ['Stickers', 'mint_sticker', 'Gold Dice', 'gold_die'],
+];
+// What each card does at a level, from the cards plan: [words, at level 1, at level 8, digits]. The others have no numbers yet.
+const GROW = { fireball: ['Speed', 2.1, 2.15, 2, '× a normal toss'], pots: ['Pot size', 1.65, 2, 2, '× a cup'], slowmo: ['Lasts', 1.2, 2, 1, ' seconds'], hands: ['Extra reach', 0, 10, 0, '%'] };
+const MODES = {
+  Ranked: { n: 'Ranked 1v1', d: 'You play both guys. Win trophies.', at: 'c-hands' }, '2v2': { n: '2v2', d: 'You and a friend, one guy each. No trophies.', at: 'face2' },
+  Arcade: { n: 'Arcade 1v1', d: 'Your cards at their real levels. No trophies.', at: 'c-fireball' }, Plain: { n: 'No cards', d: 'Just the die. No trophies.', at: 'die-white' },
+};
+// st: on, match, lobby or off
+const FRIENDS = [
+  { id: 'sam', name: 'Sam', ban: 'luau', tro: 412, st: 'on', team: [{ guy: 'blond', outfit: 'picnic', hat: 'straw', shades: '' }, { guy: 'backwards-hat', outfit: 'luau', hat: '', shades: '' }] },
+  { id: 'jules', name: 'Jules', ban: 'sunset', tro: 268, st: 'lobby', team: [{ guy: 'backwards-hat', outfit: 'rugby', hat: 'bucket', shades: '' }, { guy: 'mullet', outfit: 'tiedye', hat: '', shades: '' }] },
+  { id: 'rob', name: 'Big Rob', ban: 'camo', tro: 731, st: 'match', team: [{ guy: 'bearded', outfit: 'rugby', hat: 'cowboy', shades: '' }, { guy: 'blond', outfit: 'classic', hat: '', shades: '' }] },
+  { id: 'nia', name: 'Nia', ban: 'race', tro: 355, st: 'on', team: [{ guy: 'mullet', outfit: 'rugby', hat: '', shades: 'wrap' }, { guy: 'bearded', outfit: 'classic', hat: '', shades: '' }] },
+  { id: 'duke', name: 'Duke', ban: 'picnic', tro: 224, st: 'on', team: [{ guy: 'backwards-hat', outfit: 'picnic', hat: '', shades: '' }, { guy: 'bearded', outfit: 'tiedye', hat: 'bucket', shades: '' }] },
+  { id: 'casey', name: 'Casey', ban: 'chair', tro: 190, st: 'off', ago: '2 h ago', team: [{ guy: 'blond', outfit: 'luau', hat: '', shades: '' }, { guy: 'mullet', outfit: 'classic', hat: '', shades: '' }] },
+];
+const RECENT = [{ id: 'tuck', name: 'Tuck', tro: 301, how: 'You won 11 to 8' }, { id: 'ray', name: 'Ray', tro: 255, how: 'You lost 9 to 11' }];
+// takes on one page: the poster, tape to play, cards up top. Each has the boards it was drawn for.
+const TAKES = { 1: ['Cleaned up', 'red'], 2: ['Red tape', 'blue'], 3: ['Long strip', 'red'], 4: ['Taped up', 'red'], 5: ['Two strips', 'red'], 6: ['Huge play', 'blue'] };
+const HUDS = { 1: 'Slim banners', 2: 'Just words', 3: 'Corner', 4: 'One strip' };
+const SHOPS = { t_stall: 'Stand', t_tag: 'Price tag', t_bag: 'Bag' };

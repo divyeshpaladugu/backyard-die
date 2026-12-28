@@ -64,7 +64,7 @@ Minus, number, plus, then "Buy 3, 60 Coins". Ten a day in total across all cards
 
 ## The cards in these pictures
 
-The drawn cards are the style Divyesh picked on Dec 28, 2026 (Comic + fortune), with a red name bar for toss and blue for defense. The ten were redrawn on Dec 28 after Divyesh found mistakes; the corrected set has gone to them and isn't approved yet. Art is in `pictures/cards/`, 768 wide, and replaces the earlier files. The card pictures in the Shop screenshots here are the older drawings.
+The drawn cards are the style Divyesh picked on Dec 28, 2026 (Comic + fortune), with a red name bar for toss and blue for defense. The ten were redrawn on Dec 28 after Divyesh found mistakes; the corrected set has gone to them and isn't approved yet. Art is in `pictures/cards/`, 768 wide, and replaces the earlier files. The card pictures in the Shop screenshots here are the older drawings. Super dive (`dive.jpg`, defense, cost 3) replaces Fast feet; there is no `feet.jpg` any more. Its words: "Dive twice as far, with a surer grab."
 
 Card frame, as shares of the card's width: paper edge 4%, ink lines 1.3%, name bar 19.5% tall, cost die 22%, level plate 19% x 20%. Paper #F1DFB4, ink #17120D, toss #D92A1C, defense #1C56C9, level plate #FFC93A. Same plain edge at every level: Divyesh asked for that on Dec 28, so no gold or striped edge for now. Fit the picture to cover its window, 35% down.
 

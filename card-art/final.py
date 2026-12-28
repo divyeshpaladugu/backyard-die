@@ -13,7 +13,7 @@ C={'fireball':('n-fireball-b',(5,1,3),[(386,318),(180,411),(377,521),(589,409),(
 'hands':('n-hands-a',(4,1,5),[(385,65),(313,104),(378,153),(451,102),(314,181),(379,223),(451,183)]),
 'tramp':('g-tramp-a',(1,5,4),[(390,411),(254,484),(370,573),(507,482),(262,609),(367,686),(491,614)]),
 'slowmo':('s2-a',(3,1,2),[(384,117),(327,148),(376,185),(436,148),(328,205),(377,241),(436,205)]),
-'lids':('b2-lids-a',None,None),'feet':('f-feet',None,None)}
+'lids':('b2-lids-a',None,None),'dive':('n-dive-a',(5,3,6),[(640,195),(570,266),(653,302),(719,223),(589,338),(664,371),(731,297)])}
 # every (top, left, right) a real die can show: 1, 2, 3 run counterclockwise around their corner, opposite sides add up to 7
 def real(t,l,r):
     f=[(n if n<4 else 7-n) for n in (t,l,r)];odd=tuple(f) in ((1,3,2),(3,2,1),(2,1,3));return (odd+sum(n>3 for n in (t,l,r)))%2==0
@@ -29,6 +29,7 @@ def shape(im,pts):
 def fix(im,n):
     """small slips the reviewers found"""
     if n=='pots':rub(im,[(363,371,4,4.5,0),(508,377,4,4,0),(544,379,4,3.5,0)])
+    if n=='dive':rub(im,[(139.2,579,3,2.6,-30)])
     if n=='hands':rub(im,[(657,273,17,5,-22)])
     if n=='slowmo': # the little finger of his back hand
         k=im.crop((700,665,760,710)).resize((480,360),Image.LANCZOS);o=np.asarray(k).astype(int);f=k.copy();d=ImageDraw.Draw(f)
@@ -82,5 +83,5 @@ for n,(s,num,p) in C.items():
         sky=im.crop((470,0,768,128)).transpose(Image.FLIP_TOP_BOTTOM);big=Image.new('RGB',(im.width,991))
         for i,x in enumerate((470,172,-126)):big.paste(sky.transpose(Image.FLIP_LEFT_RIGHT) if i%2 else sky,(x,0))
         big.paste(im,(0,128));im=big
-    if n=='feet':im=im.resize((768,965),Image.LANCZOS) # so the window shows his hair and the whole flip-flop
+    if n=='dive':im=im.crop((0,0,768,893)) # so the level doesn't cover the die
     im.save(f'{O}/{n}.jpg',quality=92)

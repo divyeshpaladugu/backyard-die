@@ -29,7 +29,7 @@ Every Coins, Diamond Dice and spares reward shows its number, on every page. On 
 
 - Same model, size and bounces. **Only the outside changes**; the rim and inside stay white. Never use a cup brand's name.
 - `pictures/cups/cup-NAME.png` is 1012 x 184 and replaces exactly that part of `props.png`: left 1030, top 1282, right 2042, bottom 1466. `button-NAME.png` are the pictures for buttons.
-- Each player's cups stand on their own side, in every mode, and both players see both sets. In 2v2 each pair shares two cups: use the captain's for now (Claude's guess, ask before building).
+- Each player's cups stand on their own side, in every mode, and both players see both sets. In 2v2 each teammate gets one of the pair's two cups, in their own design, so nobody's cup is hidden (the coordinator's pick, easy to change).
 - Big pots and Lids cover the cup as before.
 - Shop: "Cups" between Dice and Banners. Tapping one shows it large and turning, with the player's die in it, and "Both cups on your side of the table".
 - Locker: a new "Cup" button between Dice and Splash. The row is eight now, so "Swap guy" is just "Swap". Widths at 390: 54, 39, 59, 43, 54, 41, 39, 52. The cup on the grass wears the one you picked. Tapping that cup still plays the splash.

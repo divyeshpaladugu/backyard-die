@@ -1,0 +1,11 @@
+# Rooftop arena
+
+Each round includes two triangles for the game lawn. I checked the eight game cameras including rear. Brightness is mean sRGB luma in percent on the right of compare.jpg. The table is the original beige stand-in, with RGB means and the peak channel given separately. White is the predicted upward white RGB under the configured sky and sun, before measuring the packed header. The two head samples cover the left wall and the right door in the reference framing. The two roof samples are in the foreground and beyond the table. See `blender/measure.py` for pixel bounds.
+
+- **01** Replaced the Beach scene with a night skyline on four sides, three building layers, concrete, painted wear and lighting falloff, continuous capped brickwork, stair enclosure and clay planters with cutout leaves. Preserved the court, posts and cord. Updated lighting, preview and pack checks.
+- **27,509 triangles.** Preflight passed. Table 69.97% (RGB 75.78 / 69.12 / 61.26%, peak 77.65%). White 84.51 / 80.26 / 77.25%. Left wall 58.35%, right door 32.16%. Near roof 49.26%, far roof 42.96%.
+- Short shadows and clear parapet behind the left head in main and defense. No lawn edge. The right door is too dark and bare, the skyline looks like a continuous block, and small blue slivers show between some buildings in angled views. The tower, lamp, outer light strings and side furnishings remain.
+
+- **02** Added a staved water tank on a braced frame, a worn metal door with hardware, a gooseneck lamp and painted light pool, and two gold bulb strings. Varied skyline heights, closed gaps with low roofs, strengthened concrete texture and brightened the far court.
+- **55,711 triangles.** Preflight passed. Table 70.01% (RGB 75.82 / 69.16 / 61.29%, peak 77.25%). White 84.51 / 80.26 / 77.25%. Left wall 59.01%, right door 53.86%. Near roof 49.33%, far roof 46.44%. Defense head regions 58.84% and 54.77% using estimated heights of 4.05–5.0 ft and width 0.84 ft.
+- All eight views have city coverage, short shadows and no visible lawn edge. Both head positions clear the city in main and defense. The low roofs form blank dark bands, the bulbs need softer painted glows, and the side and rear areas still need vents, pipework, bench and skylight. Paused for review before baking.

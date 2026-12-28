@@ -1,5 +1,5 @@
 """The chosen look, Comic + fortune: paints the dots on each blank die and writes the ten cards to OUTDIR/<card>.jpg"""
-import os,sys
+import math,os,sys
 import cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 from dots import paint
@@ -11,7 +11,7 @@ C={'fireball':('n-fireball-b',(5,1,3),[(386,318),(180,411),(377,521),(589,409),(
 'ghost':('f-ghost',(6,2,4),[(384,152),(174,248),(382,357),(593,246),(177,500),(382,616),(588,502)]),
 'zigzag':('n-zigzag-a',(5,4,1),[(333,425),(163,558),(346,677),(516,535),(203,739),(381,851),(540,719)]),
 'hands':('n-hands-a',(4,1,5),[(385,65),(313,104),(378,153),(451,102),(314,181),(379,223),(451,183)]),
-'tramp':('g-tramp-a',(1,5,4),[(390,411),(254,484),(370,573),(507,482),(262,609),(367,686),(491,614)]),
+'tramp':('n-stand-a',(1,5,4),[(326,77),(217,139),(307,209),(411,139),(226,234),(309,297),(411,230)]),
 'slowmo':('s2-a',(3,1,2),[(384,117),(327,148),(376,185),(436,148),(328,205),(377,241),(436,205)]),
 'lids':('b2-lids-a',None,None),'dive':('n-dive-a',(5,3,6),[(640,195),(570,266),(653,302),(719,223),(589,338),(664,371),(731,297)])}
 # every (top, left, right) a real die can show: 1, 2, 3 run counterclockwise around their corner, opposite sides add up to 7
@@ -26,9 +26,36 @@ def rub(im,spots):
     im.paste(Image.fromarray(cv2.inpaint(np.asarray(im).copy(),m,4,cv2.INPAINT_TELEA)))
 def shape(im,pts):
     k=Image.new('L',(im.width*4,im.height*4));ImageDraw.Draw(k).polygon([(x*4,y*4) for x,y in pts],fill=255);return k.resize(im.size,Image.LANCZOS)
+def stand(im):
+    """Trampoline: add the lowered hand's missing pointing finger, and join the grass and rim up to the speed lines."""
+    a=np.array(im).astype(int)
+    for y in range(726,737):
+        for x in range(262,352):
+            r,g,b=a[y,x]
+            if g>r+25 and g>90 and r>14: a[y,x]=(4,122,48)
+    for y0,h,sl in ((736.6,2.2,-.02),(748.6,2.6,-.02)):
+        for x in range(268,346):
+            m=y0+(x-307)*sl
+            for y in range(int(m-1),int(m+h+1)):
+                if m<=y+.5<=m+h: a[y,x]=(10,8,6)
+    im=Image.fromarray(a.clip(0,255).astype('uint8'))
+    s=8;x0,y0=690,525;big=im.crop((x0,y0,768,600)).resize((78*s,75*s),3);d=ImageDraw.Draw(big)
+    P=lambda x,y:((x-x0)*s,(y-y0)*s)
+    def cap(p,q,r0,r1,c):
+        for i in range(61):
+            t=i/60;x=p[0]+(q[0]-p[0])*t;y=p[1]+(q[1]-p[1])*t+1.2*math.sin(math.pi*t)*-1;r=r0+(r1-r0)*t
+            d.ellipse([*P(x-r,y-r),*P(x+r,y+r)],fill=c)
+    A,B=(724,553.5),(747,560)
+    cap(A,B,5.6,5.0,(10,8,6))
+    cap((715,551.5),B,4.4,3.3,(253,176,112))
+    d.line([P(727,551.2),P(737,552.2)],fill=(10,8,6),width=int(1.5*s))
+    d.arc([*P(745.4,556.8),*P(750,562.4)],-80,60,fill=(190,95,50),width=5)
+    im.paste(big.resize((78,75),Image.LANCZOS),(x0,y0));return im
+
 def fix(im,n):
     """small slips the reviewers found"""
     if n=='pots':rub(im,[(363,371,4,4.5,0),(508,377,4,4,0),(544,379,4,3.5,0)])
+    if n=="tramp":im.paste(stand(im))
     if n=='dive':rub(im,[(139.2,579,3,2.6,-30)])
     if n=='hands':rub(im,[(657,273,17,5,-22)])
     if n=='slowmo': # the little finger of his back hand

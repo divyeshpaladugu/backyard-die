@@ -44,7 +44,8 @@ const Guys = (() => {
 
   const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(30,18,8,.6)'); g.addColorStop(1, 'rgba(30,18,8,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const make = () => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({})); m.visible = false;
-    const sh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.4), new THREE.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(.35, .01, -.1); g.add(sh, m); g.userData = { m, key: '' }; return g; };
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.4), new THREE.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(.35, .01, -.1); const ring = new THREE.Mesh(new THREE.RingGeometry(1.28, 1.44, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .95, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.set(0, .03, .1); ring.visible = false;
+    g.add(sh, ring, m); g.userData = { m, ring, key: '' }; return g; };
   const dress = (g, w) => { const u = g.userData, key = [w.guy, w.outfit, w.hat, w.shades].join(); if (u.key === key) return; u.key = key;
     waiting.add(key); Promise.all([geo(w.guy), tex(w.guy, w.outfit)]).then(([ge, t]) => { waiting.delete(key); if (u.key !== key) return; u.m.geometry = ge; u.m.material.map = t; u.m.material.needsUpdate = true; u.m.visible = true;
       if (u.extra) g.remove(u.extra); const x = u.extra = new THREE.Group(), f = FIT[w.guy];
@@ -57,14 +58,18 @@ const Guys = (() => {
     s.add(new THREE.HemisphereLight(0xe4efff, 0x7a6a44, .72)); const sun = new THREE.DirectionalLight(0xffe2b8, .85); sun.position.set(-5, 7, 8); s.add(sun); const rim = new THREE.DirectionalLight(0xffc98a, .35); rim.position.set(6, 5, -6); s.add(rim);
     return stages[id] = { s, cam, guys: [] }; };
   // view: { id, box: DOMRect-like, crew: [{guy,outfit,hat,shades,x,z,turn}], y, h, dist }
+  const ray = new THREE.Raycaster(), V2 = new THREE.Vector2();
   return {
+    // x and y are pixels inside the view's box; answers which guy was touched and how high up, in feet
+    pick(id, b, x, y) { const st = stages[id]; if (!st) return null; st.s.updateMatrixWorld(); ray.setFromCamera(V2.set(x / b.width * 2 - 1, 1 - y / b.height * 2), st.cam);
+      const hit = st.guys.map((g, i) => g.visible && { i, h: ray.intersectObjects([g.userData.m, ...(g.userData.extra ? g.userData.extra.children : [])], true)[0] }).filter(q => q && q.h).sort((a, c) => a.h.distance - c.h.distance)[0]; return hit ? { i: hit.i, up: hit.h.point.y } : null; },
     HATS, SHADES, lin,
     el: ren.domElement, set onload(f) { onload = f; }, get busy() { return waiting.size; },
     size(w, h) { ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); ren.setSize(w, h); },
     draw(views, H, t = 0) { ren.setScissorTest(false); ren.clear(); ren.setScissorTest(true);
       for (const v of views) { const st = stage(v.id), b = v.box; if (b.width < 2 || b.height < 2) continue;
         while (st.guys.length < v.crew.length) { const g = make(); st.guys.push(g); st.s.add(g); }
-        st.guys.forEach((g, i) => { const w = v.crew[i]; g.visible = !!w; if (!w) return; dress(g, w); g.position.set(w.x || 0, w.up || 0, w.z || 0); g.rotation.y = w.turn || 0; const br = 1 + .006 * Math.sin(t * 1.9 + i * 2); g.userData.m.scale.set(1, br, 1); if (g.userData.extra) g.userData.extra.scale.set(1, br, 1); });
+        st.guys.forEach((g, i) => { const w = v.crew[i]; g.visible = !!w; if (!w) return; dress(g, w); g.userData.ring.visible = !!w.ring; g.userData.m.material.color.setHex(w.dark ? 0x05080f : 0xffffff); g.userData.m.material.emissive.setHex(w.dark ? w.dark : 0); g.position.set(w.x || 0, w.up || 0, w.z || 0); g.rotation.y = w.turn || 0; const br = 1 + .006 * Math.sin(t * 1.9 + i * 2); g.userData.m.scale.set(1, br, 1); if (g.userData.extra) g.userData.extra.scale.set(1, br, 1); });
         const c = st.cam; c.fov = 24; c.aspect = b.width / b.height; const need = Math.max(v.h, (v.w || 0) / c.aspect), D = need / 2 / Math.tan(12 * Math.PI / 180); c.position.set(0, v.y + (v.lift || 0), D); c.lookAt(0, v.y, 0); c.updateProjectionMatrix();
         ren.setViewport(b.left, H - b.top - b.height, b.width, b.height); ren.setScissor(b.left, H - b.top - b.height, b.width, b.height); ren.render(st.s, c); } },
   };

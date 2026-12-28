@@ -32,12 +32,28 @@ const PACKS = [[100, '$0.99', 'pack1'], [500, '$4.99', 'pack2'], [1050, '$9.99',
 const SW = [[100, 2000], [500, 10000]];
 const ARENAS = [['Backyard', 0], ['Frat House', 300], ['Tailgate', 700], ['Beach', 1200], ['Rooftop', 1800]].map(([n, at]) => ({ n, at, img: 'img/a-' + n.toLowerCase().replace(' ', '-') + '.jpg' }));
 // The choices behind the Options tab.
-const COINS = { coin_five: 'Five pips', coin_cup: 'Cup', coin_stack: 'Stack', coin_square: 'Square' };
+const COINS = { coin_stack: 'Stack', coin_stackcup: 'Stack, cup on top', coin_cup: 'One coin' };
 // earned in matches, then mostly bought. An empty earned picture means whichever yellow coin is picked.
 const MONEY = [
   ['Coins', '', 'Diamond Dice', 'diamond_die'], ['Coins', '', 'Diamonds', 'diamond'], ['Coins', '', 'Ice Dice', 'ice'], ['Coins', '', 'Emeralds', 'emerald'], ['Coins', '', 'Clovers', 'clover'],
   ['Coins', '', 'Fireflies', 'fireflies'], ['Coins', '', 'Marbles', 'marble'], ['Tickets', 'blue_ticket', 'Gold Dice', 'gold_die'], ['Lids', 'blue_lid', 'Gold Dice', 'gold_die'], ['Stickers', 'mint_sticker', 'Gold Dice', 'gold_die'],
 ];
+// What each card does at a level, from the cards plan: [words, at level 1, at level 8, digits]. The others have no numbers yet.
+const GROW = { fireball: ['Speed', 2.1, 2.15, 2, '× a normal toss'], pots: ['Pot size', 1.65, 2, 2, '× a cup'], slowmo: ['Lasts', 1.2, 2, 1, ' seconds'], hands: ['Extra reach', 0, 10, 0, '%'] };
+const MODES = {
+  Ranked: { n: 'Ranked 1v1', d: 'You play both guys. Win trophies.', at: 'c-hands' }, '2v2': { n: '2v2', d: 'You and a friend, one guy each. No trophies.', at: 'face2' },
+  Arcade: { n: 'Arcade 1v1', d: 'Your cards at their real levels. No trophies.', at: 'c-fireball' }, Plain: { n: 'No cards', d: 'Just the die. No trophies.', at: 'die-white' },
+};
+// st: on, match, lobby or off
+const FRIENDS = [
+  { id: 'sam', name: 'Sam', ban: 'luau', tro: 412, st: 'on', team: [{ guy: 'blond', outfit: 'picnic', hat: 'straw', shades: '' }, { guy: 'backwards-hat', outfit: 'luau', hat: '', shades: '' }] },
+  { id: 'jules', name: 'Jules', ban: 'sunset', tro: 268, st: 'lobby', team: [{ guy: 'backwards-hat', outfit: 'rugby', hat: 'bucket', shades: '' }, { guy: 'mullet', outfit: 'tiedye', hat: '', shades: '' }] },
+  { id: 'rob', name: 'Big Rob', ban: 'camo', tro: 731, st: 'match', team: [{ guy: 'bearded', outfit: 'rugby', hat: 'cowboy', shades: '' }, { guy: 'blond', outfit: 'classic', hat: '', shades: '' }] },
+  { id: 'nia', name: 'Nia', ban: 'race', tro: 355, st: 'on', team: [{ guy: 'mullet', outfit: 'rugby', hat: '', shades: 'wrap' }, { guy: 'bearded', outfit: 'classic', hat: '', shades: '' }] },
+  { id: 'duke', name: 'Duke', ban: 'picnic', tro: 224, st: 'on', team: [{ guy: 'backwards-hat', outfit: 'picnic', hat: '', shades: '' }, { guy: 'bearded', outfit: 'tiedye', hat: 'bucket', shades: '' }] },
+  { id: 'casey', name: 'Casey', ban: 'chair', tro: 190, st: 'off', ago: '2 h ago', team: [{ guy: 'blond', outfit: 'luau', hat: '', shades: '' }, { guy: 'mullet', outfit: 'classic', hat: '', shades: '' }] },
+];
+const RECENT = [{ id: 'tuck', name: 'Tuck', tro: 301, how: 'You won 11 to 8' }, { id: 'ray', name: 'Ray', tro: 255, how: 'You lost 9 to 11' }];
 const PLAYS = { a: 'Yard', b: 'Close-up', c: 'Snapshots', d: 'Poster' };
 const HUDS = { 1: 'Slim banners', 2: 'Just words', 3: 'Corner', 4: 'One strip' };
 const SHOPS = { t_stall: 'Stand', t_tag: 'Price tag', t_bag: 'Bag' };

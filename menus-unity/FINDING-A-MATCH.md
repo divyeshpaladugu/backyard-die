@@ -15,8 +15,9 @@
 | Tip | 12, 684, 366, 86 | 12, 504, 336, 72 |
 | Cancel | 12, 780, 366, 50 | 12, 584, 336, 46 |
 
+- While connecting, the second line says "Connecting". Then:
 - Second line: "Near N trophies" in Ranked. 2v2 alone: "A teammate and two people to play". 2v2 with a friend: "Two people for you and NAME".
-- **Never flash by.** Show it at least 2.5 seconds, even if someone is found at once.
+- The wait is 5 to 10.5 seconds, 7.7 on average, sometimes much shorter. **Never flash by.** Show it at least 2.5 seconds, even if someone is found at once.
 - When found: Cancel stops working at that moment, the title becomes "Match found" on yellow, the tip slides down out of the way, and after about 1.1 seconds the match found screen comes in. Keep loading the match behind it.
 - Cancel goes back to Play. The phone's back button does the same. If the server says found and cancel cross, found wins.
 - If the connection drops, go back to Play and say "Can't connect. Try again".
@@ -42,7 +43,8 @@ The real arena of your own trophy place, sharp, with your two guys and their cup
 - Every 4 seconds or so one of them does a small move: come on, shrug, slow clap, too easy. Tapping a guy makes him do one. Same moves as the free emotes.
 - Found: the other team's cups drop onto the rings, 0.28 seconds each, the second 0.14 later, with their own cup design and the table knock sound. Then the red board slides in from the top and the blue one from the bottom (0.3 seconds), the guys and banners fade in, and "VS" pops.
 - 2v2 alone: your teammate is a dark blue shape until found.
-- If the match turns out to be in the other player's arena, change it behind the match found screen.
+- Use the arena already loaded behind this screen now, your own highest place. The match may be somewhere else, so never name the place here. That one loads behind the match found screen, as it does now.
+- Reuse the Shop's splash preview for the guys, table and cups, filling the screen. Measure it on a phone.
 
 ## 2. Who's next?
 

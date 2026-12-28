@@ -2,8 +2,8 @@
 
 Divyesh picked this one on Dec 28, 2026 ("Let's go with 2"). See `screens/play.png`, `screens/play-small-phone.png` and `screens/pick-a-match.png`. Colours, fonts, tape and the top and bottom bars are in `LOCKER-AND-FRIENDS.md`.
 
-- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v8/index.html, then Options, 2 (Red tape).
-- Exact code: `.t2`, `.pb`, `.ft`, `.hold`, `.ph` and `.mode` in `menus-v8/style.css`, and `play()` in `menus-v8/app.js`.
+- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v9/index.html, then Options, 2 (Red tape).
+- Exact code: `.t2`, `.pb`, `.ft`, `.hold`, `.ph` and `.mode` in `menus-v9/style.css`, and `play()` in `menus-v9/app.js`.
 - The yellow Options button is only for the mock-up. Leave it out.
 
 ## Layout

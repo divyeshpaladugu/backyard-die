@@ -15,7 +15,7 @@ const CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v14H11
 
 // what you own and wear; kept on this phone only
 const KEY = 'die-menus-5';
-const FRESH = () => ({ opt: { take: 1, boards: 'red', money: 0, coin: 'coin_stack', hud: 1, shop: 't_stall' }, name: 'Your name', ban: 'picnic', die: 'white', coins: 2340, gold: 85, tro: 246, lvl: 6, day: 0, added: {}, mode: 'Ranked', toss: 'fireball', def: 'slowmo', cards: Object.fromEntries(Object.entries(CARDS).map(([k, c]) => [k, [c.lv, c.have || 0]])),
+const FRESH = () => ({ opt: { take: 2, boards: 'blue', money: 0, coin: 'coin_stack', hud: 1, shop: 't_stall' }, name: 'Your name', ban: 'picnic', die: 'white', coins: 2340, gold: 85, tro: 246, lvl: 6, day: 0, added: {}, mode: 'Ranked', toss: 'fireball', def: 'slowmo', cards: Object.fromEntries(Object.entries(CARDS).map(([k, c]) => [k, [c.lv, c.have || 0]])),
   own: {}, team: [{ guy: 'mullet', outfit: 'classic', hat: '', shades: '' }, { guy: 'bearded', outfit: 'luau', hat: '', shades: '' }], set: { Music: 1, 'Sound effects': 1, Vibration: 1, 'Left-handed': 0 } });
 let me = FRESH(); try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.team) me = { ...me, ...s, opt: { ...me.opt, ...s.opt } }; } catch (e) {}
 if (!MODES[me.mode]) me.mode = 'Ranked';

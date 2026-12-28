@@ -54,7 +54,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #pows .go{width:82px;font-size:15px;line-height:16px;opacity:1;pointer-events:auto;background:#ffd21a;box-shadow:0 4px 0 var(--ink);animation:beat 1s infinite}#pows .go svg{width:40px;height:40px}#pows [data-p=tramp].used,#pows [data-p=tramp].go{font-size:14px}#pows .full{opacity:.95;background:#ffeeb0}#pows .used{width:82px;font-size:15px;line-height:16px;opacity:1;background:var(--red);color:#fff}@keyframes beat{50%{transform:scale(1.07)}}
 .cost{position:absolute;left:-9px;top:-9px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#ffd21a;font:700 16px/26px Karla,system-ui,sans-serif;text-align:center}
 #powA{position:fixed;left:50%;top:38%;width:116px;height:116px;margin:-58px;pointer-events:none;opacity:0}#powA svg{width:100%;height:100%;filter:drop-shadow(0 6px 0 #2b1a12)}#powA.on{animation:slam .65s ease-out}@keyframes slam{0%{opacity:0;transform:scale(2.6) rotate(-14deg)}22%{opacity:1;transform:scale(.9) rotate(4deg)}34%{transform:scale(1.06)}62%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-46px) scale(.6)}}
-#cardsV .three{gap:12px 9px;margin:9px 4px 9px 9px}#card .pc{position:relative;min-height:60px;padding:4px 2px 4px;border:3px solid #2b1a1255;border-radius:14px;background:#fff8ea;color:var(--ink);font-size:14px;line-height:15px;display:grid;justify-items:center;align-content:center;gap:3px}#card .pc[aria-pressed=true]{background:#ffd21a;border-color:var(--ink)}.pc svg{width:27px;height:27px}#sideT{margin:2px 0 10px}#card #sideT button{min-height:40px;padding:4px}#menu #cardT{margin:4px 2px 4px;min-height:46px}#card #deckB{margin:-6px 0 8px}#cardsV .set{margin:0}
+#cardsV .three{gap:12px 9px;margin:9px 4px 9px 9px}#card .pc{position:relative;min-height:60px;padding:4px 2px 4px;border:3px solid #2b1a1255;border-radius:14px;background:#fff8ea;color:var(--ink);font-size:14px;line-height:15px;display:grid;justify-items:center;align-content:center;gap:3px}#card .pc[aria-pressed=true]{background:#ffd21a;border-color:var(--ink)}.pc svg{width:27px;height:27px}#sideT{margin:2px 0 6px}#cardsV .set{min-height:38px;margin:0;padding-top:4px;padding-bottom:4px}#card #sideT button{min-height:40px;padding:4px}#menu #cardT{margin:4px 2px 4px;min-height:46px}#card #deckB{margin:-6px 0 8px}#cardsV .set{margin:0}
 #coach{position:fixed;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:440px;margin:auto;background:var(--ply);padding:14px;border-radius:24px;border:3px solid var(--ink);box-shadow:0 10px 26px #2b1a1280}#menu:not([hidden])~#coach{display:none}
 #coach small{font-size:15px}#coach h2{margin:0 0 6px;font:400 27px/1.1 "Bowlby One",Impact,sans-serif}#coach p{margin:0 0 12px;font-size:19px;line-height:1.35;font-weight:500;white-space:pre-line}#coach small:empty,#coach h2:empty{display:none}#coach .big{display:block;width:100%;min-height:60px;border-radius:16px;padding:6px 8px 10px;background:var(--red);color:#fff;box-shadow:inset 0 -6px 0 #a82213;font-size:24px}
 #steps{position:absolute;left:0;right:0;top:calc(23px + env(safe-area-inset-top));display:flex;gap:6px;justify-content:center}#steps i{width:11px;height:11px;border-radius:50%;border:2.5px solid var(--ink);background:#fff8ea99}#steps i.on{background:#ffd21a}#steps i.now{background:var(--red);width:22px;border-radius:7px}
@@ -84,7 +84,7 @@ body.lefty #pad{right:auto;left:14px}body.lefty #pows{right:auto;left:9px;justif
 <div id="botsV" hidden><div class="hd"><h2>Bot match</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><span>Bots</span><div class="three"><button class="pick" data-l="0">Easy</button><button class="pick" data-l="1">Normal</button><button class="pick" data-l="2">Hard</button></div>
 <span>First to</span><div class="two"><button class="pick" data-g="11">11</button><button class="pick" data-g="7">7, quick</button></div><button id="play2" class="big">Play</button></div>
 <div id="palsV" hidden><div class="hd"><h2>Play friends</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><div class="two"><button id="hostB" class="hot"><b>1v1</b>2 phones</button><button id="host4B" class="blue"><b>2v2</b>4 phones</button></div><button id="hostA" class="plain">1v1 with power-ups</button><button id="joinB">Join with a code</button></div>
-<div id="cardsV" hidden><div class="hd"><h2>Power-ups</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><div class="two" id="sideT"><button class="pick" data-side="us">You bring</button><button class="pick" data-side="foe">Bots bring</button></div><span id="cardsS">For your toss</span><div class="three" id="cardsA"></div><span id="cardsE">For your defense</span><div class="three" id="cardsD"></div><p id="cardT" role="status"></p><button id="topB" class="set">Level 8 cards<i></i></button><button id="freeB" class="set">Always charged, bots only<i></i></button><button id="botFreeB" class="set" hidden>Use them on every toss<i></i></button></div>
+<div id="cardsV" hidden><div class="hd"><h2>Power-ups</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><div class="two" id="sideT"><button class="pick" data-side="us">You bring</button><button class="pick" data-side="foe">Bots bring</button></div><span id="cardsS">For your toss</span><div class="three" id="cardsA"></div><span id="cardsE">For your defense</span><div class="three" id="cardsD"></div><p id="cardT" role="status"></p><button id="topB" class="set">Level 8 cards<i></i></button><button id="freeB" class="set">Always charged, bots only<i></i></button><button id="helperB" class="set">Sink helper<i></i></button><button id="botFreeB" class="set" hidden>Use them on every toss<i></i></button></div>
 <div id="gearV" hidden><div class="hd"><h2>Settings</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><button id="musB" class="set">Music<i></i></button><button id="sfxB" class="set">Sounds<i></i></button><button id="leftB" class="set">Left-handed<i></i></button>
 <button id="qrB">Share with a QR code</button>
 <div class="two"><button id="learn2" class="plain">Learn it again</button><button id="rulesB" class="plain" aria-expanded="false">Rules</button></div><p id="rules" hidden></p></div>
@@ -682,14 +682,29 @@ function next(){
 let swapDice=false,markOn=false,clock2=0;
 const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/.75;
 function handPos(){return palm(...heldBy).toArray()}
-function launch(land,h,jump,eng=0,rq=0){const p=heldBy[0],a=p.arms[heldBy[1]],f=palm(p,heldBy[1]).toArray();
+// Sinks are rare, so now and then a toss that was already close to a cup leaves the hand aimed right at it. Only the
+// release changes, by less than NUDGE feet at the cup: in the air the die flies like any other, on both phones.
+// dry: your tosses since your last sink, kept between matches. The more of them, the likelier the help.
+const NUDGE=1,LUCK=[14,.02,.5]; // LUCK: tosses before any help, how much each later one adds, and the most it can be
+let helper=true,dry=0,helped=false;
+const saveDry=()=>{try{localStorage.setItem('die-dry',dry)}catch(e){}};
+function luck(s){
+  helped=false;if(mode!=='match'||coach)return;
+  dry++;saveDry();
+  if(!helper||s.pw==='big'||s.dp==='lids'||me+3>=goal||Math.random()>Math.min(LUCK[2],(dry-LUCK[0])*LUCK[1]))return; // pots are easy already, and help never wins a match
+  const run=(c,to)=>{while(!c.done&&!c.first&&!(to&&c.v[1]<0&&c.p[1]<=T+CH))step(c,1/240);return c},c=run(copy(s),true);if(c.done||c.first)return;
+  const i=[0,1,2,3].filter(i=>CUPS[i][1]*s.dir>0).sort((a,b)=>Math.hypot(c.p[0]-CUPS[a][0],c.p[2]-CUPS[a][1])-Math.hypot(c.p[0]-CUPS[b][0],c.p[2]-CUPS[b][1]))[0];
+  const dx=CUPS[i][0]-c.p[0],dz=CUPS[i][1]-c.p[2];if(Math.hypot(dx,dz)>NUDGE)return;
+  const a=Math.random()*6.28,o=CR*.55*Math.random(),q=copy(s);q.v[0]+=(dx+o*Math.cos(a))/c.t;q.v[2]+=(dz+o*Math.sin(a))/c.t; // not always dead center
+  if(run(copy(q)).done==='sink'){s.v=q.v;helped=true}}
+function launch(land,h,jump,eng=0,rq=0,mine=false){const p=heldBy[0],a=p.arms[heldBy[1]],f=palm(p,heldBy[1]).toArray();
   S=toss(f,land,Math.max(h,f[1]+.6),turn?1:-1);S.by=p;S.wind=wind;S.jump=!!jump;if(p!==ctl){rq=jump?.8:.1;eng=mode!=='learn'&&Math.random()<(turn?BOT[lv()].spin:.4)?(Math.random()<.5?-1:1)*(.4+.6*Math.random()):0}
   if(arc){S.pw=act[onT()];S.lv8=top8[onT()];S.dp=act[onD()];S.dlv=top8[onD()]}
   S.need=mode==='match'?fk[turn?0:1]<MOSTK?fk[turn?0:1]+1:0:at('free')?1:0;
   S.eng=eng;S.rq=rq;S.kick=.16+.2*rq;S.spin=[9-4*Math.abs(eng),eng*30,4];
   // The spin bends the path but still lands on the aimed spot. Bots also allow for the breeze.
   {const t=Math.sqrt(2*(S.h-f[1])/G)+Math.sqrt(2*(S.h-T-R)/G);S.v[0]-=(eng*CURL+(p!==ctl?wind:0))*t/2}
-  if(vs)vsToss();heldBy=null;leap=null;st='fly';plan=null;if(mode==='learn'){les.s=S;S.tame=true;S.kick=0;S.dead=at('call')}
+  S.mineT=mine;if(mine)luck(S);if(vs)vsToss();heldBy=null;leap=null;st='fly';plan=null;if(mode==='learn'){les.s=S;S.tame=true;S.kick=0;S.dead=at('call')}
   if(!turn&&fresh()&&mode==='match')hint(leg?'Drop back to defend':both?'Your other player is up next':'Your teammate is up next');if(turn&&both)pickDefender();play('toss',.4)}
 // A run-up at the table is the best toss: tighter aim and a harder bounce. Standing still is the loosest.
 function myToss(land,h,eng){if(mode==='match'&&!coach&&fresh())try{localStorage.setItem('die-tips',++tips)}catch(e){}const p=heldBy[0],j=p.rt>0,rx=j?p.rx:0,rz=j?p.rz:0,rq=Math.max(0,Math.min(1,(-rz+Math.abs(rx)*.45)/10.5));let sc=lerp(.42,.13,rq)+.05*Math.abs(eng);if(hot3())sc*=.75;if(mode==='learn')sc*=.3;if(at('call')){land=[.1,-2.2];h=Math.max(h,11.5)} // the lesson's tosses go where they are aimed
@@ -829,7 +844,7 @@ function resolve(){
   else if(own){ // sank your own cup: a point for the other team
     if(mode==='match'){if(turn)me++;else them++}paint();call('Own cup!',turn?'1 point for you':(s.by===ctl?'':'Your teammate. ')+'1 point for them');finish(1.7)}
   else if(s.touch&&(s.done==='back'||s.done==='sink'))score(n,them_?'Back on the table':'Point!',(them_?'It came off you, so their ':'It came off them, so your ')+(n>1?n+' points':'point'));
-  else if(s.done==='sink'&&s.ok){if(s.by===ctl)stats.sink++;score(3,them_?'They sank it':'Sink!',tm+'3 points')}
+  else if(s.done==='sink'&&s.ok){if(s.by===ctl)stats.sink++;if(s.mineT){dry=0;saveDry()}score(3,them_?'They sank it':'Sink!',tm+'3 points'+(s.mineT&&helped?', with help':''))}
   else if(n===2)score(2,them_?vs?'They dinked it':'Dink for the bots':'Dink!',tm+'Off the cup, 2 points');
   else if(n===1)score(1,them_?'Dropped':'Point!',them_&&s.mine?(s.why||(s.near>4.5?`You were ${Math.round(s.near)} feet away`:'You never reached for it'))+'. 1 point':tm+(s.pw?POW[s.pw].n+', 1 point':s.skid?'It skidded off fast, 1 point':s.shot?'Shot off sideways, 1 point':'Hit the floor, 1 point'));
   else if(!s.first)score(0,'Missed the table','No points');
@@ -1265,16 +1280,17 @@ const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="#2b1a12" stroke-widt
 let sideOf='us';
 const showDeck=k=>{const bot=sideOf==='foe',has=bot?pick.foe:deck.us,name=q=>q?POW[q].n:'random';for(const[id,t]of[['cardsA',true],['cardsD',false]]){$(id).textContent='';for(const q of KINDS(t)){const b=document.createElement('button');b.className='pc';b.dataset.k=q;b.setAttribute('aria-pressed',has.includes(q));b.innerHTML=`<i class="cost">${POW[q].cost}</i>${icon(q)}${POW[q].n}`;
     b.onclick=()=>{const i=t?0:1;if(bot){pick.foe[i]=pick.foe[i]===q?null:q;if(!vs&&pick.foe[i])deck.foe[i]=q;try{localStorage.setItem('die-foe',pick.foe.map(x=>x||'').join())}catch(e){}}else{deck.us[i]=q;try{localStorage.setItem('die-deck',deck.us.join())}catch(e){}}showDeck(has.includes(q)?q:null);noise.tick()};$(id).append(b)}}
-  document.querySelectorAll('[data-side]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===sideOf));$('cardsS').textContent=bot?'For their toss':'For your toss';$('cardsE').textContent=bot?'For their defense':'For your defense';$('topB').hidden=$('freeB').hidden=bot;$('botFreeB').hidden=!bot;
+  document.querySelectorAll('[data-side]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===sideOf));$('cardsS').textContent=bot?'For their toss':'For your toss';$('cardsE').textContent=bot?'For their defense':'For your defense';$('topB').hidden=$('freeB').hidden=$('helperB').hidden=bot;$('botFreeB').hidden=!bot;
   $('cardT').textContent=bot?`Toss: ${name(pick.foe[0])}. Defense: ${name(pick.foe[1])}. Tap a pick again to make it random.`:k?`${POW[k].n}: ${POW[k].d}. Costs ${POW[k].cost}.`:'Bring one of each. The number is what it costs from the bar you fill by playing well.';
   $('deckB').innerHTML=`${POW[deck.us[0]].n} and ${POW[deck.us[1]].n} &nbsp;<u>Change</u>`};
 document.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{sideOf=b.dataset.side;showDeck();noise.tick()});
 try{(localStorage.getItem('die-foe')||'').split(',').forEach((q,i)=>{if(i<2&&POW[q]&&POW[q].toss===!i)pick.foe[i]=q})}catch(e){}
 try{const d=(localStorage.getItem('die-deck')||'').split(',');if(d.length===2&&POW[d[0]]&&POW[d[1]]&&POW[d[0]].toss&&!POW[d[1]].toss)deck.us=d}catch(e){}
-wantTop=flag('die-top');free=flag('die-free');botFree=flag('die-botfree');
-const tries_=()=>{$('topB').setAttribute('aria-pressed',wantTop);$('freeB').setAttribute('aria-pressed',free);$('botFreeB').setAttribute('aria-pressed',botFree)};tries_();showDeck();
+wantTop=flag('die-top');free=flag('die-free');botFree=flag('die-botfree');try{helper=localStorage.getItem('die-helper')!=='0';dry=+localStorage.getItem('die-dry')||0}catch(e){}
+const tries_=()=>{$('topB').setAttribute('aria-pressed',wantTop);$('freeB').setAttribute('aria-pressed',free);$('botFreeB').setAttribute('aria-pressed',botFree);$('helperB').setAttribute('aria-pressed',helper)};tries_();showDeck();
 $('topB').onclick=()=>{wantTop=!wantTop;if(!vs)top8={us:wantTop,foe:wantTop};setFlag('die-top',wantTop);tries_();noise.tick()};
 $('botFreeB').onclick=()=>{botFree=!botFree;setFlag('die-botfree',botFree);tries_();noise.tick()};
+$('helperB').onclick=()=>{helper=!helper;setFlag('die-helper',helper);tries_();noise.tick()};
 $('freeB').onclick=()=>{free=!free;if(free&&!vs)juice.us=FULL;setFlag('die-free',free);tries_();noise.tick()};
 let powKey='';function arcDraw(){const on=arc&&st!=='menu';$('pips').hidden=$('pows').hidden=!on;if(!on){powKey='';return}
   const show=deck.us.map(k=>[k,act.us===k?'used':usable(k)?'go':!act.us&&juice.us>=POW[k].cost?'full':'']),key=JSON.stringify([show,juice.us]);if(key===powKey)return;powKey=key;
@@ -1381,7 +1397,7 @@ function tick(dt){clock2+=dt;if(les.card||les.hold)return;{const k=slowK();if(k<
       if(wait<=REL&&!leap.up){leap.up=true;p.air=AIR;p.cr=.3;p.jx=-Math.sign(p.x)*.8;p.jz=-Z*Math.min(4.6,Math.max(1.5,(Math.abs(p.z)-4.6)/AIR*.95));p.toss={t:0,T:REL,arm:a,jump:true}}}
     else if(wait<=.24&&!p.toss)p.toss={t:0,T:.24,arm:a,jump:false};
     if(wait<=0)botThrow()}
-  else if(st==='leap'){const l=leap;l.t-=dt;if(l.t<=0){launch(l.land,l.h,l.jump,l.eng,l.rq);if(l.tell)hint(l.tell)}}
+  else if(st==='leap'){const l=leap;l.t-=dt;if(l.t<=0){launch(l.land,l.h,l.jump,l.eng,l.rq,true);if(l.tell)hint(l.tell)}}
   else if(st==='aim'){const[p,a]=heldBy;p.arms[a].to.set(p.arms[a].s*.4,swipe?2.4:3.1,p.face*(swipe?-.2:1))}
   else if(st==='rest'){wait-=dt;if(heldBy&&!heldBy[0].dv&&wait<.35){const[p,a]=heldBy;p.arms[a].to.set(p.arms[a].s*.5,3,p.face*.9)}if(wait<=0&&!open4){const f=after;after=null;f&&f()}}
   if(S&&!S.done){

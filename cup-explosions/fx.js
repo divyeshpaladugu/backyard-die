@@ -255,7 +255,7 @@ const LIST=[
 let now=null;
 const bags=()=>Object.values(kit).filter(k=>k&&k.step);
 function stop(){if(now&&now.up.end)now.up.end();now=null;for(const b of bags())b.clear();root.traverse(o=>{if(o!==root)o.visible=false});for(const k of Object.values(kit))if(k)k.own=false}
-return{LIST,root,stop,get now(){return now},
+return{LIST,root,kit,stop,get now(){return now},
  play(id,i,{seed:s=1+Math.floor(Math.random()*2e9),colors=['#c8102e','#ffffff'],near=false}={}){stop();seed=s;const e=LIST.find(x=>x.id===id),c={x:CUPS[i][0],z:CUPS[i][1]};now={e,t:0,up:e.f(c,i,near?.72:1.12,{colors})};return e.len},
  update(dt){if(!now)return;now.t+=dt;if(now.t>=now.e.len+.1){stop();return}for(const b of bags())if(!b.own)b.step(dt);now.up(now.t,dt);for(const b of bags())if(!b.own)b.draw()},
  cost(){let calls=0,tris=0;root.traverse(o=>{if(o.visible&&o.geometry){calls++;const g=o.geometry;tris+=(g.index?g.index.count:g.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)}});return{calls,tris:Math.round(tris)}}}};

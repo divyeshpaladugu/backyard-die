@@ -69,7 +69,7 @@ def table():
             for a3 in ((0, 1, 2), (1, 2, 3)): f = np.cross(q[a3[1]]-q[a3[0]], q[a3[2]]-q[a3[0]]); m.i.append(tuple(j+d for d in (a3 if np.dot(f, (sx, 1, z)) > 0 else a3[::-1])))
         zz = z*HZ; Q = np.array([[[-x, T, zz-z*b], [x, T, zz-z*b]], [[-x, T-b, zz], [x, T-b, zz]]]); n = np.array([[[0, 1., 0]]*2, [[0, 0, z]]*2]); m.grid(Q, n, uv(f'top{s}', [[0, 1]]*2, [[(z+1)/2]*2]*2))
         Q = np.array([[[-HX, T-b, zz], [HX, T-b, zz]], [[-HX, T-.1, zz], [HX, T-.1, zz]]]); m.grid(Q, np.zeros((2, 2, 3))+(0, 0, z), uv(e, [[0, 1]]*2, [[0, 0], [1, 1]]))
-    Q = np.array([[[-HX, T-.006, -.006], [HX, T-.006, -.006]], [[-HX, T-.006, .006], [HX, T-.006, .006]]]); m.grid(Q, np.zeros((2, 2, 3))+(0, 1, 0), uv('dark', [[0, 1]]*2, [[0, 0], [1, 1]]))
+    Q = np.array([[[-HX, T+.002, -.017], [HX, T+.002, -.017]], [[-HX, T+.002, .017], [HX, T+.002, .017]]]); m.grid(Q, np.zeros((2, 2, 3))+(0, 1, 0), uv('dark', [[0, 1]]*2, [[0, 0], [1, 1]]))
     k = .025; y = T-.1-D/2                                     # boards stand in a little, so the top has a lip
     for i, z in enumerate((-1, 1)): r = f'end{i}'; board(m, (0, y, z*(HZ-k-t/2)), (2*HX-2*k, D, t), (r, r, None, 'dark', r, r))
     for i, x in enumerate((-1, 1)): r = f'side{i}'; board(m, (x*(HX-k-t/2), y, 0), (t, D, 2*HZ-2*k-2*t+.05), (r, r, None, 'dark', None, None), long=2)

@@ -4,7 +4,7 @@ Approved by Divyesh from pictures on Dec 28, 2026. `props.bytes` holds the meshe
 
 | Mesh | Triangles | Origin | Replaces |
 |---|---:|---|---|
-| table | 1,010 | table center, ground | everything in BuildTable, bolts and center line included. Nothing rises above y 2.5 |
+| table | 1,010 | table center, ground | everything in BuildTable, bolts and center line included. Only the center seam, at y 2.502, is above 2.5 |
 | cup | 1,604 | middle of the base | cup, rim, base |
 | water | 32 | middle of the disc, radius 0.243 | water in a cup |
 | pot | 3,016 | middle of the base | Big pot at level 1, saved at a cup's width: stretch x and z by 2 |

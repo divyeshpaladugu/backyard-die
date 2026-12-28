@@ -101,4 +101,5 @@ One lobby for every match with friends (`lobby-against.jpg`, `lobby-same-team.jp
 - `coin_stack` (approved: "I kind of like the stack of coins"), `coin_pile` for the Shop, `diamond_die` for the second currency (still open).
 - `t_stall`, `t_cupdie`, `t_shirt`: the three bottom tabs. The middle one may change with the Play page.
 - Banner patterns are drawn in code, in `BANNERS` in `menus-v3/data.js`.
-- The guys are the four Unity models already in the game. The outfit textures are in `menus-v3/tex/`. The hats and glasses are simple shapes made in code in `menus-v3/guys.js` and need real models in Unity.
+- The guys are the four Unity models already in the game. The outfit textures are in `menus-v3/tex/`. Use the real 3D hats and glasses in `unity-characters/items/` in project files. The tray pictures here are taken from those models, so they look newer than the ones in `screens/`.
+- Mullet, Red Beard and Shades have no "no hat" choice. Shades keeps his own glasses, so he has no wraparounds.

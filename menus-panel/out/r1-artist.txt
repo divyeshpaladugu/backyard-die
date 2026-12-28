@@ -1,0 +1,33 @@
+1. My first impression
+
+Shop — The awning is charming. The tie-dye guy selling his own shirt works. That purple rectangle belongs to a different game. Rugby has half a head, the cowboy hat floats, and the watermelon die looks like a different artist rendered it.
+
+Play — Easily the strongest screen. Two ridiculous men standing dead seriously in their yard. That's the game's personality. Keep the big red Play button. Lose the brown progress plaque and the three horizontal layers of controls fighting for my thumb.
+
+Locker — I love seeing my actual pair with the dog. Guys, then Guy, then Mullet, then On is an absurd amount of navigation. The gingham and lawn-chair banners are genuinely good.
+
+Cards — Red for toss and blue for defense reads instantly. Big Hands looks like a waving emoji. Big Pots looks like cookware from a shopping app. The open card wastes its biggest illustration opportunity by showing me the same little pot again.
+
+Score — Beautifully legible numbers. Absolutely no reason to wallpaper the entire width of my phone with two picnic blankets. Give me a centered 96 × 32 score with two little team-color ticks. Save the full banners for Versus, where they actually look great.
+
+2. Biggest AI tells, worst first
+
+1. Inconsistent illustration. Commission one illustrator to draw every card mid-action. Show the enormous hand bending the fence as it reaches for a die.
+2. Everything is a rounded rectangle inside another rounded rectangle. Give each kind of object its own silhouette.
+3. The brown-and-custard palette. It makes a sunny afternoon feel like a pancake restaurant. Pull colors from the guys' shirts.
+4. The typography. Squashed chunky headings, outlined white names and polite little rounded labels have no relationship. Draw one distinctive headline alphabet and pair it with a clean condensed sans.
+5. The lighting. Every card has its own circular airbrushed sunrise. Kill those gradients. Use flat ink and one hard afternoon shadow.
+
+3. The Bounce Print League
+
+Imagine the guys dipped a die in fabric ink and played a round on Mom's good picnic tablecloth. Every bounce left a slightly crooked square of pips. That's our signature, right down to the loading animation.
+
+Tabs are folded fabric labels. Buttons are thick screen-printed rubber patches. Cards are hand-pulled two-color prints on clipped-corner scorecards. Banners are scraps of actual patterned picnic fabric. Lettering comes from chunky, imperfect rubber stamps.
+
+4. Currencies
+
+Earned — Yard Chips. Flat turquoise circles with a white punched-out center.
+
+Premium — Gold Dice. Solid sunflower-yellow cubes, dark plum pips, unmistakable three-quarter silhouette.
+
+At 24 pixels, I want to tell them apart even in grayscale.

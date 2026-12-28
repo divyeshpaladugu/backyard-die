@@ -1,0 +1,29 @@
+1. What works and what looks bad
+
+Shop: The Watermelon die is cute and the big featured slot makes sense, but I would never screenshot this. The red-and-cream scalloped awning screams ice cream stand. Rugby has his forehead chopped off, Wraparounds look like a tiny mustache, and the Shop tab's gold dice pile covers the Banners below.
+
+Play: Best screen. Mullet and Red Beard look funny in the yard, and the dog peeking out is great. The plain brown Backyard box ruins the sky, and Fireball and Slow-mo sit cramped against the red Play button.
+
+Locker: Love the dog standing with both guys. Hate that Red Beard, Blondie and the fourth guy wear default red polos on their cards when Red Beard has the flower shirt above. On Banners, the "Big pots is level 4, with a new border" popup hides the preview, and "Your name" disappears on Checkered and String lights.
+
+Cards: Boring. Just stock emojis on plain gradients. Big pots is a grey soup pot, Big hands is a default hand, Fireball is a plain die on a flat flame. Opening Big pots just gives generic red and yellow pills.
+
+Match score: Way too big. The full-width Picnic vs Lawn chair strip eats the top edge with chunky white 6 and 5 boxes. Slow-mo also sits right on Blondie's face.
+
+2. Five worst AI-made things
+
+1) Clipart on flat gradients (cards, Shop dice stack). Redraw as bold 2D inked action art.
+2) Mismatched templates (striped awning, brown Backyard box, muddy orange and blue Versus split with cheap VS text). Pick one real style.
+3) Lazy crops and overlaps (Rugby's head, red-polo Locker cards, popup over the banner, Slow-mo on Blondie). Frame every slot cleanly.
+4) White outlined text jammed onto busy banners like Checkered and Luau. Add solid name plates.
+5) Muddy brown bars and two similar warm currencies. Drop the brown and contrast them.
+
+3. One theme: Backyard Field Day
+
+A matte summer tournament kit, no gloss, no neon. Tabs are woven lawn-chair webbing with stitched borders. Buttons are matte court-grip rubber with chalk edges and flat shadows. Cards are thick cardstock with masking tape and screen-printed ink art. Banners are canvas pennants with grommets and dark name plates. Currencies are molded game pieces. Lettering is worn athletic stencil caps with clean sans-serif numbers.
+
+4. Two currencies
+
+Earned (replacing Coins): flat cobalt-blue round chip, notched edge, white ring.
+Bought (Gold Dice): tilted golden-yellow 3D cube die, dark pips.
+Cool circle versus sharp warm square. Unmistakable at 24 pixels.

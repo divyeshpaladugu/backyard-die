@@ -1,0 +1,34 @@
+1. What works and what doesn't
+
+Shop (1-shop): Clear prices, "New stuff in 11 h", decent Tie-dye spotlight. Bad: the awning clashes with the top bar, Rugby's head is cut off at the eyes, Wraparounds looks like clipart, and the Shop tab's dice pile covers Banners.
+
+Play (2-play): Fast layout. Guys read clean, Play sits at thumb reach flanked by both cards, and mode pills are one tap. Bad: the flat brown Backyard box and brown tab bar look unfinished.
+
+Locker (3-locker, 4-banner): Live yard preview with the dog and Mullet/Red Beard toggle works great. Bad: stacked bars bury the fourth guy with no name, the "Big pots is level 4" popup covers your banner, and white text disappears on Checkered and String lights.
+
+Cards (5-cards, 6-card-open): Smart Toss vs Defense split and snappy sheet. Bad: no levels or copy counts on the grid, zero real stats on Big pots (what changes at level 4?), and card costs disappear in a match.
+
+Match score (8-match): Clean table sightlines, bad HUD. Edge-to-edge banners steal sky where the die arcs. Worse, Fireball and Slow-mo block Tuck's blonde teammate, and Fireball glows yellow with two of three pips lit.
+
+2. Five things screaming AI-made (worst first)
+
+1) Clipart cards on flat gradients: die on a teardrop flame, Slow-mo smudge, toy soup pot, emoji hand. Replace with bold custom art in one lighting style.
+2) Stroked white text on loud patterns and that chunky yellow VS logo (7-versus). Drop black outlines; put names on solid strips.
+3) Bad crops and overlaps: Rugby's face cut off, popup hiding the banner editor, Tuck's banner clipping a hat, cards hiding a defender. Fix safe zones.
+4) Random filler chrome: circus awning, brown Backyard box, purple slab, brown tab bar. Cut them for one system.
+5) Orange dot-coin next to yellow die in muddy pills. Too close at speed; split shape and hue.
+
+3. Theme: Lawn Chair & Flipboard
+
+Tabs: taut striped webbing straps, no brown bar.
+Buttons: matte enamel flip-plates with punched-hole corners.
+Cards: laminated scorecard slabs with crimson toss or teal defense stripes and screenprinted art.
+Banners: stitched felt pennants with a solid dark nameplate behind text.
+Currencies: flat stamped pieces, not glossy renders.
+Lettering: condensed scoreboard numerals and block capitals, zero outlines.
+
+4. Currencies at 24 pixels
+
+Earned: Yard Ticket. Teal horizontal rectangle with semicircular end notches and a center stripe.
+Bought: Gold Die. Warm gold tilted cube (hex silhouette) with three dark pips.
+Cool notched rectangle vs warm hex cube—instant read, even colorblind.

@@ -1,0 +1,35 @@
+1. Likes and dislikes
+
+Shop: Easy to scroll and clear prices. Hate the red-and-white awning fighting the gingham banner and that random purple "Yard sale" box. Rugby's head is cut off, Wraparounds looks like a tiny smear, and the Shop tab's pile of dice sticks up over the edge.
+
+Play: Love the mullet and red beard guys and the big red Play button. Hate the muddy brown bars and "Backyard" box, "Plain" sounds unfinished, and mystery numbers 4 and 3 on the cards.
+
+Locker: Cute dog and clear Mullet/Red Beard buttons. Hate three stacked tab rows; I'd close the app. Red Beard wears red in his card and teal flowers above it.
+
+Cards: Red Toss vs. blue Defense works, and Big pots has clear buttons. Hate the soup pot, floating hand, blurry Slow-mo smudge, and the note making upgrades sound pointless.
+
+Match score: Way too big and loud. Checks and plaid drown out the names, Slow-mo fades over the blonde guy's face, and the three yellow dashes make no sense.
+
+2. Five worst AI-made things, worst first
+
+1. Mismatched card and shop art (flat flame, soup pot, floating hand, reused white die). Redraw in one simple flat style.
+2. Cut-off and covered stuff (Rugby's head, Tie-dye's arm, Tuck's hat, the dog sliver on Banners, the level-4 box over "Your name"). Give things real padding.
+3. White letters with black outlines ("Your name" looks like a meme). Use dark ink on clean light strips.
+4. Clashing colors (circus awning, purple box, muddy brown bars, faint siding). Drop the awning and purple; pick one calm palette.
+5. Mystery numbers and triple menus (4 and 3 vs. three dashes, three Locker tab rows). Label numbers plainly and cut a tab row.
+
+3. Theme: Cookout Scorepad
+
+A sunny backyard clipboard with cream index cards. I have never seen that in a phone game.
+Tabs: stiff cream folder tabs, dark ink.
+Buttons: flat matte ticket shapes (tomato red for Play).
+Cards: cream index cards, colored top stripe (red Toss, blue Defense), flat stamped picture.
+Banners: solid matte felt pennants.
+Currencies: flat matte stamps.
+Lettering: bold rubber-stamp print, no outlines.
+
+4. Two currencies
+
+Earned: Blue Ticket. Wide notched rectangle, bright cobalt blue, one cream punch hole.
+Bought: Gold Die. Tilted square cube, sunny yellow-gold, three dark dots.
+At 24 pixels, a cool-blue rectangle and a warm-gold diamond never blend together.

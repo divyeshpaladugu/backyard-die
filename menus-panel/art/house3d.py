@@ -1,0 +1,13 @@
+from kit import *
+s=reset()
+wall=mat('#fffaf0',.45);roof=mat('#e02a1a',.4,coat=.2);door=mat('#244f9e',.4);trim=mat('#ffc814',.4);win=mat('#8cc8ff',.15);step=mat('#d3d9e8',.5)
+def tri(w,h,d,m,l):return ext([(-w/2,0),(w/2,0),(0,h)],d,m,.05,l=l)
+cube(wall,(0,.25,-.1),(2.1,1.3,1.5),.06)
+tri(2.7,1.05,1.7,roof,(0,.25,.66))
+tri(1.75,.7,.12,wall,(0,-.62,.72))
+cube(step,(0,-.75,-.86),(2.3,.9,.14),.04);cube(wall,(0,-.75,.66),(2.2,.8,.13),.04)
+for x in(-.95,-.42,.42,.95):cyl(wall,(x,-1.02,-.1),.085,1.45,.02)
+cube(door,(0,-.42,-.33),(.46,.08,.95),.03);ball(trim,(.14,-.49,-.35),.04)
+for x in(-.69,.69):cube(win,(x,-.42,0),(.34,.08,.55),.02)
+c=s.camera;c.location=(3.1,-9,2.6);c.data.lens=88;c.rotation_euler=(Vector((0,-.1,.18))-c.location).to_track_quat('-Z','Y').to_euler()
+shot('t_house',s)

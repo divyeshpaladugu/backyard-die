@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Game menus</title>
+<meta name="claude:search" content="A tap-through mock-up of the menus for a backyard dice-tossing phone game. Three swipeable screens, Shop, Play and Locker, look like the painted underside of a dice table, with tape labels, stickers and snapshot cards. An Options tab switches Play page layouts, currencies and score bars. You dress two 3D guys, pick power-up cards and a name banner, then run through finding a match, the versus screen, the in-match score bar and the results. A game menu prototype or UI mock-up.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<main id="app">
+  <div id="plates" aria-hidden="true"><div class="plate paint"></div><div class="plate" id="pp"></div><div class="plate"><img src="img/locker.jpg" alt=""></div></div>
+  <div id="gl" aria-hidden="true"></div>
+  <div id="pages">
+    <section class="page" id="p-shop" aria-label="Shop"></section>
+    <section class="page" id="p-play" aria-label="Play"></section>
+    <section class="page" id="p-locker" aria-label="Locker"></section>
+  </div>
+  <header id="top"></header>
+  <nav id="tabs" aria-label="Screens"></nav>
+  <div id="over" hidden></div>
+  <div id="sheet" hidden></div>
+  <div id="toast" role="status"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="guys.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body></html>

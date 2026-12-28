@@ -33,3 +33,82 @@ Each round includes two triangles for the game lawn. I checked the eight game ca
 - **08** Lengthened and curved the front leaves, muted the cedar bench, warmed and darkened the nearest brick buildings, softened lit windows and refined the rain tracks around the door. Shifted blue into ambient light while preserving the upward white brightness.
 - **92,751 triangles.** Preflight passed. Hard 34,740, soft including city 54,210, tuft 1, leaf 3,798, lawn 2. Table 69.66% (RGB 75.88 / 68.82 / 59.58%, peak 77.65%). White 84.92 / 79.84 / 76.25%. Left wall 56.50%, right door 50.57%. Near roof 52.42%, far roof 47.91%. Defense 56.39% and 51.43%.
 - Checked all eight views. No lettering or lawn seams, short shadows, clear backgrounds behind both heads. A pixel check above the coping and enlarged inspection found a 1–3 px blue gap at the extreme right of kick_right, also present in 06 and 07. Bring the east street closer in round 09. Paused before baking and packed-file review.
+
+- **09** Moved the east street closer, extended the lower floors to close steep sightlines, warmed the steel door and softened the rust along its lower and hinge edges. Feathered the direct light near the parapet without changing the crack layout.
+- **93,231 triangles.** Preflight passed. Table 69.66% (RGB 75.88 / 68.82 / 59.58%, peak 77.65%). White 84.92 / 79.84 / 76.25%. Left wall 56.50%, right door 50.22%. Near roof 52.42%, far roof 47.02%. Defense 56.39% and 51.27%.
+- Reviewed all eight views. The blue gap in kick_right is closed. No lettering, exposed lawn edges or gaps in 221,400 sightlines from the game cameras and their pairwise midpoints at normal height and one foot higher. The door is close to the lower brightness target, so check it in the packed review.
+
+## Final bake and inspection
+
+Delivered [round 09](rounds/09/compare.jpg) in [best/](best/). The [main comparison](best/compare.jpg) and [four phone views](best/around.jpg) use the final binary and WebPs. The eight individual renders are [main](best/picture.png), [aim](best/aim2.png), [defense](best/def.png), [left kick](best/kick_left.png), [right kick](best/kick_right.png), [door](best/dog.png), [side](best/house.png) and [rear](best/rear.png). The [delivery source](best/blender/) includes the final bake calibration and audit scripts.
+
+I ran preflight, tile, hard, soft on CPU, ground, pack and lighting export in order. The initial whole-roof direct lighting estimate produced 89.05% red on white. I rebaked ground using the median from the clear 4 × 2 ft patch at the table center before adding the stand-in. This brought the peak to 85.77%. The final pack scales the measured directional RGB together by 0.967290, preserving its hue and bringing the peak to 85.00%. The other bakes were unchanged.
+
+Both PNG and WebP paths passed `check_pack.py`. I inspected all eight final WebP views. The light pools fade smoothly, all plant groups are present, and the table shadow stays close to the legs. I found no conspicuous bake noise, dark texture seams, lettering, missing leaves or exposed ground boundaries. The packed brickwork is slightly softer than the Blender preview. The mean absolute channel difference between the PNG and WebP renders is under 0.5 of 255 in every view.
+
+The east street now covers the right kick view down to the coping. [The sightline check](best/blender/sightlines.py) tested 1,025 columns at three heights across eight views and 28 halfway views, then repeated them with the eye raised one foot. All 221,400 rays met city geometry before the plane at −0.12 ft in both the build and the quantized pack. The visible concrete is a single continuous lawn shader surface. The wall hides the boundary of the 35 × 41 ft square in all 72 camera positions, so there is no exposed change in color or brightness to a second roof material.
+
+### Packed brightness
+
+The measurements below use the uncompressed [main](best/picture.png) and [defense](best/def.png) drawings rendered with WebPs. Percentages are sRGB. The white row uses the sum of the packed sky and horizontal direct light, converted from linear RGB. The original proxy has a beige base. Its brightest sampled channel was 76.47%.
+
+| Region | Mean RGB % | Luma % |
+|---|---|---:|
+| Upward white | 85.00 / 79.06 / 75.20 | 80.05 |
+| Tabletop | 76.47 / 68.24 / 59.61 | 69.36 |
+| Left wall | 65.05 / 55.09 / 45.21 | 56.49 |
+| Right door | 55.67 / 49.47 / 42.58 | 50.29 |
+| Near concrete | 59.65 / 49.57 / 41.34 | 51.12 |
+| Far concrete | 54.72 / 46.16 / 40.44 | 47.57 |
+| Defense left | 65.52 / 54.82 / 44.26 | 56.33 |
+| Defense right | 56.62 / 50.54 / 43.60 | 51.33 |
+
+### Geometry and files
+
+Five draws total **93,231 triangles**. No triangles collapsed at the 1/256 ft packing precision. The play rectangle is clear except for the original posts, bases and cord. The low point of the cord centerline remains 10 ft.
+
+| Mesh | Triangles |
+|---|---:|
+| Hard | 34,740 |
+| Soft, including the city and painted lights | 54,690 |
+| Tuft, hidden | 1 |
+| Leaf | 3,798 |
+| Lawn | 2 |
+| **Total** | **93,231** |
+
+| Texture | Size | WebP bytes | PNG bytes |
+|---|---|---:|---:|
+| things | 2048 × 2048 | 233,084 | 2,779,995 |
+| ground | 1024 × 1024 | 974,246 | 1,358,739 |
+| tile | 1024 × 1024 | 1,061,138 | 1,552,916 |
+| leaf | 1024 × 1024 | 66,950 | 583,911 |
+
+`yard.bin` and `yard.bytes` are byte-identical at 2,181,676 bytes each. A single binary plus the four WebPs is 4,517,094 bytes. With the 603-byte lighting file the phone loads **4,517,697 bytes**, leaving 1,482,303 bytes of the 6 MB budget. The PNG alternatives, duplicate binary, source and preview images are separate review and development files.
+
+### Lighting
+
+Use the full values in [light.json](best/light.json). Direction and linear RGB are rounded below. The sky stops and cloud tint are sRGB.
+
+| Field | Value |
+|---|---|
+| sunFrom | −0.249278, 0.927315, 0.279191 |
+| sun | 0.454259, 0.322829, 0.127447 |
+| Direct on a horizontal surface | 0.421241, 0.299364, 0.118184 |
+| sky | 0.270830, 0.288673, 0.407519 |
+| bounce | 0.24, 0.20, 0.16 |
+| grass, concrete base | 0.507, 0.411, 0.342 |
+| horizon / low / middle / top | #30425F / #102344 / #0F203C / #0A1730 |
+| clouds | #1B3050 |
+| beyond | 0.0295568344378088, 0.05448027644244237, 0.11443537382697373 |
+| bulbs / glow | true / 1 |
+
+### Game loading
+
+1. Load one binary with the existing yard loader. Unity can import `yard.bytes` as a TextAsset. The binary begins with the little-endian header length, followed by padded JSON and the mesh buffers. Respect the header offsets and index widths. In particular the soft mesh uses 32-bit indices.
+2. Use `things.webp` in sRGB on the unlit hard mesh and the baked vertex colors on soft. Render `leaf.webp` in sRGB with its vertex tint, double-sided alpha cutout at 0.5 and depth writes. Keep the hidden tuft draw. Avoid applying live lighting a second time to the painted meshes.
+3. Keep the lawn at y = 0 over x −17.5 to 17.5 and z −17.5 to 23.5. Use the existing lawn shader with the concrete `grass` value. Read ground and tile as linear data. Clamp ground in the existing orientation, with R for direct, G for sky and B for wear. Repeat tile. The PNG and WebP data maps decode identically and the leaf alpha is binary in both.
+4. Use the arena lighting file for the game table, players and lawn. Keep live shadows enabled. Use `sunFrom` as the direction toward the source, and `sun` as the directional color. Keep the sky at horizon below eye level. The plane at −0.12 ft extends to 390 ft and uses `beyond`, exactly the linear conversion of the horizon. The game supplies the main bulbs, table, players and clouds.
+
+### What remains
+
+The packed review used the supplied software renderer with the plain table and analytical shadow. It does not exercise Unity, the animated players, the live bulb effects or phone performance. Check those in the game, particularly head contrast during movement and texture filtering on the target handset.

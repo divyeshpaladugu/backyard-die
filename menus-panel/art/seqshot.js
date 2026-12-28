@@ -1,0 +1,5 @@
+const S=require('./serve.js');(async()=>{const F=[];for(const[W,H]of[[390,844],[360,640]]){const{b,pg}=await S.open(null,W,H,1,{hasTouch:true,isMobile:true});pg.on('pageerror',e=>console.log('ERR',e.message));await pg.waitForTimeout(500);await pg.evaluate(()=>{const m=MOCK.me;m.opt.win=4;m.opt.wb=1;m.tro=m.best=690;m.lx=4;m.lvl=5;MOCK.end(true)});await pg.waitForTimeout(2500);const n=await pg.$$eval('.stp_',e=>e.length);for(let i=0;i<=n;i++){await pg.evaluate(i=>MOCK.seqW(i),i);await pg.waitForTimeout(700);const f=`out/sq${W}-${i}.png`;await pg.screenshot({path:f,clip:{x:0,y:H*.62,width:W,height:H*.38}});F.push(f)}for(const v of[2,3]){await pg.click(`[data-win="wb|${v}"]`);await pg.waitForTimeout(2500);const f=`out/sq${W}-b${v}.png`;await pg.screenshot({path:f,clip:{x:0,y:H*.5,width:W,height:H*.5}});F.push(f)}await b.close()}
+require('child_process').execFileSync('/tmp/m/v/bin/python',['-c',`from PIL import Image
+F='${F.join(',')}'.split(',');im=Image.new('RGB',(1600,1900))
+for i,f in enumerate(F):im.paste(Image.open(f).convert('RGB'),(i%4*400,0+[0,330,660,1090,1345,1600][i//4]))
+im.save('out/sq.png')`])})()

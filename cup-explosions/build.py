@@ -39,8 +39,11 @@ r("if(st!=='menu'&&!rp&&(joy||!knowsJoy||teachJoy())", "if(0&&(joy||!knowsJoy||t
 r("setTune('match');\n", "\n")
 r("moveCups(rp?dt*rp.rate:dt);", "moveCups(dt);STAGE.fx.update(dt);")
 r("if(!paused)tick(dt*lessonPace());draw(dt);", "STAGE.frame(dt);")
-r("const hot=window.claude&&window.claude.hot;", """const STAGE=window.STAGE=makeStage({THREE,scene,die,cam,ren,cups,CUPS,T,CH,HX,HZ,G,R,us,bots,noise,play,sound,call,hint,plunk,begin,next,myToss,tick,draw,
- get st(){return st},set st(v){st=v},get S(){return S},set S(v){S=v},set wait(v){wait=v},set after(v){after=v},set turn(v){turn=v},set leg(v){leg=v},get turn(){return turn},get sfx(){return sfx},set sfx(v){sfx=v;mix()}});
+r("const hot=window.claude&&window.claude.hot;", """// each explosion has one recording, cut to its animation; it starts on the frame the die goes in
+let boomNow=null;const boom=async(id,rate=1,start=true)=>{if(boomNow){try{boomNow.stop()}catch(e){}boomNow=null}const k='boom-'+id;if(!bufs[k])files[k]=files[k]||fetch('sounds/'+id+'.mp3').then(r=>r.arrayBuffer()).catch(()=>null);
+ if(!start){if(ac)decode(k);return}const at=performance.now(),b=bufs[k]||await decode(k);if(!b||!ac||!sfx||ac.state!=='running')return;const late=(performance.now()-at)/1000*rate;if(late>.3)return;const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=.9;n.connect(g).connect(out);n.start(0,late);boomNow=n;plays[k]=(plays[k]||0)+1;window.boomLate=late};
+const STAGE=window.STAGE=makeStage({THREE,scene,die,cam,ren,cups,CUPS,T,CH,HX,HZ,G,R,us,bots,noise,play,sound,call,hint,plunk,begin,next,myToss,tick,draw,
+ get st(){return st},set st(v){st=v},get S(){return S},set S(v){S=v},set wait(v){wait=v},set after(v){after=v},set turn(v){turn=v},set leg(v){leg=v},get turn(){return turn},boom,get sfx(){return sfx},set sfx(v){sfx=v;mix()}});
 const hot=null;""")
 r("const start=d=>{", "const start=d=>{STAGE.boot(yard);requestAnimationFrame(loop);return;")
 (here / 'index.html').write_text(s)

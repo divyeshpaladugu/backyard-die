@@ -119,14 +119,14 @@ function makeStage(g){
   $('row').innerHTML=fx.LIST.map(e=>`<button data-id="${e.id}"><img src="thumbs/${e.id}.jpg" alt=""><b>${e.name}</b></button>`).join('');
   $('cols').innerHTML=PAIRS.map((p,i)=>`<button data-p="${i}" aria-label="Color pair ${i+1}"><i style="background:${p[0]}"></i><i style="background:${p[1]}"></i></button>`).join('');
   // one toss that always goes in: back to standing, then the guy throws
-  const go=()=>{g.sound();fx.stop();flips++;cup=theirs?(flips%2?0:1):(flips%2?2:3);g.S=null;g.after=null;g.leg=0;g.turn=theirs?1:0;g.next();tossIn=theirs?0:.35;ready=true;paint()};
+  const go=()=>{g.sound();g.boom(id,1,false);fx.stop();flips++;cup=theirs?(flips%2?0:1):(flips%2?2:3);g.S=null;g.after=null;g.leg=0;g.turn=theirs?1:0;g.next();tossIn=theirs?0:.35;ready=true;paint()};
   let tossIn=0;
   $('row').onclick=e=>{const b=e.target.closest('button');if(!b)return;id=b.dataset.id;b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});go()};
   $('cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;pair=+b.dataset.p;try{localStorage.setItem('boom-colors',pair)}catch(x){}go()};
   $('whoB').onclick=()=>{theirs=!theirs;go()};$('slowB').onclick=()=>{slow=!slow;paint()};$('sndB').onclick=()=>{g.sfx=!g.sfx;paint()};
   return{fx,g,get cup(){return cup},set id(v){id=v},set theirs(v){theirs=v},go,
    aim(S){const[x,z]=CUPS[cup],top=T+CH+.02,h=11.6,p=S.p,vy=Math.sqrt(2*G*(h-p[1])),t=vy/G+Math.sqrt(2*(h-top)/G);S.h=h;S.v=[(x-p[0])/t,vy,(z-p[2])/t];S.wind=S.eng=0},
-   sunk(){if(g.st!=='fly')return;const S=g.S;if(S.done!=='sink')console.warn('missed',S.done,S.p);g.st='rest';g.wait=99;g.noise.sink();const n=fx.play(id,cup,{colors:PAIRS[pair],near:cup<2});setTimeout(()=>g.call(theirs?'They sank it':'Sink!','3 points',1300),0);left=n+1.3},
+   sunk(){if(g.st!=='fly')return;const S=g.S;if(S.done!=='sink')console.warn('missed',S.done,S.p);g.st='rest';g.wait=99;g.noise.sink();g.boom(id,slow?.3:1);const n=fx.play(id,cup,{colors:PAIRS[pair],near:cup<2});setTimeout(()=>g.call(theirs?'They sank it':'Sink!','3 points',1300),0);left=n+1.3},
    frame(dt){if(slow)dt*=.3;if(tossIn>0&&(tossIn-=dt)<=0)g.myToss([0,-2.6],11.6,0);g.tick(dt);g.draw(dt);if(left>0&&(left-=dt)<=0)go()},
    boot(yard){g.begin('match',11,0,[1,2,3,4]);g.S=null;paint();Promise.resolve(yard).then(()=>setTimeout(()=>{$('wait').remove();go()},600))}};
 }
@@ -1405,8 +1405,11 @@ const q=Math.max(0,Math.min(1,1-(rp.end-rp.at)/.6)),e=q*q*(3-2*q); // wide from 
 let last=0;const loop=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;STAGE.frame(dt);if(vs)vsSend(dt);requestAnimationFrame(loop)};
 const start=d=>{STAGE.boot(yard);requestAnimationFrame(loop);return;if(d&&d.mode&&d.mode!=='learn'&&d.st!=='menu'){mode=d.mode;leg=d.leg||0;goal=d.goal||11;sets=d.sets||1;me=d.me;them=d.them;turn=d.turn;stats=d.stats;$('menu').hidden=true;next()}else paint();requestAnimationFrame(loop)};
 window.dieGame={get lesson(){return{fk,k:mode==='learn'?LESSON[step5].k:coach?'round':'',n:les.n,miss:les.miss,hold:les.hold&&les.hold.k,card:!!les.card,ring:[ringTo.position.x,ringTo.position.z],pace:lessonPace()}},get ears(){return{heard:plays,on:Object.keys(on),tune,music,sfx,state:ac&&ac.state,bufs:Object.keys(bufs)}},recast:o=>recast(o),get vs(){return vs&&{...vs,seq,foeSet,log,rtt:rtt(),peak:pings.length?Math.max(...pings):0,route}},SW,setLevel,GD,WIDE,CTL,toss,step,copy,meet,past,CAM,cam,us,bots,CUPS,get s(){return{st,turn,leg,me,them,stats,S,W,H,ctl,lock,bid,heldBy,rp,sets,goal,both,heat,bubs,step5,mode,level,cups,first,die2,joy,far:farView}},scr};
+// each explosion has one recording, cut to its animation; it starts on the frame the die goes in
+let boomNow=null;const boom=async(id,rate=1,start=true)=>{if(boomNow){try{boomNow.stop()}catch(e){}boomNow=null}const k='boom-'+id;if(!bufs[k])files[k]=files[k]||fetch('sounds/'+id+'.mp3').then(r=>r.arrayBuffer()).catch(()=>null);
+ if(!start){if(ac)decode(k);return}const at=performance.now(),b=bufs[k]||await decode(k);if(!b||!ac||!sfx||ac.state!=='running')return;const late=(performance.now()-at)/1000*rate;if(late>.3)return;const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=.9;n.connect(g).connect(out);n.start(0,late);boomNow=n;plays[k]=(plays[k]||0)+1;window.boomLate=late};
 const STAGE=window.STAGE=makeStage({THREE,scene,die,cam,ren,cups,CUPS,T,CH,HX,HZ,G,R,us,bots,noise,play,sound,call,hint,plunk,begin,next,myToss,tick,draw,
- get st(){return st},set st(v){st=v},get S(){return S},set S(v){S=v},set wait(v){wait=v},set after(v){after=v},set turn(v){turn=v},set leg(v){leg=v},get turn(){return turn},get sfx(){return sfx},set sfx(v){sfx=v;mix()}});
+ get st(){return st},set st(v){st=v},get S(){return S},set S(v){S=v},set wait(v){wait=v},set after(v){after=v},set turn(v){turn=v},set leg(v){leg=v},get turn(){return turn},boom,get sfx(){return sfx},set sfx(v){sfx=v;mix()}});
 const hot=null;
 hot&&hot.snapshot&&hot.snapshot(()=>({mode,me,them,turn,leg,goal,sets,stats,st}));
 hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});

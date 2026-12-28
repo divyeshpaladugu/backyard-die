@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Makes the card pictures one at a time with Antigravity. Run it inside card-art. Finished pictures are skipped, so it can be run again."""
+import subprocess,os,sys
+A={'fireball':'FIREBALL: the white die screaming straight at the viewer off the wooden table, wrapped in roaring orange flames with a white-hot front, scorch marks and embers behind it',
+'pots':'BIG POTS: a huge gleaming steel kitchen stockpot with one red band and two handles standing on the corner of the wooden table, clear water splashing out as the white die drops in, steam rising, seen from low down so the pot looks enormous',
+'foam':'FOAM HANDS: the red-bearded man in the camo cap lunging toward the viewer with two gigantic red foam fan hands with one raised finger, one hand filling the front of the picture',
+'slowmo':'SLOW-MO: the man in the backwards white cap and sunglasses leaning back in frozen motion, the white die hanging in the air right in front of his face with three fading blue after-images and round ripples in the air, blue light',
+'drop':'DROP SHOT: the white die floating gently down under a small red and white striped parachute, just above the edge of the wooden table, seen from below against a bright sky',
+'ghost':'GHOST DIE: the die turned half see-through and pale green-white, dissolving into curling smoke at the top of its flight at dusk, with its solid dark shadow on the wooden table below',
+'zigzag':'ZIGZAG: the white die ripping across the wooden table leaving one thick jagged yellow lightning trail with sharp corners and sparks at each corner, deep violet background',
+'feet':'FAST FEET: extreme low close-up of the curly-haired man with the white visor sprinting past, his flip-flops huge in front with flames at the heels, dirt and grass flying',
+'tramp':'TRAMPOLINE: the white die shooting straight up off a small round trampoline with a blue mat and yellow rim on the grass, the mat still stretched, the blond man diving behind it with wide eyes',
+'lids':'LIDS: a red plastic party cup on the corner of the wooden table with a heavy shiny steel pot lid with a red knob slammed on top, the white die bouncing off the lid with a bright impact flash',
+'spare1':'FIREBALL seen from the side: the white die as a comet with a long curling flame tail above the wooden table at night',
+'spare2':'FOAM HANDS from behind: two gigantic red foam fan hands raised in front of a tiny white die in a big blue sky'}
+S={'a':'Look: a frame from a big-budget animated film. Same 3D characters, materials and colors as the pictures attached, dramatic low camera, strong rim light, one saturated background color per panel, shallow depth of field, crisp.',
+'b':'Look: a hand-painted 1980s sports trading card. Gouache and airbrush, visible brush strokes, bold shapes, painted speed lines, heroic poses, rich warm colors, slight paper grain. The people are the same men as in the attached picture, but painted.',
+'c':'Look: a screen-printed concert poster. Only flat ink shapes in four inks (navy, warm red, golden yellow, cream) plus one extra ink per panel, thick confident shapes, halftone dots for shade, slightly misaligned print. No thin outlines, no gradients. The people are the same men as in the attached picture, simplified.'}
+G={'1':['fireball','pots','foam','slowmo'],'2':['drop','ghost','zigzag','feet'],'3':['tramp','lids','spare1','spare2']}
+J=[(s+g,f"""Panel art for four cards in a backyard dice game, laid out as an exact 2 by 2 grid of equal upright panels with a plain pure white gap about 2% wide between them and no other border. {S[s]} Each panel is a separate full picture that fills its panel edge to edge, with one huge subject that still reads when the card is the size of a thumbnail, and calmer space along the bottom fifth. Top left: {A[c[0]]}. Top right: {A[c[1]]}. Bottom left: {A[c[2]]}. Bottom right: {A[c[3]]}. The die is a white cube with rounded corners and black dots. No words, letters, numbers, logos, card frames, alcohol, beer or bottles anywhere.""",'3:4') for g,c in G.items() for s in S]
+J.append(('banners',"""Ten wide banner strips photographed straight from above in soft daylight, laid out as an exact grid of 2 columns and 5 rows of equal wide panels with a plain pure white gap about 1% wide between them. Each panel is filled edge to edge with one real material, close up, rich and tactile, with interesting detail toward its right half and a calmer left half. Row 1: red and white gingham picnic cloth with soft folds; green, white and yellow woven lawn chair webbing with an aluminum tube at the right. Row 2: teal shirt cloth with big cream and coral hibiscus flowers; camouflage canvas with a stitched seam and brass eyelets. Row 3: a striped sunset sky in five bold flat bands of purple to yellow over a black tree line; warm string lights glowing against a navy evening fence. Row 4: a black and white checkered racing flag rippling; a pile of shiny solid gold dice. Row 5: blue, white and yellow striped pool towel; shiny pink inflatable pool float with a flamingo head at the right. No words, letters, logos or people.""",'4:3'))
+O=['a1','b1','c1','a2','a3','b2','c2','b3','c3','banners']
+os.makedirs('out',exist_ok=True);J={n:(p,r) for n,p,r in J};bad=0
+for n in (sys.argv[1:] or O):
+    p,r=J[n];f=f'out/{n}.png'
+    if any(os.path.exists(f'out/{n}.{e}') for e in('png','jpg','jpeg','webp')):continue
+    refs='' if n=='banners' else ' Give it these reference pictures from this folder: ref/guys.jpg (the four men), ref/things.jpg (the die, cup) and ref/effects.jpg (what the effects look like in the game).'
+    q=f'Call your image generation tool exactly once, with your best image model, shape {r} and the largest size it offers.{refs} Save the picture as {f}. Do nothing else, and do not draw it with code if the tool fails: just report the error. The picture prompt is: {p}'
+    print('making',n,flush=True);x=subprocess.run(['agy','-p',q,'--model','gemini-helium-high','--output-format','json','--print-timeout','9m'],capture_output=True,text=True)
+    if any(os.path.exists(f'out/{n}.{e}') for e in('png','jpg','jpeg','webp')):print('ok',n,flush=True)
+    else:print('FAILED',n,(x.stdout+x.stderr)[-900:],flush=True);sys.exit(1)

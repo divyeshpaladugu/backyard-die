@@ -1,0 +1,9 @@
+{
+  "sunFrom": [-0.4447, 0.7640, 0.4675],
+  "sun": [0.98, 0.93, 0.77],
+  "sky": [0.18, 0.29, 0.41],
+  "bounce": [0.25, 0.26, 0.10],
+  "horizon": "#DEE6EC", "low": "#D6E0EA", "middle": "#ACC8E3", "top": "#86B5DE", "clouds": "#FAFCFF",
+  "beyond": [0.18, 0.23, 0.09],
+  "bulbs": true
+}

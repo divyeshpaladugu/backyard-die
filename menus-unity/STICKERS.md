@@ -46,7 +46,7 @@ Positions are left, top, width, height at 390 x 844. Top to bottom:
 
 **Changed in menus-v34. Divyesh chose this page on December 28, 2:16 PM.** The level is one marker at the sticker's top right, the cost die is at its top left, the name is under it. No bars, no "Level 4" line, no "26 / 40". The places in the table below still hold for the stickers and tags.
 
-- **The marker**: Divyesh has four to choose from (`screens/v34/level-1.png` to `level-4.png`) and hasn't chosen yet. **Build 2, Claude's pick**: a small cup, 38 x 42, with the level on it. It fills with red as spares come in, from empty to full for the next level. Dark behind the red, white rim. At level 8 it is full. Keep it as one piece so it is easy to swap.
+- **The marker**: **chosen by Divyesh, December 28, 2026, 3:18 PM New York** (`screens/v34/level-2.png`): a small cup, 38 x 42, with the level on it. It fills with red as spares come in, from empty to full for the next level. Dark behind the red, white rim. At level 8 it is full.
 - **Ready to upgrade**: the cup turns yellow with a small green arrow, and it hops. Divyesh likes the hop. Every 1.6 seconds, up about 5. No hop with less motion on.
 - **Tapping a sticker**: the page is red for toss and blue for defense, with the sticker large, one line on what it does, the eight levels as a row of steps with yours marked, spares, and Upgrade.
 - Code: `mark`, `mk2`, `stic`, `cardSheet`, `lad` in `menus-v34/app.js`; `.mk` in `style.css`. See: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v34/index.html

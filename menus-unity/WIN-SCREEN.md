@@ -1,6 +1,6 @@
 # Win and lose screen for Unity (menus-v34)
 
-**Chosen by Divyesh, December 28, 2026, 2:16 PM New York:** the two winners standing on the die table with their cups in front, and the rewards on the cooler below. Divyesh also suggested using the real map they played in instead of a blurred picture. One Emote button and the exact spacing are Claude's answer to Divyesh's questions. This replaces "After a match" in `DAILY-AND-SEASON.md` and every older result screen.
+**Chosen by Divyesh, December 28, 2026, 2:16 PM New York:** the two winners standing on the die table with their cups in front, and the rewards on the cooler below. Divyesh also suggested using the real map they played in instead of a blurred picture. **Divyesh approved this version at 3:18 PM**, and wants Emote to be a button you tap and then pick which emote. This replaces "After a match" in `DAILY-AND-SEASON.md` and every older result screen.
 
 - See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v34/index.html#win . The yellow Lose, Place and Cups buttons are only for the mock-up.
 - Exact code: `WIN_CAM`, `WIN_LIGHT`, `winK`, `views` (v === 4), `winShow`, `loot`, `emos2` in `menus-v34/app.js`; "win" rules in `style.css`.

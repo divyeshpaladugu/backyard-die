@@ -73,7 +73,7 @@ Full screen. Positions at 390 x 844, then 360 x 640.
 - **Cup**: all four corners of the table wear it. See `CUPS-LEVEL-AND-DOTS.md`.
 - **Die: drag to spin it in any direction.** It turns slowly by itself (0.7 radians a second) until touched. Dragging rolls it around the screen's own axes, 0.013 radians a point, so it always follows the finger. On letting go it keeps its speed, at most 7 radians a second, and slows down smoothly (speed x e^(-2.4 x seconds)). Then it rests where it stopped. "Drag to spin it" shows under the die. This page doesn't scroll, so nothing fights the drag. The small dice in the list are pictures, tap only.
 - **Shadows**: everything standing in a Shop picture has a soft shadow on the ground under it, guys in Clothes and Emotes too, so it looks like the game.
-- **Coins** have a die stamped on them and are one gold all over. Divyesh likes them with the die, and it stays a die, not a cup. Pictures: `pictures/coins/`: `coin_square` for the small one beside a number, `coin_pile`, `coin_stack` and `coin_five` for bigger amounts. `-s` is the small-size version.
+- **Coins** have a die stamped on them and are one gold all over. Divyesh likes them with the die, and it stays a die, not a cup. Pictures: `pictures/coins/`: `coin_stack-s` is the picture beside every number, `coin_pile` is for bigger amounts, and `coin_square` is one coin alone.
 
 **How the one guy works**
 - It opens on the guy you picked last in the Locker. If he can't wear it, use your other guy, then the first who can.

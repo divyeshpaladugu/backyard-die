@@ -51,7 +51,9 @@ function play() { const a = arenaOf(me.tro), i = ARENAS.indexOf(a), nx = ARENAS[
   const side = (x, c) => x ? `<div class="ph ${c}"><img src="${x.img}" alt=""></div>` : '';
   $('#pp').className = 'plate paint' + (v === 'a' || v === 'b' ? ' r' : '');
   $('#pp').innerHTML = `${v === 'b' ? `<div class="big">${a.n}</div>` : ''}${v === 'd' ? side(was, 'was') + side(nx, 'nx') : ''}<div class="ph ${v === 'a' ? 'r1' : ''}">${`<img src="${a.img}" alt="" style="object-position:${a.x}% 50%">`}</div>`;
-  place(); $('#top').className = v === 'c' ? 'onpic' : ''; }
+  place(); moved.disconnect(); ['#p-play .frame', '#pp .big', '#p-play .row3'].forEach(q => $(q) && moved.observe($(q))); $('#top').className = v === 'c' ? 'onpic' : ''; }
+// letters that load late change every size on the page, so the photo and the big name are laid out again
+const moved = new ResizeObserver(() => { place(); wake(); });
 // the photo sits behind the 3D guys and its caption in front, so both are laid out from the same box
 function place() { const f = $('#p-play .frame'); if (!f) return; const t = f.offsetTop + f.parentNode.offsetTop, l = f.offsetLeft, w = f.offsetWidth, h = f.offsetHeight;
   $('#pp').querySelectorAll('.ph').forEach(e => { e.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px`; });
@@ -85,8 +87,7 @@ const fit = () => document.querySelectorAll('.ban b').forEach(b => { if (b.datas
 new MutationObserver(fit).observe(app, { childList: true, subtree: true }); document.fonts?.ready.then(() => { document.querySelectorAll('.ban b').forEach(b => { delete b.dataset.f; }); fit(); });
 const all = () => { top_(); tabs(); play(); locker(); shop(); wake(); };
 
-new ResizeObserver(() => { place(); wake(); }).observe($('#p-play'));
-document.fonts?.ready.then(() => { place(); wake(); });
+
 
 /* ---------- moving between screens ---------- */
 const go = (i, smooth = true) => pages.scrollTo({ left: i * pages.clientWidth, behavior: smooth && !calm.matches ? 'smooth' : 'instant' });

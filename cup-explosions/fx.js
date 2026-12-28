@@ -3,8 +3,11 @@
    Every random number comes from one seed, so both phones in a match see the same thing.
    Built from solid little shapes drawn as instances: one draw call per kind of piece. Distances are feet. */
 window.makeFx=({THREE,scene,cam,cups,die,CUPS,T,CH,HX,HZ})=>{
-const V=THREE.Vector3,G=32,TOP=T+CH,PI=Math.PI,TAU=PI*2;
+const V=THREE.Vector3,G=32,RIM=.23,PI=Math.PI,TAU=PI*2;
 const col=c=>new THREE.Color(c).convertSRGBToLinear(),clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
+// Where it comes out: TOP is the height of the rim and MR the radius of the opening. A cup unless play() is told about a pot.
+// Nothing may be wider than the opening where it leaves it. wide(h,z,full): how wide something is h feet above the rim, from the opening up to full.
+let TOP=T+CH,MR=RIM;const open=(h,z)=>ease(0,1.9*z,h),wide=(h,z,full)=>mix(MR,full,open(h,z));
 let seed=1;const R=(a=1,b)=>{seed=(seed*16807)%2147483647;const q=seed/2147483647;return b===undefined?q*a:a+q*(b-a)},pick=a=>a[Math.floor(R()*a.length)];
 const lam=(c,o)=>new THREE.MeshLambertMaterial({color:col(c),...o}),paint=o=>new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,...o}),lit=o=>new THREE.MeshBasicMaterial({color:0xffffff,...o});
 const root=new THREE.Group();scene.add(root);
@@ -57,23 +60,23 @@ function cannonball(c,i,z){
   const jet=once('jet',()=>obj(new THREE.CylinderGeometry(1,1,1,RN,HN,true),new THREE.MeshPhongMaterial({shininess:80,specular:0x6d7b80,map:flow(),emissive:col('#24586c'),transparent:true,opacity:.9,side:THREE.DoubleSide})));
   const base=jet.geometry.base||(jet.geometry.base=Float32Array.from(jet.geometry.attributes.position.array));hop(i,1,.35);
   // the crown: a ring of fat drops thrown out sideways, then the mushroom off the top of the column
-  for(let k=0;k<34;k++){const a=k/34*TAU+R(.15);drop.add({p:[c.x+Math.cos(a)*.25,TOP,c.z+Math.sin(a)*.25],v:out(a,R(5,8.5)*z,R(8,13)*z),s:R(.04,.085)*z,size:.05,along:.12,c:pick(WATER),life:1.6,hit:(b,on)=>splat(wet,b,on)})}
-  for(let k=0;k<90;k++){const a=R(TAU),e=Math.sqrt(R());drop.add({p:[c.x+Math.cos(a)*e*.5*z,TOP,c.z+Math.sin(a)*e*.5*z],v:out(a,e*R(1,5)*z,R(18,21.5)*z),s:R(.04,.11)*z,size:.05,along:.06,c:WATER[R()<.5?0:R()<.5?1:2],life:R(.8,1.3),out:.5,in:.16,hit:(b,on)=>splat(wet,b,on)})}
+  for(let k=0;k<34;k++){const a=k/34*TAU+R(.15);drop.add({p:[c.x+Math.cos(a)*MR*.8,TOP,c.z+Math.sin(a)*MR*.8],v:out(a,R(5,8.5)*z,R(8,13)*z),s:R(.04,.085)*z,size:.05,along:.12,c:pick(WATER),life:1.6,hit:(b,on)=>splat(wet,b,on)})}
+  for(let k=0;k<90;k++){const a=R(TAU),e=Math.sqrt(R());drop.add({p:[c.x+Math.cos(a)*e*MR*.8,TOP,c.z+Math.sin(a)*e*MR*.8],v:out(a,e*R(1,5)*z,R(18,21.5)*z),s:R(.04,.11)*z,size:.05,along:.06,c:WATER[R()<.5?0:R()<.5?1:2],life:R(.8,1.3),out:.5,in:.16,hit:(b,on)=>splat(wet,b,on)})}
   // fine spray hanging around the top
   for(let k=0;k<150;k++){const a=R(TAU);drop.add({p:[c.x,TOP+.5,c.z],v:out(a,R(1,8)*z,R(14,23)*z),drag:.5,g:.8,s:R(.022,.05)*z,size:.03,along:.12,c:WATER[R()<.6?0:1],wait:R(.1),life:R(.8,1.4),out:.4,hit:b=>{b.gone=true}})}
   // foam that rides on the top of the column and boils over its edge
   const foam=Array.from({length:110},(_,k)=>{const b={p:[c.x,TOP,c.z],v:[0,0,0],held:true,s:R(.07,.16)*z,c:WATER[k%5<3?0:1],life:.98,in:.12,out:.3,wait:0};drop.add(b);return{b,a:k*2.4,e:Math.sqrt((k+.5)/110),w:R(TAU)}});
-  let shed=0;
+  const W=Math.max(z,MR/.36);let shed=0; // W: how thick the column is; never thinner than the opening it comes from
   return t=>{const up=ease(0,.2,t),fall=ease(.5,1.02,t),H=6.3*z*up*(1-fall),top=TOP+H;jet.visible=H>.15;
     if(jet.visible){const q=jet.geometry.attributes.position,A=q.array;for(let k=0;k<q.count;k++){const x=base[k*3],y=1-(.5-base[k*3+1])**1.8,w=base[k*3+2],a=Math.atan2(w,x);
-        const calm=1-.75*ease(.84,1,y),lump=1+calm*(.2*Math.sin(a*4+y*13-t*30)+.13*Math.sin(a*7-y*21-t*23)+.07*Math.sin(a*13+y*34-t*41)),r=(.36+.16*y+.3*Math.exp(-((y-.9)**2)/.02)*up+.45*Math.exp(-y*11))*z*lump*(1-.45*fall)*(y>.9?Math.sqrt(Math.max(0,1-((y-.9)/.1)**2)):1);
-        A[k*3]=Math.cos(a)*r+Math.sin(y*4+t*5)*.07*y;A[k*3+1]=y*H;A[k*3+2]=Math.sin(a)*r}
+        const calm=1-.75*ease(.84,1,y),h=y*H,lump=1+calm*open(h,z)*(.2*Math.sin(a*4+y*13-t*30)+.13*Math.sin(a*7-y*21-t*23)+.07*Math.sin(a*13+y*34-t*41)),r=wide(h,z,(.36+.16*y+.3*Math.exp(-((y-.9)**2)/.02)*up)*W*(1-.45*fall))*lump*(y>.9?Math.sqrt(Math.max(0,1-((y-.9)/.1)**2)):1);
+        A[k*3]=Math.cos(a)*r+Math.sin(y*4+t*5)*.07*y;A[k*3+1]=h-.05*(1-y);A[k*3+2]=Math.sin(a)*r}
       jet.material.map.offset.y=-t*2.6;q.needsUpdate=true;jet.geometry.computeVertexNormals();
       // the first and last column of the tube are the same line, so they share a normal; the closed top points up
       const N=jet.geometry.attributes.normal;for(let j=0;j<=HN;j++){const l=j*(RN+1),m=l+RN;D.set(N.getX(l)+N.getX(m),N.getY(l)+N.getY(m),N.getZ(l)+N.getZ(m)).normalize();N.setXYZ(l,D.x,D.y,D.z);N.setXYZ(m,D.x,D.y,D.z)}for(let k=0;k<=RN;k++)N.setXYZ(k,0,1,0);
       jet.position.set(c.x,TOP,c.z)}
-    for(const f of foam){const w=.8*z*f.e*(1-.35*fall),q=.5+.5*Math.sin(t*9+f.w);f.b.p[0]=c.x+Math.cos(f.a+t)*w+Math.sin(4+t*5)*.07;f.b.p[1]=Math.max(TOP,top-(.08+.6*f.e**3)*z+.16*q*z);f.b.p[2]=c.z+Math.sin(f.a+t)*w}
-    while(shed<Math.min(t,.72)*420){shed++;const a=R(TAU),e=shed/420;drop.add({p:[c.x+Math.cos(a)*.3*z,mix(TOP+.3,top,Math.sqrt(R())),c.z+Math.sin(a)*.3*z],v:out(a,R(1.2,7)*z,R(-1,8)*(1-e*.6)*z),s:R(.025,.075)*z,size:.05,along:.11,c:pick(WATER),life:1.5,hit:(b,on)=>splat(wet,b,on)})}
+    for(const f of foam){const w=mix(MR*.8,.8*W,open(H,z))*f.e*(1-.35*fall),q=.5+.5*Math.sin(t*9+f.w);f.b.p[0]=c.x+Math.cos(f.a+t)*w+Math.sin(4+t*5)*.07;f.b.p[1]=Math.max(TOP,top-(.08+.6*f.e**3)*z+.16*q*z);f.b.p[2]=c.z+Math.sin(f.a+t)*w}
+    while(shed<Math.min(t,.72)*420){shed++;const a=R(TAU),e=shed/420,y=mix(TOP+.3,top,Math.sqrt(R())),r=wide(y-TOP,z,.3*W);drop.add({p:[c.x+Math.cos(a)*r,y,c.z+Math.sin(a)*r],v:out(a,R(1.2,7)*z,R(-1,8)*(1-e*.6)*z),s:R(.025,.075)*z,size:.05,along:.11,c:pick(WATER),life:1.5,hit:(b,on)=>splat(wet,b,on)})}
     if(t>.98&&!jet.thud){jet.thud=1;for(let k=0;k<44;k++){const a=R(TAU);drop.add({p:[c.x,TOP,c.z],v:out(a,R(2,6)*z,R(3,8)*z),s:R(.03,.07)*z,size:.05,along:.11,c:pick(WATER),life:1.2,hit:(b,on)=>splat(wet,b,on)})}}if(t<.5)jet.thud=0}}
 
 /* ---------- 2. Game Day: paper and streamers in the player's two colors ---------- */
@@ -82,7 +85,7 @@ function gameDay(c,i,z,o){
     rib=once('rib',()=>bag(box(1,1,1),new THREE.MeshLambertMaterial({}),600,{tint:true})),puff=puffs();hop(i,1.1);
   const cs=()=>R()<.12?W:pick(A);
   for(const[w,n]of[[0,190],[.28,130]])for(let k=0;k<n;k++){const a=R(TAU),e=Math.sqrt(R());paper.add({p:[c.x,TOP,c.z],v:out(a,e*R(6,12)*z,R(12,27)*z),drag:1.9,g:.3,sz:[R(.17,.26)*z,R(.24,.38)*z,.13*z],spin:[R(-14,14),R(-9,9),R(-14,14)],size:.02,flat:false,flutter:R(5,9),c:cs(),wait:w+R(.05),life:R(1.7,2.2),out:.35,bounce:0})}
-  for(let k=0;k<8;k++)puff.add({p:[c.x,TOP+.1,c.z],v:out(R(TAU),R(1,3),R(1,5)),g:0,drag:4,s:R(.2,.4)*z,life:R(.35,.6),out:.3,bounce:null});
+  for(let k=0;k<8;k++)puff.add({p:[c.x,TOP+.1,c.z],v:out(R(TAU),R(.5,2),R(4,8)),g:0,drag:4,s:R(.2,.4)*z,in:.25,life:R(.35,.6),out:.3,bounce:null});
   // streamers: each is a head that flies, with a curling tail along the path it took
   const heads=Array.from({length:12},(_,k)=>{const a=(k+R(.7))/12*TAU;return{v:out(a,R(5,9)*z,R(14,21)*z),a,c:A[k%2],n:46,w:R(TAU),d:k%2*.28,q:R(26,36)}});
   const dotB=once('dots',()=>bag(new THREE.CircleGeometry(1,14),new THREE.MeshLambertMaterial({side:THREE.DoubleSide}),110,{tint:true}));
@@ -126,7 +129,7 @@ function watermelon(c,i,z){
     chunk=once('chunk',()=>bag(wedge(7),melonSkin(),12)),bit=once('bit',()=>bag(lumpy(new THREE.IcosahedronGeometry(1,1),(x,y,z)=>(1+.3*Math.sin(x*2.9+1)+.26*Math.sin(y*3.7+z*2)+.16*Math.sin(z*6+x*5))*(y>.3?.62:1)),new THREE.MeshPhongMaterial({emissive:col('#5e1a16'),shininess:60,specular:0x7a5a5a}),420,{tint:true})),seedB=once('seed',()=>bag(ball(1,10).scale(.62,1.1,.36),new THREE.MeshPhongMaterial({color:col('#1f130e'),shininess:70,specular:0x777066}),60)),wet=once('juice',()=>bag(new THREE.CircleGeometry(1,12).rotateX(-PI/2),lam('#d8483c',{transparent:true,opacity:.6,depthWrite:false}),50,{shadow:false}));
   hop(i,.8,.6);const big=1.25*z,POP=.62;let popped=false;
   return t=>{whole.visible=t<POP;whole.children[0].visible=true;
-    if(t<POP){const q=clamp(t/.4),k=q<1?1+2.1*(q-1)**3+1.1*(q-1)**2:1,sh=ease(.36,POP,t),s=Math.max(.05,big*k*(1+.12*sh));whole.scale.set(s*1.0,s*(1.06+.13*Math.sin(t*34)*(1-sh)+.02),s);whole.position.set(c.x+Math.sin(t*95)*.07*sh,TOP+s*.92,c.z+Math.cos(t*83)*.06*sh);whole.rotation.set(0,.6+t*1.2,Math.sin(t*50)*.07*sh);return}
+    if(t<POP){const q=clamp(t/.4),k=q<1?1+2.1*(q-1)**3+1.1*(q-1)**2:1,sh=ease(.36,POP,t),s=Math.max(.05,big*k*(1+.12*sh));whole.scale.set(s*1.0,s*(1.06+.13*Math.sin(t*34)*(1-sh)+.02),s);whole.position.set(c.x+Math.sin(t*95)*.07*sh,TOP+whole.scale.y*Math.sqrt(Math.max(0,1-(MR*1.1/s)**2)),c.z+Math.cos(t*83)*.06*sh);whole.rotation.set(0,.6+t*1.2,Math.sin(t*50)*.07*sh);return}
     if(popped)return;popped=true;hop(i,1.1,.6);const y=TOP+big;
     for(let k=0;k<7;k++){const a=(k+.5)/7*TAU+.6;chunk.add({p:[c.x+Math.cos(a)*.3,y,c.z+Math.sin(a)*.3],v:out(a,R(4,7)*z,R(9,15)*z),rot:[0,-a+PI,0],spin:[R(-9,9),R(-6,6),R(-9,9)],s:big*.8,size:.3*z,life:R(1.45,1.7),bounce:.4,in:.001})}
     const J=['#ff5a4e','#ff8a7c','#f8463d'].map(col);
@@ -140,7 +143,7 @@ function romanCandle(c,i,z){
   const K=['#ff3b30','#fff6e0','#3d8bff','#ffc21a','#ff4fa0'],TIP=col('#fff3cf'),gray=col('#cfc8c0');
   const shots=K.map((k,n)=>({k:col(k),t0:.02+n*.2,up:.42,at:[c.x+[-1.7,1.5,-.4,-2.3,1.9][n]*z*.95,TOP+[5.2,6.4,7.4,6.8,4.9][n]*z*.86,c.z+R(-1,1)*z],n}));
   const f=t=>{const k=ease(0,.3,t)*(1-ease(1.75,2.3,t));N.dark.visible=k>.001;N.dark.material.uniforms.k.value=k*.62;
-    shell.a.length=0;for(const s of shots){const q=(t-s.t0)/s.up;if(q<0)continue;if(!s.go){s.go=1;hop(i,.7);for(let k=0;k<3;k++)puff.add({p:[c.x,TOP+.1,c.z],v:out(R(TAU),R(.5,2),R(2,5)),g:0,drag:4,s:R(.12,.22)*z,life:R(.4,.7),out:.4,bounce:null,c:gray})}
+    shell.a.length=0;for(const s of shots){const q=(t-s.t0)/s.up;if(q<0)continue;if(!s.go){s.go=1;hop(i,.7);for(let k=0;k<3;k++)puff.add({p:[c.x,TOP+.1,c.z],v:out(R(TAU),R(.5,2),R(3,6)),g:0,drag:4,s:R(.12,.22)*z,in:.2,life:R(.4,.7),out:.4,bounce:null,c:gray})}
       if(q<1){const e=1-(1-q)**2,p=[mix(c.x,s.at[0],e),mix(TOP,s.at[1],e),mix(c.z,s.at[2],e)];shell.add({p,s:.12*z,c:TIP,t:1,life:9,held:true});
         for(let k=0;k<7;k++)star.add({p:p.map(x=>x+R(-.05,.05)),v:[R(-1.3,1.3),R(-5,-1),R(-1.3,1.3)],g:.35,thin:.5,along:.22,s:R(.025,.055)*z,c:R()<.5?s.k:TIP,life:R(.2,.46),out:.25,bounce:null})}
       else if(!s.boom){s.boom=1;shell.add({p:[...s.at],s:.55*z,c:TIP,t:1,life:9,held:true}); // one white flash, then the flower opens
@@ -156,7 +159,7 @@ function diceStorm(c,i,z){
   const B=once('dice',()=>{const N=4,g=new THREE.BoxGeometry(1,1,1,N,N,N),u=g.attributes.uv,p=g.attributes.position,n=g.attributes.normal,m=(N+1)**2,rr=.17,q=new V(),b=new V();
     for(let i=0;i<p.count;i++){const f=i/m|0;u.setXY(i,(u.getX(i)+f%3)/3,(u.getY(i)+(f/3|0?0:1))/2);q.set(p.getX(i),p.getY(i),p.getZ(i));b.copy(q).clampScalar(rr-.5,.5-rr);q.sub(b).normalize();n.setXYZ(i,q.x,q.y,q.z);b.addScaledVector(q,rr);p.setXYZ(i,b.x,b.y,b.z)}return bag(g,new THREE.MeshPhongMaterial({map:diceMap(),emissive:col('#45413a'),shininess:70,specular:0x1e1d1a}),190,{tint:true})});
   const W=[col('#ffffff'),col('#ffffff'),col('#ffffff'),col('#ff5a48')];
-  for(let k=0;k<170;k++){const w=k/170*.95,a=k*2.4+R(.5),e=Math.sqrt(R());B.add({p:[c.x,TOP,c.z],v:out(a,(1+e*5.2)*z,R(14,21)*z*(1-w*.12)),spin:[R(-16,16),R(-16,16),R(-16,16)],s:(k%23===0?.62:R(.24,.36))*z,size:.14*z,wait:w,life:2.45-w,out:.22,bounce:.46,c:pick(W)})}
+  for(let k=0;k<170;k++){const w=k/170*.95,a=k*2.4+R(.5),e=Math.sqrt(R());B.add({p:[c.x,TOP,c.z],v:out(a,(1+e*5.2)*z,R(14,21)*z*(1-w*.12)),spin:[R(-16,16),R(-16,16),R(-16,16)],s:(k%23===0?.62:R(.24,.36))*z,size:.14*z,wait:w,life:2.45-w,in:k%23===0?.14:.05,out:.22,bounce:.46,c:pick(W)})}
   let n=0;return t=>{if(t<.95&&t*11>n){n++;hop(i,.55)}}}
 
 /* ---------- 6. Flamingo: a pool float that blows itself up, then gets away ---------- */
@@ -189,10 +192,10 @@ function flamingo(c,i,z){
   for(let k=0;k<10;k++)dropBag().add({p:[c.x,TOP,c.z],v:out(R(TAU),R(1,4),R(5,10)),s:R(.05,.11)*z,along:.04,c:pick(WATER),life:1,hit:b=>{b.gone=true}});
   return(t,dt)=>{o.visible=t<2.5;
     if(t<GO){const steps=[0,.16,.32,.48],k=steps.reduce((a,s,j)=>a+.25*(1-Math.exp(-Math.max(0,t-s)*17)*Math.cos(Math.max(0,t-s)*26)),0),s=Math.max(.02,big*k),w=Math.sin(t*11)*Math.exp(-Math.max(0,t-.5)*1.6);
-      const sh=ease(1.15,GO,t);o.scale.set(s*(1+.05*w),s*(1-.07*w),s*(1+.05*w));o.position.set(c.x+Math.sin(t*80)*.05*sh,TOP+.42*s+.06*Math.sin(t*6),c.z);o.rotation.set(.1*Math.sin(t*5),face+.35*Math.sin(t*4.4),.12*w);return}
+      const sh=ease(1.15,GO,t);o.scale.set(s*(1+.05*w),s*(1-.07*w),s*(1+.05*w));o.position.set(c.x+Math.sin(t*80)*.05*sh,TOP+.5*s+.06*Math.sin(t*6),c.z);o.rotation.set(.1*Math.sin(t*5),face+.35*Math.sin(t*4.4),.12*w);return}
     // the plug comes out: off it goes, round and round, getting smaller
     const q=t-GO,u=q/1.05,s=big*Math.max(.02,(1-u)**.8*.8+.2)*(1-ease(.85,1,u)),a=q*13,rr=Math.min(1,q*4)*1.5*z*(1-u*.35);
-    const p=[c.x+dir*(q*1.6)+Math.sin(a)*rr*dir,TOP+.42*big+q*6.4*z+Math.sin(a*1.35)*.7*z,c.z-(1-Math.cos(a))*rr*.6];
+    const p=[c.x+dir*(q*1.6)+Math.sin(a)*rr*dir,TOP+.5*big+q*6.4*z+Math.sin(a*1.35)*.7*z,c.z-(1-Math.cos(a))*rr*.6];
     o.position.set(...p);o.scale.set(s*1.15,s*.8*(1+.12*Math.sin(q*60)),s*(1+.12*Math.cos(q*52)));o.rotation.set(a*.6,face-a*dir,a*.9*dir);
     while(n<q*42&&u<.95){n++;puff.add({p:p.map(x=>x+R(-.15,.15)),v:[R(-1.5,1.5),R(-4,-1),R(-1.5,1.5)],g:0,drag:3,s:R(.1,.24)*z,life:R(.3,.55),out:.3,bounce:null,c:WATER[0]})}}}
 
@@ -215,13 +218,13 @@ function twister(c,i,z){
   const cup=()=>merge([[cyl(.3,.235,.62,28,true),(x,y)=>y>0?'#d8321f':'#d8321f',0,.02],[cyl(.29,.225,.62,28,true),'#f6f1ea',0,.03],[cyl(.235,.225,.05,28),'#b3271a',0,-.31,0],[new THREE.TorusGeometry(.3,.024,8,30),'#ffffff',0,.33,0,PI/2],...[-.18,-.1,.17].map(y=>[new THREE.TorusGeometry(.269+y*.105,.008,5,30),'#a92114',0,y+.02,0,PI/2])]);
   const things=once('junk',()=>[[chair,1.15,.0,.62],[()=>sole('#2f8f9e','#fff8ea'),.95,2.1,.34],[()=>sole('#2f8f9e','#fff8ea'),.95,4.4,.8],[cap,1.15,3.3,.5],[cup,1.05,5.2,.24],[cup,1.05,1.1,.9]].map(([g,s,a,h])=>({o:obj(g(),paint()),s,a,h})));
   hop(i,1.2);const K=['#6f9a3a','#a8b84a','#c98a34','#557f30'].map(col),lv=Array.from({length:95},()=>({a:R(TAU),h:R(),r:R(.9,1.45),w:R(7,11),s:R(.08,.17),k:pick(K),d:R(.5)}));let n=0;
-  const rad=y=>(.17+1.75*y**1.55)*z,bend=(y,t)=>[Math.sin(t*4.2+y*3.4)*.5*y*z,Math.cos(t*3.6+y*2.8)*.35*y*z],HH=8.2*z;
+  const rad=y=>MR*.75+1.75*y**1.55*z,bend=(y,t)=>[Math.sin(t*4.2+y*3.4)*.5*y*z,Math.cos(t*3.6+y*2.8)*.35*y*z],HH=8.2*z;
   return(t,dt)=>{const up=ease(0,.5,t),gone=ease(1.75,2.35,t),k=up*(1-gone),lift=gone*3.5*z;
     L.forEach((o,j)=>{o.visible=k>.02;const A=o.geometry.attributes.position.array;for(let q=0;q<A.length/3;q++){const x=o.base[q*3],y=o.base[q*3+1]+.5,w=o.base[q*3+2],a=Math.atan2(w,x),b=bend(y,t),r=rad(y)*(j?.72:1)*(.25+.75*k)*(1+.07*Math.sin(a*3+y*20-t*20));A[q*3]=Math.cos(a)*r+b[0];A[q*3+1]=y*HH*up;A[q*3+2]=Math.sin(a)*r+b[1]}
       o.geometry.attributes.position.needsUpdate=true;o.geometry.computeVertexNormals();o.position.set(c.x,TOP-.1+lift,c.z);o.material.map.offset.set(t*(j?2.4:1.7),-t*(j?.9:.6));o.material.map.repeat.set(j?1:2,j?1.4:1.6);o.material.opacity=(j?.85:1)*(1-gone)});
     leaf.a.length=0;for(const l of lv){const q=t-l.d;if(q<0)continue;const h=(l.h+q*.42)%1,b=bend(h,t),a=l.a+q*l.w*(1.5-h*.6),r=rad(h)*l.r+gone*2.6;leaf.add({p:[c.x+b[0]+Math.cos(a)*r,TOP+h*HH*up+lift*.4,c.z+b[1]+Math.sin(a)*r],rot:[a*2,a,q*9],s:l.s*z*clamp(q*5)*(1-ease(2.0,2.45,t)),c:l.k,held:true,t:1,life:9})}
     for(const u of things){const q=Math.max(0,t-.18),h=clamp(u.h*ease(0,.75,q)+.05*Math.sin(t*5+u.a)),b=bend(h,t),a=u.a+q*7.2,r=rad(h)+.62*z+gone*3.2;u.o.visible=t>.18&&t<2.5;u.o.position.set(c.x+b[0]+Math.cos(a)*r*ease(0,.4,q),TOP+h*HH+lift*.3,c.z+b[1]+Math.sin(a)*r*ease(0,.4,q));u.o.rotation.set(q*3+u.a,a*1.3,q*2.2);u.o.scale.setScalar(u.s*z*ease(0,.3,q)*(1-ease(2.05,2.45,t))+.001)}
-    while(n<t*30&&t<1.7){n++;const a=R(TAU);dust.add({p:[c.x+Math.cos(a)*.3,TOP+.05,c.z+Math.sin(a)*.3],v:[-Math.sin(a)*5,R(.5,2.5),Math.cos(a)*5],g:0,drag:3,s:R(.1,.26)*z,life:R(.35,.6),out:.35,bounce:null,c:col('#dcc9a4')})}}}
+    while(n<t*30&&t<1.7){n++;const a=R(TAU);dust.add({p:[c.x+Math.cos(a)*MR*.5,TOP,c.z+Math.sin(a)*MR*.5],v:[-Math.sin(a)*2.5,R(3,6),Math.cos(a)*2.5],g:0,drag:3,s:R(.1,.24)*z,in:.2,life:R(.35,.6),out:.35,bounce:null,c:col('#dcc9a4')})}}}
 
 // The dark sheet, the lamps and the glow that Lights Out and Roman Candle share are made in night() below.
 // The dots shrink with the splash, so the near cups do not burn out to white.
@@ -262,6 +265,6 @@ let now=null;
 const bags=()=>Object.values(kit).filter(k=>k&&k.step);
 function stop(){if(now&&now.up.end)now.up.end();now=null;for(const b of bags())b.clear();root.traverse(o=>{if(o!==root)o.visible=false});for(const k of Object.values(kit))if(k)k.own=false}
 return{LIST,root,kit,stop,get now(){return now},
- play(id,i,{seed:s=1+Math.floor(Math.random()*2e9),colors=['#c8102e','#ffffff'],near=false}={}){stop();seed=s;const e=LIST.find(x=>x.id===id),c={x:CUPS[i][0],z:CUPS[i][1]};now={e,t:0,up:e.f(c,i,near?.72:1.12,{colors})};return e.len},
+ play(id,i,{seed:s=1+Math.floor(Math.random()*2e9),colors=['#c8102e','#ffffff'],near=false,mouth}={}){stop();seed=s;TOP=mouth?mouth.top:T+CH;MR=mouth?mouth.r:RIM;const e=LIST.find(x=>x.id===id),c=mouth?{x:mouth.x,z:mouth.z}:{x:CUPS[i][0],z:CUPS[i][1]};now={e,t:0,up:e.f(c,i,near?.72:1.12,{colors})};return e.len},
  update(dt){if(!now)return;now.t+=dt;if(now.t>=now.e.len+.1){stop();return}for(const b of bags())if(!b.own)b.step(dt);now.up(now.t,dt);for(const b of bags())if(!b.own)b.draw()},
  cost(){let calls=0,tris=0;root.traverse(o=>{if(o.visible&&o.geometry){calls++;const g=o.geometry;tris+=(g.index?g.index.count:g.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)}});return{calls,tris:Math.round(tris)}}}};

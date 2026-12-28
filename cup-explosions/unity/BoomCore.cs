@@ -83,17 +83,17 @@ namespace CupBooms
             new Info { Id = "dice-storm", Name = "Dice Storm", Length = 2.45 }, new Info { Id = "twister", Name = "Twister", Length = 2.5 },
             new Info { Id = "flamingo", Name = "Flamingo", Length = 2.5 }, new Info { Id = "lights-out", Name = "Lights Out", Length = 2.55 },
         };
-        const double T = 2.5, HX = 2, HZ = 4, CH = .62, G = 32, TOP = T + CH, PI = Math.PI, TAU = PI * 2, Tick = 1 / 60.0;
+        const double T = 2.5, HX = 2, HZ = 4, CH = .62, G = 32, PI = Math.PI, TAU = PI * 2, Tick = 1 / 60.0;
 
         public readonly List<Draw> Draws = new List<Draw>();
         public readonly Info Kind;
         public double Time { get; private set; }
         public bool Done { get; private set; }
         /// Every number that starts at 0 on purpose reads the same on both phones: take the seed from the match, never from the clock.
-        public Boom(string id, V3 cup, bool near, long seed, string color1 = "#c8102e", string color2 = "#ffffff", Action<double, double> hop = null)
+        public Boom(string id, V3 cup, bool near, long seed, string color1 = "#c8102e", string color2 = "#ffffff", Action<double, double> hop = null, double mouth = Mouth, double rim = T + CH)
         {
             Kind = Array.Find(All, k => k.Id == id) ?? throw new ArgumentException(id);
-            this.seed = Math.Max(1, seed % 2147483647); c = cup; z = near ? .72 : 1.12; this.hop = hop ?? ((a, b) => { });
+            MR = mouth; TOP = rim; this.seed = Math.Max(1, seed % 2147483647); c = cup; z = near ? .72 : 1.12; this.hop = hop ?? ((a, b) => { });
             up = id switch { "cannonball" => Cannonball(), "game-day" => GameDay(color1, color2), "watermelon" => Watermelon(), "roman-candle" => RomanCandle(), "dice-storm" => DiceStorm(), "twister" => Twister(), "flamingo" => Flamingo(), _ => LightsOut() };
         }
         double owed;
@@ -108,6 +108,11 @@ namespace CupBooms
             foreach (var b in bags) if (!b.Own) b.Show();
         }
 
+        // Where it comes out: TOP is the height of the rim and MR the radius of the opening.
+        // Nothing may be wider than the opening where it leaves it. Wide: how wide something is h feet above the rim, from the opening up to full.
+        public const double Mouth = .23; readonly double TOP, MR;
+        double Open(double h) => Ease(0, 1.9 * z, h);
+        double Wide(double h, double full) => Mix(MR, full, Open(h));
         readonly V3 c; readonly double z; readonly Action<double, double> hop; readonly Action<double, double> up; readonly List<Bag> bags = new List<Bag>();
         long seed;
         double R() { seed = seed * 16807 % 2147483647; return seed / 2147483647.0; }
@@ -182,12 +187,13 @@ namespace CupBooms
             Bag wet = NewBag("wet", "wet", 70, shadow: false, queue: 10), drop = Drops(); const int RN = 56, HN = 34;
             var jet = NewDraw("jet", "jet", queue: 20); Hop(1, .35);
             Action<Bit, bool> splat = (b, on) => Splat(wet, b, on);
-            for (int k = 0; k < 34; k++) { double a = k / 34.0 * TAU + R(.15); drop.Add(new Bit { P = new V3(c.X + Cos(a) * .25, TOP, c.Z + Sin(a) * .25), V = Out(a, R(5, 8.5) * z, R(8, 13) * z), S = R(.04, .085) * z, Size = .05, Along = .12, C = Pick(Water), Life = 1.6, Hit = splat }); }
-            for (int k = 0; k < 90; k++) { double a = R(TAU), e = Math.Sqrt(R()); drop.Add(new Bit { P = new V3(c.X + Cos(a) * e * .5 * z, TOP, c.Z + Sin(a) * e * .5 * z), V = Out(a, e * R(1, 5) * z, R(18, 21.5) * z), S = R(.04, .11) * z, Size = .05, Along = .06, C = Water[R() < .5 ? 0 : R() < .5 ? 1 : 2], Life = R(.8, 1.3), Out = .5, In = .16, Hit = splat }); }
+            for (int k = 0; k < 34; k++) { double a = k / 34.0 * TAU + R(.15); drop.Add(new Bit { P = new V3(c.X + Cos(a) * MR * .8, TOP, c.Z + Sin(a) * MR * .8), V = Out(a, R(5, 8.5) * z, R(8, 13) * z), S = R(.04, .085) * z, Size = .05, Along = .12, C = Pick(Water), Life = 1.6, Hit = splat }); }
+            for (int k = 0; k < 90; k++) { double a = R(TAU), e = Math.Sqrt(R()); drop.Add(new Bit { P = new V3(c.X + Cos(a) * e * MR * .8, TOP, c.Z + Sin(a) * e * MR * .8), V = Out(a, e * R(1, 5) * z, R(18, 21.5) * z), S = R(.04, .11) * z, Size = .05, Along = .06, C = Water[R() < .5 ? 0 : R() < .5 ? 1 : 2], Life = R(.8, 1.3), Out = .5, In = .16, Hit = splat }); }
             for (int k = 0; k < 150; k++) { double a = R(TAU); drop.Add(new Bit { P = new V3(c.X, TOP + .5, c.Z), V = Out(a, R(1, 8) * z, R(14, 23) * z), Drag = .5, G = .8, S = R(.022, .05) * z, Size = .03, Along = .12, C = Water[R() < .6 ? 0 : 1], Wait = R(.1), Life = R(.8, 1.4), Out = .4, Hit = (b, on) => b.Gone = true }); }
             // foam that rides on the top of the column and boils over its edge
             var foam = new (Bit b, double a, double e, double w)[110];
             for (int k = 0; k < 110; k++) { var b = new Bit { P = new V3(c.X, TOP, c.Z), Held = true, S = R(.07, .16) * z, C = Water[k % 5 < 3 ? 0 : 1], Life = .98, In = .12, Out = .3 }; drop.Add(b); foam[k] = (b, k * 2.4, Math.Sqrt((k + .5) / 110), R(TAU)); }
+            double W = Math.Max(z, MR / .36); // how thick the column is; never thinner than the opening it comes from
             int shed = 0; bool thud = false; var A = new double[(RN + 1) * (HN + 1) * 3];
             return (t, dt) =>
             {
@@ -197,14 +203,14 @@ namespace CupBooms
                     for (int j = 0, k = 0; j <= HN; j++) for (int i = 0; i <= RN; i++, k += 3)
                     {
                         double y = 1 - Math.Pow(j / (double)HN, 1.8), a = i / (double)RN * TAU; a = PI / 2 - a; // the browser's tube starts at +z and runs toward +x
-                        double calm = 1 - .75 * Ease(.84, 1, y), lump = 1 + calm * (.2 * Sin(a * 4 + y * 13 - t * 30) + .13 * Sin(a * 7 - y * 21 - t * 23) + .07 * Sin(a * 13 + y * 34 - t * 41));
-                        double r = (.36 + .16 * y + .3 * Math.Exp(-((y - .9) * (y - .9)) / .02) * up + .45 * Math.Exp(-y * 11)) * z * lump * (1 - .45 * fall) * (y > .9 ? Math.Sqrt(Math.Max(0, 1 - (y - .9) / .1 * ((y - .9) / .1))) : 1);
-                        A[k] = Cos(a) * r + Sin(y * 4 + t * 5) * .07 * y; A[k + 1] = y * H; A[k + 2] = Sin(a) * r;
+                        double calm = 1 - .75 * Ease(.84, 1, y), h = y * H, lump = 1 + calm * Open(h) * (.2 * Sin(a * 4 + y * 13 - t * 30) + .13 * Sin(a * 7 - y * 21 - t * 23) + .07 * Sin(a * 13 + y * 34 - t * 41));
+                        double r = Wide(h, (.36 + .16 * y + .3 * Math.Exp(-((y - .9) * (y - .9)) / .02) * up) * W * (1 - .45 * fall)) * lump * (y > .9 ? Math.Sqrt(Math.Max(0, 1 - (y - .9) / .1 * ((y - .9) / .1))) : 1);
+                        A[k] = Cos(a) * r + Sin(y * 4 + t * 5) * .07 * y; A[k + 1] = h - .05 * (1 - y); A[k + 2] = Sin(a) * r;
                     }
                     jet.MapY = -t * 2.6; Tube(jet, A, RN, HN, true); jet.Put(new V3(c.X, TOP, c.Z), Rot.None, 1);
                 }
-                foreach (var f in foam) { double w = .8 * z * f.e * (1 - .35 * fall), q = .5 + .5 * Sin(t * 9 + f.w); f.b.P = new V3(c.X + Cos(f.a + t) * w + Sin(4 + t * 5) * .07, Math.Max(TOP, top - (.08 + .6 * f.e * f.e * f.e) * z + .16 * q * z), c.Z + Sin(f.a + t) * w); }
-                while (shed < Math.Min(t, .72) * 420) { shed++; double a = R(TAU), e = shed / 420.0; drop.Add(new Bit { P = new V3(c.X + Cos(a) * .3 * z, Mix(TOP + .3, top, Math.Sqrt(R())), c.Z + Sin(a) * .3 * z), V = Out(a, R(1.2, 7) * z, R(-1, 8) * (1 - e * .6) * z), S = R(.025, .075) * z, Size = .05, Along = .11, C = Pick(Water), Life = 1.5, Hit = splat }); }
+                foreach (var f in foam) { double w = Mix(MR * .8, .8 * W, Open(H)) * f.e * (1 - .35 * fall), q = .5 + .5 * Sin(t * 9 + f.w); f.b.P = new V3(c.X + Cos(f.a + t) * w + Sin(4 + t * 5) * .07, Math.Max(TOP, top - (.08 + .6 * f.e * f.e * f.e) * z + .16 * q * z), c.Z + Sin(f.a + t) * w); }
+                while (shed < Math.Min(t, .72) * 420) { shed++; double a = R(TAU), e = shed / 420.0, y = Mix(TOP + .3, top, Math.Sqrt(R())), r = Wide(y - TOP, .3 * W); drop.Add(new Bit { P = new V3(c.X + Cos(a) * r, y, c.Z + Sin(a) * r), V = Out(a, R(1.2, 7) * z, R(-1, 8) * (1 - e * .6) * z), S = R(.025, .075) * z, Size = .05, Along = .11, C = Pick(Water), Life = 1.5, Hit = splat }); }
                 if (t > .98 && !thud) { thud = true; for (int k = 0; k < 44; k++) { double a = R(TAU); drop.Add(new Bit { P = new V3(c.X, TOP, c.Z), V = Out(a, R(2, 6) * z, R(3, 8) * z), S = R(.03, .07) * z, Size = .05, Along = .11, C = Pick(Water), Life = 1.2, Hit = splat }); } }
             };
         }
@@ -232,7 +238,7 @@ namespace CupBooms
                 double a = R(TAU), e = Math.Sqrt(R());
                 paper.Add(new Bit { P = new V3(c.X, TOP, c.Z), V = Out(a, e * R(6, 12) * z, R(12, 27) * z), Drag = 1.9, G = .3, Sz = new V3(R(.17, .26) * z, R(.24, .38) * z, .13 * z), Spin = new V3(R(-14, 14), R(-9, 9), R(-14, 14)), Size = .02, Flutter = R(5, 9), C = Cs(), Wait = w + R(.05), Life = R(1.7, 2.2), Out = .35, Bounce = 0 });
             }
-            for (int k = 0; k < 8; k++) puff.Add(new Bit { P = new V3(c.X, TOP + .1, c.Z), V = Out(R(TAU), R(1, 3), R(1, 5)), G = 0, Drag = 4, S = R(.2, .4) * z, Life = R(.35, .6), Out = .3, Bounce = null });
+            for (int k = 0; k < 8; k++) puff.Add(new Bit { P = new V3(c.X, TOP + .1, c.Z), V = Out(R(TAU), R(.5, 2), R(4, 8)), G = 0, Drag = 4, S = R(.2, .4) * z, In = .25, Life = R(.35, .6), Out = .3, Bounce = null });
             // streamers: each is a head that flies, with a curling tail along the path it took
             var heads = new (V3 v, Rgb c, double w, double d, double q)[12];
             for (int k = 0; k < 12; k++) { double a = (k + R(.7)) / 12 * TAU; heads[k] = (Out(a, R(5, 9) * z, R(14, 21) * z), A[k % 2], R(TAU), k % 2 * .28, R(26, 36)); }
@@ -264,7 +270,8 @@ namespace CupBooms
                 if (t < POP)
                 {
                     double q = Clamp(t / .4), k = q < 1 ? 1 + 2.1 * Math.Pow(q - 1, 3) + 1.1 * Math.Pow(q - 1, 2) : 1, sh = Ease(.36, POP, t), s = Math.Max(.05, big * k * (1 + .12 * sh));
-                    var p = new V3(c.X + Sin(t * 95) * .07 * sh, TOP + s * .92, c.Z + Cos(t * 83) * .06 * sh); var r = Rot.Euler(0, .6 + t * 1.2, Sin(t * 50) * .07 * sh); var S = new V3(s, s * (1.06 + .13 * Sin(t * 34) * (1 - sh) + .02), s);
+                    var r = Rot.Euler(0, .6 + t * 1.2, Sin(t * 50) * .07 * sh); var S = new V3(s, s * (1.06 + .13 * Sin(t * 34) * (1 - sh) + .02), s);
+                    double seat = MR * 1.1 / s; var p = new V3(c.X + Sin(t * 95) * .07 * sh, TOP + S.Y * Math.Sqrt(Math.Max(0, 1 - seat * seat)), c.Z + Cos(t * 83) * .06 * sh); // it sits in the opening
                     whole.Put(p, r, S); vine.Put(p, r, S); return;
                 }
                 if (popped) return; popped = true; Hop(1.1, .6); double y = TOP + big;
@@ -297,7 +304,7 @@ namespace CupBooms
                 foreach (var s in shots)
                 {
                     double q = (t - s.T0) / Rise; if (q < 0) continue;
-                    if (!s.Go) { s.Go = true; Hop(.7); for (int k = 0; k < 3; k++) puff.Add(new Bit { P = new V3(c.X, TOP + .1, c.Z), V = Out(R(TAU), R(.5, 2), R(2, 5)), G = 0, Drag = 4, S = R(.12, .22) * z, Life = R(.4, .7), Out = .4, Bounce = null, C = gray }); }
+                    if (!s.Go) { s.Go = true; Hop(.7); for (int k = 0; k < 3; k++) puff.Add(new Bit { P = new V3(c.X, TOP + .1, c.Z), V = Out(R(TAU), R(.5, 2), R(3, 6)), G = 0, Drag = 4, S = R(.12, .22) * z, In = .2, Life = R(.4, .7), Out = .4, Bounce = null, C = gray }); }
                     if (q < 1)
                     {
                         double e = 1 - (1 - q) * (1 - q); var p = new V3(Mix(c.X, s.At.X, e), Mix(TOP, s.At.Y, e), Mix(c.Z, s.At.Z, e)); shell.Add(new Bit { P = p, S = .12 * z, C = tip, T = 1, Life = 9, Held = true });
@@ -331,7 +338,7 @@ namespace CupBooms
             for (int k = 0; k < 170; k++)
             {
                 double w = k / 170.0 * .95, a = k * 2.4 + R(.5), e = Math.Sqrt(R());
-                B.Add(new Bit { P = new V3(c.X, TOP, c.Z), V = Out(a, (1 + e * 5.2) * z, R(14, 21) * z * (1 - w * .12)), Spin = new V3(R(-16, 16), R(-16, 16), R(-16, 16)), S = (k % 23 == 0 ? .62 : R(.24, .36)) * z, Size = .14 * z, Wait = w, Life = 2.45 - w, Out = .22, Bounce = .46, C = Pick(W) });
+                B.Add(new Bit { P = new V3(c.X, TOP, c.Z), V = Out(a, (1 + e * 5.2) * z, R(14, 21) * z * (1 - w * .12)), Spin = new V3(R(-16, 16), R(-16, 16), R(-16, 16)), S = (k % 23 == 0 ? .62 : R(.24, .36)) * z, Size = .14 * z, Wait = w, Life = 2.45 - w, In = k % 23 == 0 ? .14 : .05, Out = .22, Bounce = .46, C = Pick(W) });
             }
             int n = 0; return (t, dt) => { if (t < .95 && t * 11 > n) { n++; Hop(.55); } };
         }
@@ -348,11 +355,11 @@ namespace CupBooms
                 {
                     double k = 0; for (int j = 0; j < 4; j++) { double u0 = Math.Max(0, t - j * .16); k += .25 * (1 - Math.Exp(-u0 * 17) * Cos(u0 * 26)); }
                     double s0 = Math.Max(.02, big * k), w = Sin(t * 11) * Math.Exp(-Math.Max(0, t - .5) * 1.6), sh = Ease(1.15, GO, t);
-                    o.Put(new V3(c.X + Sin(t * 80) * .05 * sh, TOP + .42 * s0 + .06 * Sin(t * 6), c.Z), Rot.Euler(.1 * Sin(t * 5), face + .35 * Sin(t * 4.4), .12 * w), new V3(s0 * (1 + .05 * w), s0 * (1 - .07 * w), s0 * (1 + .05 * w))); return;
+                    o.Put(new V3(c.X + Sin(t * 80) * .05 * sh, TOP + .5 * s0 + .06 * Sin(t * 6), c.Z), Rot.Euler(.1 * Sin(t * 5), face + .35 * Sin(t * 4.4), .12 * w), new V3(s0 * (1 + .05 * w), s0 * (1 - .07 * w), s0 * (1 + .05 * w))); return;
                 }
                 // the plug comes out: off it goes, round and round, getting smaller
                 double q = t - GO, u = q / 1.05, s = big * Math.Max(.02, Math.Pow(Math.Max(0, 1 - u), .8) * .8 + .2) * (1 - Ease(.85, 1, u)), a = q * 13, rr = Math.Min(1, q * 4) * 1.5 * z * (1 - u * .35);
-                var p = new V3(c.X + dir * (q * 1.6) + Sin(a) * rr * dir, TOP + .42 * big + q * 6.4 * z + Sin(a * 1.35) * .7 * z, c.Z - (1 - Cos(a)) * rr * .6);
+                var p = new V3(c.X + dir * (q * 1.6) + Sin(a) * rr * dir, TOP + .5 * big + q * 6.4 * z + Sin(a * 1.35) * .7 * z, c.Z - (1 - Cos(a)) * rr * .6);
                 o.Put(p, Rot.Euler(a * .6, face - a * dir, a * .9 * dir), new V3(s * 1.15, s * .8 * (1 + .12 * Sin(q * 60)), s * (1 + .12 * Cos(q * 52))));
                 while (n < q * 42 && u < .95) { n++; puff.Add(new Bit { P = new V3(p.X + R(-.15, .15), p.Y + R(-.15, .15), p.Z + R(-.15, .15)), V = new V3(R(-1.5, 1.5), R(-4, -1), R(-1.5, 1.5)), G = 0, Drag = 3, S = R(.1, .24) * z, Life = R(.3, .55), Out = .3, Bounce = null, C = Water[0] }); }
             };
@@ -368,7 +375,7 @@ namespace CupBooms
             Hop(1.2); var K = Cols("#6f9a3a", "#a8b84a", "#c98a34", "#557f30"); var lv = new (double a, double h, double r, double w, double s, Rgb k, double d)[95];
             for (int k = 0; k < 95; k++) lv[k] = (R(TAU), R(), R(.9, 1.45), R(7, 11), R(.08, .17), Pick(K), R(.5));
             int n = 0; double HH = 8.2 * z; double[][] A = { new double[(N + 1) * (N + 1) * 3], new double[(N + 1) * (N + 1) * 3] }; Rgb sand = Rgb.Hex("#dcc9a4");
-            double Rad(double y) => (.17 + 1.75 * Math.Pow(y, 1.55)) * z;
+            double Rad(double y) => MR * .75 + 1.75 * Math.Pow(y, 1.55) * z;
             (double x, double z) Bend(double y, double t) => (Sin(t * 4.2 + y * 3.4) * .5 * y * z, Cos(t * 3.6 + y * 2.8) * .35 * y * z);
             return (t, dt) =>
             {
@@ -396,7 +403,7 @@ namespace CupBooms
                     var u = list[j]; double q = Math.Max(0, t - .18), h = Clamp(u.h * Ease(0, .75, q) + .05 * Sin(t * 5 + u.a)), a = u.a + q * 7.2, r = Rad(h) + .62 * z + gone * 3.2; var b = Bend(h, t);
                     things[j].Visible = t > .18 && t < 2.5; things[j].Put(new V3(c.X + b.x + Cos(a) * r * Ease(0, .4, q), TOP + h * HH + lift * .3, c.Z + b.z + Sin(a) * r * Ease(0, .4, q)), Rot.Euler(q * 3 + u.a, a * 1.3, q * 2.2), u.s * z * Ease(0, .3, q) * (1 - Ease(2.05, 2.45, t)) + .001);
                 }
-                while (n < t * 30 && t < 1.7) { n++; double a = R(TAU); dust.Add(new Bit { P = new V3(c.X + Cos(a) * .3, TOP + .05, c.Z + Sin(a) * .3), V = new V3(-Sin(a) * 5, R(.5, 2.5), Cos(a) * 5), G = 0, Drag = 3, S = R(.1, .26) * z, Life = R(.35, .6), Out = .35, Bounce = null, C = sand }); }
+                while (n < t * 30 && t < 1.7) { n++; double a = R(TAU); dust.Add(new Bit { P = new V3(c.X + Cos(a) * MR * .5, TOP, c.Z + Sin(a) * MR * .5), V = new V3(-Sin(a) * 2.5, R(3, 6), Cos(a) * 2.5), G = 0, Drag = 3, S = R(.1, .24) * z, In = .2, Life = R(.35, .6), Out = .35, Bounce = null, C = sand }); }
             };
         }
 

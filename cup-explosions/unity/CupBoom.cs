@@ -24,10 +24,11 @@ namespace CupBooms
 
         /// cup: middle of the cup in the browser game's space. near: the cup is on the player's own end. seed: from the match, the same on both phones.
         /// hop: called with (jump, water level) each time the cup should jump, like plunk() in the browser game.
-        public float Play(string id, Vector2 cup, bool near, long seed, string color1 = "#c8102e", string color2 = "#ffffff", Action<double, double> hop = null)
+        /// mouth, rim: how wide the opening is (radius) and how high it is. Leave them out for a cup. For a Big pot pass the pot's own middle as cup, .43 and 3.275.
+        public float Play(string id, Vector2 cup, bool near, long seed, string color1 = "#c8102e", string color2 = "#ffffff", Action<double, double> hop = null, double mouth = Boom.Mouth, double rim = 3.12)
         {
             Load();
-            now = new Boom(id, new V3(cup.x, 0, cup.y), near, seed, color1, color2, hop);
+            now = new Boom(id, new V3(cup.x, 0, cup.y), near, seed, color1, color2, hop, mouth, rim);
             var s = Sounds == null ? null : Array.Find(Sounds, k => k != null && k.name == id);
             if (s != null && Speaker != null) { Speaker.Stop(); Speaker.clip = s; Speaker.volume = .9f; Speaker.Play(); }
             return (float)now.Kind.Length;

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Asks six made-up players about the menus, then has them argue. Half run on Codex and half on Antigravity, so two different models disagree.
+# Asks six made-up players about the menus, then has them argue. Rounds 1 and 2 ran half on Codex and half on Antigravity; rounds 3 and 4 ran all on Antigravity, everyone at once, because Codex was busy.
 # Rounds 1 and 2 used old/. Usage now: ./run.sh 3   then   ./run.sh 4
 cd "$(dirname "$0")"; mkdir -p out; R=$1
 ask(){ local id=$1 tool=$2 P; P=$(python3 -c "import json,sys;print(open('round$R.txt').read().replace('{WHO}',json.load(open('people.json'))['$id']))")
@@ -14,6 +14,5 @@ except Exception: s=t
 open(sys.argv[2],'w').write(s)
 P
  fi; echo "$id: $(wc -w <"out/r$R-$id.txt") words"; }
-for i in college artist skeptic; do ask $i codex; done &
-for i in highschool ranked casual; do ask $i agy; done &
+for i in college artist skeptic highschool ranked casual; do ask $i agy & done
 wait

@@ -1,0 +1,12 @@
+1. LOCKER. Seven tiny tabs across the middle is lame. Cards is buried fifth behind shirts, my thumb has to reach halfway up the phone, the bottom text on Cards gets clipped by the Locker button, and tapping "Mullet" or "Red Beard" instead of the actual guy is weak. Kill that yellow Options tab stuck on the side too.
+Top to bottom: top bar stays (level, coins, dice, gear). Below it, Cards opens first. Your two equipped cards big at top, then your 4 Toss and 4 Defense cards underneath, Clash Royale style. That is 10 items on screen, zero clutter. Right above Shop/Play/Locker put 3 fat thumb-zone tabs: Cards, Guys, Style.
+On Guys, tap either dude directly to highlight him, then pick Guy, Outfit, or Gear in the bottom tray (merge Hat and Glasses, nobody needs separate tabs). About 6 items showing at once.
+On Style, Banner preview and name box sit on top, then a short row of banners and a short row of dice underneath. About 6 items at a time.
+
+2. FRIENDS. Put a friends icon next to the gear on every screen. One tap opens your list; a "+" button adds by username, text link, or Recent Players. Each friend's row shows their banner, trophies, green/yellow dot (free or in-game), and an Invite button. Opening the app to a match takes 3 taps: Friends icon, Invite, Play when they join.
+
+3. LOBBY. Show the yard table with you and your buddy. Put one big switch right above Play: "2v2 Team" vs "1v1 Versus." Flip it and the guys literally jump sides—next to you or across the table staring you down. Add one small pill underneath for Cards On or Off.
+
+4. MODES. Only show Ranked 1v1 and 2v2 right on Play, plus a small Mode pill behind one tap. That bottom row of four words is already crowded and doesn't even fit 2v2. Tap the Mode pill and a bottom sheet slides up with Ranked 1v1, 2v2, and Casual. Merge Arcade and Plain into Casual with a Cards On/Off toggle. Rename "Plain" to "Classic" or "Real Die"—Plain sounds like dry toast. Cut "Friends" from the mode row since it lives up top.
+
+5. PLAY BUTTON. That giant red trapezoid looks like a cheap flat sticker. Swap in the tilted 3D cup you already have on the bottom Play tab, give it a shadow and a die bouncing out the rim, slap PLAY on a white tape strip across it, and keep the mode name small underneath.

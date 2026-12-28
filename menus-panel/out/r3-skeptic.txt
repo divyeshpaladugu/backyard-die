@@ -1,0 +1,16 @@
+1. LOCKER.
+This looks like a yard sale spreadsheet. Seven tabs crammed across the middle, and Cards, the only thing that wins games, sits fifth behind four dress-up tabs. Outfit clones Mullet five times instead of showing shirts. Shades has no price or status. Tie-dye says "Trying it on, $4.99" beside a 500-dice button, so which is it? Banner prices and the Ranked card rule get clipped by the Locker tab.
+
+Open Locker straight to Cards. Top to bottom: a two-tab switch (Cards, Look), two small equipped slots, then Toss (4) and Defense (4) below with no giant duplicate cards and no clipped footer. Roughly 10 things on screen. Tap Look to see both guys big, no Mullet or Red Beard buttons. Tap either guy himself and he steps forward. Underneath sits one sticker row: Outfit, Hat, and Glasses, items only. Banner and Dice belong in a compact row under Look (or behind tapping your name bar), never full tabs.
+
+2. FRIENDS.
+Put a Friends icon next to the gear on every screen. Opening the game to loading a match is three taps: Friends, Invite on their row, Play. One row shows their name banner, online dot, trophy count, and Invite (or Join). Add friends via one search box and a share-link button pinned on top. No codes.
+
+3. LOBBY.
+Reuse that split red-and-blue match screen, it actually hits. Both sides stand ready with their cards and one Play button below. Where VS sits, put a chunky toggle: VS Them (1v1) or With Them (2v2). Flip it and your buddy slides onto your side while the other slots turn into Searching silhouettes.
+
+4. MODES.
+Stop dumping five labels in one strip. Show one mode on Play, a taped pill under the Play button defaulting to Ranked 1v1, with a tiny arrow. One tap opens a stacked picker: Ranked 1v1, 2v2, Arcade, No Cards. Cut Friends from the mode bar; it is a people button, not a mode. Rename Plain to No Cards because nobody new knows what Plain means. Kill the yellow Options edge tab too; you already have a gear.
+
+5. PLAY BUTTON.
+It looks like a flat red trapezoid with a white rectangle slapped on top, while your tiny nav cup actually looks like a cup. Give it a curved oval rim, slight perspective, shading, a soft shadow, and a die peeking over the edge so I actually want to tap it.

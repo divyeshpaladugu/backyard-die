@@ -1,0 +1,21 @@
+1. Plan I disagree with most: Casual. Keeping Friends stuck inside Play's mode row while stuffing Arcade and No Cards under a "More" button is lame. That's the exact clutter we already have. Tabs up top and calling one "Extras" feels lazy too.
+
+2. LOCKER
+ranked: 9/10. Opens straight to 8 cards with copy bars and costs; just tight on a small phone.
+college: 8/10. Fat bottom tabs rule, but my two big duplicate cards waste space and hide copy bars.
+skeptic: 8/10. Fast two-tab split, zero duplicates, though burying Banner and Dice feels weak.
+artist: 7/10. Pin tags and shirt-only stickers hit, but top tabs miss thumb reach.
+casual: 5/10. High tabs, duplicate cards, and "Extras" is a junk drawer.
+highschool: 4/10. Cramming Cards and both guys on one scroll with tiny corner buttons is cramped.
+
+Build this Locker: college's 3 thumb-zone tabs above Shop/Play/Locker (Cards, Guys, Style), opening on Cards. Use ranked's grid: 4 Toss over 4 Defense, your 2 active cards popped bigger with level, copy bar, and cost on each face, zero duplicates, nothing clipped. On Guys, keep both dudes big; tap directly for artist's chalk ring and pin dots, merging Hat and Glasses into Gear with shirt-only stickers. On Style, live banner and name box above banners and shadowed dice. One price only, kill the yellow Options tab.
+
+3. FRIENDS AND 2v2
+Best friends spot: ranked (icon beside the gear with an online count dot, search, link, Recent Opponents, no codes).
+Best lobby: ranked (red-blue VS split, center toggle flipping 1v1 VS and 2v2 Team, 2 cards below to swap).
+Best mode picker: skeptic (one taped pill under the cup opening Ranked 1v1, 2v2, Arcade, No Cards).
+
+On Play: top bar (level, banner, coins, dice, Friends icon, gear), trophy banner, both guys, 3D red Play cup flanked by 2 active cards, one mode pill underneath, bottom nav.
+Not on Play: yellow Options tab, 4-word mode strip, Friends as a mode, "Plain", extra 2v2 or Arcade buttons.
+
+4. Day-one mistake: Treating Friends like a game mode. Put it beside Ranked and Arcade and a new guy won't know where to add his boys or whether he's picking 1v1 or 2v2.

@@ -1,0 +1,16 @@
+1. LOCKER
+Too cluttered, wrong priorities. Seven tabs jammed in one row puts Cards — the only thing that wins games — fifth behind hats. The card grid hides copy counts and coin costs, the popup never shows what Level 4 changes in numbers, the ranked cap line gets clipped by LOCKER, and Tie-dye says $4.99 beside a 500-dice button. Feels sketchy.
+
+Top to bottom: thin top bar (level, banner, coins, dice, gear). Cards sit first, no tab needed. Two rows of four — Toss on top, Defense below — with your two active cards popped larger and highlighted. Every card shows level, copy bar, and upgrade cost on its face. Below sits a thumb-zone yard strip with your two guys and your die: 11 items total on screen. Tap a guy directly for four sticker dots (head, face, shirt, swap); the Guy, Outfit, Hat, and Glasses tabs vanish. Tap the die for dice skins. Banner and name open when you tap your own nameplate.
+
+2. FRIENDS
+Put a friends icon next to the gear with an online count dot. Three taps from launch to match: Friends, Invite on an online player, Start once they accept. Each row shows four things: banner, trophy count, status (Online, In Match, Offline), and an Invite button. Nothing else. Add friends at the top via name search, a copyable invite link, and a Recent Opponents tab.
+
+3. LOBBY
+Keep the red-and-blue VS split so it feels live. You stand on blue, your friend on red. One white-tape toggle in the center switches 1v1 VS to 2v2 Team — sliding your friend onto your side and opening two enemy slots. Your two cards sit at the bottom to swap without leaving. Leave top left, Start bottom center.
+
+4. MODES
+Only Ranked 1v1 and 2v2 stay visible on Play. Everything else hides behind one tap on a Modes button right above the cup. The picker shows four stacked tape rows: Ranked 1v1 (trophies), Ranked 2v2 (trophies, solo or friend), Casual (rename Arcade — cards, no trophies), Classic (rename Plain — no cards). Cut Friends from the mode bar; inviting is social, not a mode.
+
+5. PLAY BUTTON
+Right now it is a flat red trapezoid with a stiff gray bar on top, way worse than the 3D cup icon right below it on the nav tab. Give it real curved shading, faint ridges, a clean white lip, and a slight tilt with a die peeking over. Keep "Ranked 1v1, to 11" bold and tight on it, and make it bounce down on thumb press.

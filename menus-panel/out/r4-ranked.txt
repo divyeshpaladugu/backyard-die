@@ -1,0 +1,21 @@
+1. I disagree most with Casual. Putting Friends on the mode bar mixes people with queues, hiding Arcade under More adds a tap, and cutting trophy counts from friend rows hides who is worth playing. Keeping two huge duplicate cards above the grid plus four text chips feels bloated and slow.
+
+2. LOCKER
+Artist: 8/10 - Zero duplicates and direct pin tags; top tabs stretch thumbs and hide numbers.
+Ranked: 7/10 - Cards first with copy bars and costs; cramming eight cards, two guys, and a die on one screen shrinks the preview, hides Banner and Dice behind unlabeled taps, and omits stat deltas.
+College: 7/10 - Best thumb-zone tabs and merged Gear; repeats equipped cards and drops numbers.
+Skeptic: 6/10 - Clean two-tab cut; still repeats equipped cards despite claiming otherwise, drops numbers.
+Highschool: 5/10 - Long scroll, four text tabs, duplicates, Banner and Dice in tiny corners.
+Casual: 4/10 - Slow reach, giant duplicates, everything else dumped in Extras.
+
+Build one Locker: open to Cards with three thumb-zone icon tabs above Shop, Play, Locker: Cards, Guys, Kit. Cards shows two equipped cards larger over the other six (2x3, zero duplicates), with level, copy bar, and coin cost on each face, stat deltas in the popup, and the cap note unclipped. Guys shows both guys full height; tap one for a chalk ring, pin tags, and a sticker-only tray with one price. Kit holds banner, name box, swatches, and shadowed dice.
+
+3. FRIENDS AND 2v2
+Friends spot: College, beside the gear on every screen.
+Lobby: Ranked, red and blue VS split, center 1v1 or 2v2 toggle, live card swaps below.
+Mode picker: Skeptic, one taped pill under Play opening Ranked 1v1, 2v2, Arcade, No Cards.
+On Play: top bar with Friends icon, arena bar, guys at the table, tilted 3D cup flanked by two active cards, one mode pill below, and Shop, Play, Locker.
+Not on Play: Options tab, four-word strip, Friends as a mode, Arcade, No Cards, room codes.
+
+4. FIRST-DAY MISTAKE
+Leaving 2v2 unclear on trophies and card levels. These plans put Ranked beside 2v2 while clipping the cap line. A new player must know instantly whether 2v2 risks trophies and uses card levels.

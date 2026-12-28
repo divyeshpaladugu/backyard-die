@@ -1,0 +1,10 @@
+1. LOCKER. Seven tabs in one row is too cramped, and hiding Cards fifth when cards are the whole game makes no sense. On Cards the ranked rule text gets chopped behind the Locker tab. On Outfit the $4.99 bar hides the bottom shirts, and Shades has no label. Those Mullet/Red Beard pills are clunky—let me tap the actual guy. Also ditch that floating yellow Options tab blocking stuff.
+Top to bottom: normal top bar, then Cards first—Fireball and Slow-mo big side by side, plus the two rows of Toss and Defense cards underneath (10 items total, nothing cut off). Tapping one opens that Big Pots sheet, which is already clean. Below Cards, show both guys in a Looks section. Tap a guy to select him, with just 4 short tabs underneath (Guy, Outfit, Hat, Glasses) and max 6 items on screen at once for easy thumb reach. Tuck Banner and Dice as two small corner buttons, and move name-editing onto the top-left profile banner.
+
+2. FRIENDS. Put a round Friends button top right next to the gear on Play. Opening the app to a match takes 3 taps: Friends, Invite, then Play once they join. Each row shows banner, name, online dot, trophies, and an Invite button (or Join if they're waiting). Add friends via a search bar and Share Link at the top—no codes.
+
+3. LOBBY. Make it screenshot-ready: my guy on the left, my friend (or a big plus sign) on the right. Add a chunky toggle above Play: Team Up (2v2) vs Face Off (1v1). Flipping it switches the background from all-blue teammates to that diagonal red-vs-blue match preview so nobody's confused.
+
+4. MODES. Keep Ranked 1v1 and 2v2 visible on Play; hide Arcade and Plain behind one tap via a single white-tape mode chip opening a 4-card sheet. Rename Plain to Classic (Plain sounds dead) and cut Friends from the mode bar.
+
+5. PLAY BUTTON. Right now that flat red cup looks like a cheap paint bucket. Match the cute tilted 3D cup on the bottom nav tab: rim shine, soft shadow, a die popping out the top, and tap squish. Move "Ranked 1v1" onto the tape label underneath.

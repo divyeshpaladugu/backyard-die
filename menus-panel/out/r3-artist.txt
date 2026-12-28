@@ -1,0 +1,16 @@
+1. LOCKER
+Feels built by a spreadsheet. Seven text tabs squeezed in one row with no icons. Cards sit buried at tab five, hiding guys, repeating Fireball and Slow-mo twice, washing locked cards into grey fog, and clipping the ranked note behind Locker. Outfit stamps Mullet's head on five shirts and slices row one at his visor; the bottom bar mixes $4.99 with 500 Dice. Banner repeats "Your name" nine times under a raw text box. Hero die floats unlit, shadowless. The wobbly yellow ring looks MS Paint, and the floating yellow Options tab cuts across art on screens 1 to 8.
+
+Top to bottom: slim currency bar, then three icon tabs: Cards (first), Style, Kit. Cards pins two big snapshots up top (toss, defense) above the six remaining cards in two rows of three: eight items max, zero duplicates, sepia padlocks on locked ones. Style keeps both guys full-height on the yard. Tap a guy directly: a chalk ring lights his flip-flops, pin tags pop off his hat, eyes, and shirt, plus swap arrows by his feet. Bottom tray scrolls four shirt-only stickers. Kit puts your live banner and name box up top, four pattern swatches below, and four shadowed dice on wood.
+
+2. FRIENDS
+Swap that stray Options tab for a thumb-height Friends tag on Play's right edge with an online dot. Three taps from launch to match: Friends, Invite on their row, Start (once they accept). Each row shows a tight face crop, name, trophies, status dot, and one tape Invite button. Pin Add+ on top for search, a native share link (no codes), and three recent opponents.
+
+3. LOBBY
+Use the live yard, not a popup. Both lead guys stand by the table; a pulsing chalk outline holds your friend's spot. One chunky toggle above the cup flips WITH (2v2) versus VS (1v1). Switching slides your friend across the table, swaps blue backing to blue-red split, and turns the cup into Start.
+
+4. MODES
+Friends is a drawer, not a mode, so cut it from the strip. Keep one tappable pill on the cup (Ranked 1v1 v). One tap opens a 2x2 snapshot sheet: Ranked, 2v2, Arcade, and Classic (rename Plain; nobody wants to tap "Plain"). One icon, three-word rule each.
+
+5. PLAY CUP
+Flat red trapezoid under a grey pill: zero curve, ridges, or sun. Render a tilted 3D cup with a curved elliptical lip, underside shadow, left specular streak, subtle finger ridges, crimson bounce shadow on the wood, and cream painted letters wrapping its curve. Squash on press.

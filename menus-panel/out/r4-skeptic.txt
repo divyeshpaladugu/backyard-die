@@ -1,0 +1,21 @@
+1. Disagree most with: Ranked. Jamming eight cards with levels, copy bars, and prices above a tiny yard strip and floating die with zero tabs screams lazy mobile-slop HUD. Eleven dense pieces fighting for one thumb, plus mystery dots and secret taps on your nameplate? Deleted in five seconds.
+
+2. LOCKER
+Artist: 8/10. Zero duplicate cards, shirt-only stickers, clean Kit tab; tiny pin tags might lose newbies.
+College: 7/10. Bottom thumb-zone tabs are smart, though double bottom bars feel tight and cards repeat.
+Skeptic (me): 7/10. Fast into Cards, but I forgot where to swap guys, repeated two slots, and stuffed five categories into Look.
+Casual: 6/10. Three clear tabs and one price each, but top tabs stretch thumbs, cards repeat, and Extras says nothing.
+Highschool: 4/10. Ten cards over two guys, four sub-tabs, and corner buttons is a scroll trap.
+Ranked: 3/10. Eight packed card faces over a miniature yard strip looks like a broken spreadsheet.
+
+Build this Locker: three thumb-zone tabs above Shop, Play, and Locker (Cards, Guys, Style), opening to Cards. Cards puts your two equipped cards above the other six (eight total, no repeats), with level, copy bar, and upgrade cost on each face, nothing clipped. Guys shows both dudes full-size; tap one directly, then pick Guy, Outfit, Hat, or Glasses below: item-only stickers, one price, never $4.99 beside 500 dice. Style holds your name box, banner, and dice.
+
+3. FRIENDS AND 2v2
+Friends spot: Ranked's icon beside the gear, with an online count dot, Recent Opponents, and no codes.
+Lobby: Artist's live yard with a chalk outline and a WITH (2v2) versus VS (1v1) toggle that slides your friend into the red-blue split.
+Mode picker: Skeptic's single taped pill opening Ranked 1v1, 2v2, Arcade, No Cards.
+
+On Play: top bar (level, banner, trophies, coins, dice, Friends, gear), yard progress bar, both guys, two cards flanking a 3D red cup PLAY button, one mode pill defaulting to Ranked 1v1, and Shop, Play, Locker.
+Not on Play: yellow Options tab, four-word mode strip, Friends mode button, Arcade, Plain or Classic, or separate 2v2 buttons.
+
+4. First-day killer mistake: mystery controls and lazy labels. Make me guess "Plain" means no cards, "Extras" holds dice, or my nameplate and random dots are buttons, and I close the app and film a roast. Label every button once, plainly.

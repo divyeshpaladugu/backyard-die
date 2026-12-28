@@ -32,6 +32,8 @@ Divyesh asked whether they should be 3D like the guys. Claude said yes and built
 
 ## The row
 
+**A Cup button was added in menus-v28.** See `CUPS-LEVEL-AND-DOTS.md`.
+
 Outfit, Hat, Glasses, Swap guy, then Banner, Dice, Splash on a slightly darker blue (#0F2A63), because those three are yours and not one guy's. Each has a small picture of what's on now, 28 tall, over its word (16). Picked: white word with a yellow line under it.
 
 Widths at 390: 53, 43, 59, 66, 57, 46, 57. The words don't fit seven equal widths.

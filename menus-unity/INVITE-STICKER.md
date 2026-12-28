@@ -15,7 +15,7 @@ Positions are left, top, width, height.
 | Season, across from it | 10, 594, 60, 56 | 10, 410, 60, 56 |
 | Settings gear, moved here | 336, 66, 44, 44 | 306, 66, 44, 44 |
 
-- Red dot when a reward is waiting. No words about the next reward.
+- Red dot with a count, and a jiggle, when a reward is waiting: `CUPS-LEVEL-AND-DOTS.md`. No words about the next reward.
 - The defense sticker moves left so it clears the gear.
 - After all five rewards are collected the button leaves Play. The page stays in Friends.
 

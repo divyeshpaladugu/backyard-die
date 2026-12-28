@@ -27,4 +27,4 @@ These three are Claude's picks, used for now because they are easy to change. Di
 ## Shop tab
 
 - `pictures/t_stall.png`, the stand with the striped roof, 52 x 46, or 78 x 66 when picked.
-- The Shop page itself (`screens/shop-top.png`, `screens/shop-money.png`) is for reference. Divyesh has not signed it off, and daily rewards and the pass may change it.
+- The Shop page itself is in `SHOP.md`.

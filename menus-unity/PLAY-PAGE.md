@@ -44,6 +44,6 @@ Add the safe area to the top and the bottom.
 ## Good to know
 
 - `places/` are the approved pictures of the five places with the people cropped out, 1134 x 519, so they are a bit soft. A picture taken of the real 3D place is better once it exists, Backyard first. Keep the background slightly out of focus so the guys stand out.
-- Groups, daily rewards and the pass are coming and will need a way in from here. No spot has been picked yet, so don't fill the sky between the two cards.
+- Daily rewards and the pass open from a Season button left of the match type (`DAILY-AND-SEASON.md`). Houses open from the friends button (`HOUSE.md`). Neither is approved by Divyesh yet.
 - The game's name is changing. It isn't on this page.
 - Checked in a browser at both sizes above, not on a real phone.

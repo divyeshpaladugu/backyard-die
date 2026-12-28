@@ -1,5 +1,7 @@
 # Daily rewards and season pass for Unity
 
+**Power-ups are stickers now (approved December 28, 2026).** Read `STICKERS.md` first. Where this file says card or copies, it means sticker or spares, and its power-up card pictures are out of date.
+
 **Not approved.** Divyesh has seen these and hasn't answered on them. The coordinator chose to build them now because they are easy to change once playable. What Divyesh asked for: daily rewards, a $4.99 pass with a free side, filled by playing, with card copies in it. The amounts, the theme and the layout are Claude's.
 
 - Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v15/index.html . Options switches the day's state and whether the pass is bought. Leave Options out.

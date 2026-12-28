@@ -1,5 +1,7 @@
 # Locker and Friends pages for Unity
 
+**Power-ups are stickers now (approved December 28, 2026).** Read `STICKERS.md` first. Where this file says card or copies, it means sticker or spares, and its power-up card pictures are out of date.
+
 Divyesh approved these two pages on Dec 27, 2026 ("I think the locker page looks great. And I think the friends page looks great as well").
 
 - Tap through the real thing: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v3/index.html

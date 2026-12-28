@@ -1,0 +1,1 @@
+cd /tmp/bg/lit; ls r-backyard.png >/dev/null; printf '%s\n' ${3:-backyard frat-house tailgate beach rooftop} | xargs -P3 -I{} sh -c "timeout 170 python3 scene.py table-{} /tmp/bg/lit/t-{}.png $1 $2 2>&1 | grep -E 'Error|error|line' "

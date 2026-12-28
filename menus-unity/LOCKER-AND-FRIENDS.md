@@ -1,5 +1,7 @@
 # Locker and Friends pages for Unity
 
+**Five tabs now.** `TABS.md` replaces the bottom bar here. Not approved by Divyesh yet; built at the coordinator's call.
+
 **Power-ups are stickers now (approved December 28, 2026).** Read `STICKERS.md` first. Where this file says card or copies, it means sticker or spares, and its power-up card pictures are out of date.
 
 Divyesh approved these two pages on Dec 27, 2026 ("I think the locker page looks great. And I think the friends page looks great as well").

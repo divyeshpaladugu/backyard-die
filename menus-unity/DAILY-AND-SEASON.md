@@ -35,11 +35,11 @@ Seven boxes, four then three, each 84 x 115 with 7 between. Day 7 is twice as wi
 - Yellow box: tap to collect. Grey: not reached. Faded with a tick: collected. Small lock: needs the pass.
 - It opens at the picture the first time, then at your row.
 - Row at the bottom, 0, 700, 390, 70: "Collect 2" (yellow, only if something is waiting) and "Get the pass $4.99" (red, until bought).
-- Rows 25 and 29 have nothing on the pass side.
+- Rows 25 and 29 give 500 Coins each on the pass side. No row is empty on either side.
 
 **Buying** (`season-buy-pass.jpg`): everything in it, then "One payment, never renews." If you've already passed some rows it adds "You get the 11 pass rewards you already reached right away." Then Apple's own purchase screen. Show the price the store returns, not a fixed "$4.99". Restore purchases goes in Settings.
 
-**Totals**: free side 3,000 Coins, 50 Diamond Dice, 60 copies. Pass side 5,000 Coins, 300 Diamond Dice, 120 copies.
+**Totals**: free side 3,000 Coins, 50 Diamond Dice, 60 copies. Pass side 6,000 Coins, 300 Diamond Dice, 120 copies.
 
 ## Card copies (`pick-a-card.jpg`)
 

@@ -1,0 +1,7 @@
+// three card looks side by side, taken from the real page
+const S=require('./serve.js');(async()=>{const{b,pg}=await S.open(null,1080,1500,2,{});await pg.waitForTimeout(700);const H=[];
+for(const l of'sd'){await pg.evaluate(l=>{const m=JSON.parse(JSON.stringify(MOCK.me));m.opt.cards=l;for(const k in m.cards)m.cards[k]=[2,3];localStorage.setItem('die-menus-11',JSON.stringify(m))},l);await pg.reload();await pg.waitForTimeout(1200);await pg.click('[data-n=cards]');await pg.waitForTimeout(700);
+H.push(await pg.evaluate(()=>[...document.querySelectorAll('#p-cards [data-card]')].map(e=>e.outerHTML)))}
+const order=h=>['fireball','pots','drop','ghost','zigzag','slowmo','hands','dive','tramp','lids'].map(k=>h.find(x=>x.includes(`data-card="${k}"`)));
+await pg.evaluate(R=>{document.body.innerHTML=`<div id="zz" style="position:absolute;left:0;top:0;width:1080px;background:#244f9e;padding:26px 30px 34px;box-sizing:border-box">`+R.map((r,i)=>`<div style="margin-bottom:${i?0:34}px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px">${r.join('')}</div>`).join('')+'</div>';document.body.style.cssText='overflow:visible;height:auto;position:static;max-width:none;width:1080px'},H.map(order));
+await pg.waitForTimeout(900);const e=await pg.$('#zz');console.log(await e.boundingBox());await pg.setViewportSize({width:1080,height:Math.ceil((await e.boundingBox()).height)});await e.screenshot({path:'out/ten-both.jpg',type:'jpeg',quality:86});await b.close()})()

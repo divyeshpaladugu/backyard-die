@@ -13,7 +13,7 @@ Divyesh approved these two pages on Dec 27, 2026 ("I think the locker page looks
 | Locker: Cards, Guys, Name & dice | Approved |
 | Friends list | Approved |
 | Lobby, versus screen | Shown in the same link, no complaint, but not named in the approval |
-| Play page and its cup | NOT approved, being redrawn. Do not build it yet. |
+| Play page | Approved Dec 28, 2026. See `PLAY-PAGE.md`. |
 | Currency names and picture, score bar, Shop picture | Still open |
 | 2v2 gives no trophies | Decided by Divyesh, Dec 28, 2026 |
 | Match types | Decided Dec 28, 2026: Ranked (trophies, power-ups, real card levels), 2v2 (no trophies), No power-ups (no trophies). No Arcade. |
@@ -100,7 +100,7 @@ One lobby for every match with friends (`lobby-against.jpg`, `lobby-same-team.jp
 
 - `c-NAME`: the eight cards. `die-NAME`: dice. `hat-NAME`, `shades-wrap`, `sh-NAME`: hats, glasses, shirts. `face-NAME`: the four guys.
 - `coin_stack` (approved: "I kind of like the stack of coins"), `coin_pile` for the Shop, `diamond_die` for the second currency (still open).
-- `t_stall`, `t_cupdie`, `t_shirt`: the three bottom tabs. The middle one may change with the Play page.
+- `t_stall`, `t_cupdie`, `t_shirt`: the three bottom tabs.
 - Banner patterns are drawn in code, in `BANNERS` in `menus-v3/data.js`.
 - The guys are the four Unity models already in the game. The outfit textures are in `menus-v3/tex/`. Use the real 3D hats and glasses in `unity-characters/items/` in project files. The tray pictures here are taken from those models, so they look newer than the ones in `screens/`.
 - Mullet, Red Beard and Shades have no "no hat" choice. Shades keeps his own glasses, so he has no wraparounds.

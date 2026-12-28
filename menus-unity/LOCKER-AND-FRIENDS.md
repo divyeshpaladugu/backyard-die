@@ -15,7 +15,8 @@ Divyesh approved these two pages on Dec 27, 2026 ("I think the locker page looks
 | Lobby, versus screen | Shown in the same link, no complaint, but not named in the approval |
 | Play page and its cup | NOT approved, being redrawn. Do not build it yet. |
 | Currency names and picture, score bar, Shop picture | Still open |
-| 2v2 gives no trophies | Claude's pick, still open. Keep it as one setting. |
+| 2v2 gives no trophies | Decided by Divyesh, Dec 28, 2026 |
+| Match types | Decided Dec 28, 2026: Ranked (trophies, power-ups, real card levels), 2v2 (no trophies), No power-ups (no trophies). No Arcade. |
 | Prices, unlock levels, friends' names | Samples. Keep prices in one data file. |
 
 ## The look

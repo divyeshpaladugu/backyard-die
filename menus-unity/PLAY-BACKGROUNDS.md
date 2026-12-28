@@ -2,7 +2,7 @@
 
 Divyesh asked on December 28, 2026 for blurred places behind the guys, and then: the die table must match each place's light, in the main game too. The coordinator took that as wanting these backgrounds in the game. The exact look hasn't had its own yes yet, so keep it easy to swap. It replaces the tilted photo in `PLAY-PAGE.md`; the buttons and text there stay.
 
-- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v23/index.html (Options, Place)
+- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v24/index.html (Options, Place)
 - All five: `screens/places/`
 
 ## The rule

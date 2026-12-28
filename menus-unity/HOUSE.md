@@ -4,8 +4,8 @@
 
 **Not approved.** Divyesh asked for House in the bottom bar, has seen this version and hasn't answered on it. The coordinator chose to build it now, on December 28, 2026, because it's easy to change. Divyesh did agree to the rules (Houses, 30 people, 300 trophies, House War, donations). The layout is Claude's.
 
-- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v23/index.html . The yellow Options button switches between no House, in a House and before Frat House, the war's days, and "Quick lines only". It is only for the mock-up, so leave it out.
-- Exact code: "Friends, House and War" in `menus-v23/app.js` and `menus-v23/style.css`, branch `claude/project-thread-q1j6gd`.
+- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v24/index.html . The yellow Options button switches between no House, in a House and before Frat House, the war's days, and "Quick lines only". It is only for the mock-up, so leave it out.
+- Exact code: "Friends, House and War" in `menus-v24/app.js` and `menus-v24/style.css`, branch `claude/project-thread-q1j6gd`.
 - Pictures with House as its own tab: `screens/tabs/house.jpg`, `house-lines-open.jpg`, `house-war.jpg`, `house-find.jpg`, `house-locked.jpg`. `screens/house/` has every other state, drawn when House was inside the friends sheet: use those for what's in them, not where the page sits. All positions below are left, top, width, height at 390 x 844.
 - Colours, fonts, buttons and tape: `LOCKER-AND-FRIENDS.md`. House picture: `pictures/t_house.png`. War cup: `pictures/t_cupdie.png`. Banner cloth: `pictures/banners/`.
 - All names, people and scores are made up.

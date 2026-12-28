@@ -2,11 +2,13 @@
 
 **Approved by Divyesh on December 28, 2026** ("Yeah, I like these stickers"). Power-ups are stickers, not cards, partly so the game looks less like Clash Royale. This replaces every power-up card in the older notes and in `old-comic-cards/`.
 
-**How many you bring is not decided.** 2, 3 and 4 are all drawn. Keep it as one number in the data file, starting at 2, and build the slots from it. Rules, costs and charging come from `/mnt/project-files/arcade/unity-handoff/NOTES.md`.
+**You bring three (decided by Divyesh, December 28, 2026, 5:01 AM New York): two of one kind and one of the other.** Two toss and one defense, or one toss and two defense. This file was corrected at 5:10 AM. If you built from the earlier version, with 2, 3 or 4 slots, use this one.
 
-- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v23/index.html (Options, "Stickers you bring")
-- Exact code: `sheetIn`, `bring`, `swaps`, `keep`, `stk` and `cardSheet` in `menus-v23/app.js`.
-- Screens: `screens/stickers/`, 390 x 844 points at double size.
+Rules, costs and charging come from `/mnt/project-files/arcade/unity-handoff/NOTES.md`. This file is for how it looks and how you pick.
+
+- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v24/index.html
+- Exact code: `bring`, `keep`, `swaps`, `split`, `sheetIn`, `stk`, `cardSheet`, `versus` and `hud` in `menus-v24/app.js`.
+- Screens: `screens/stickers/`, 390 x 844 points at double size. Ignore `old-two-or-four/`.
 
 ## Words
 
@@ -34,68 +36,64 @@ Names: `fireball`, `pots`, `drop`, `ghost`, `zigzag` (toss); `slowmo`, `hands`, 
 - They look the same at every level. No gold or moving edge.
 - All ten are Blender models built by code: `card-art/s3d.py`, `s3bg.py`, `s3card.py`, `cooler.py` on the branch. For a new one, add a model there so the die, light and white edge match. Don't use AI pictures.
 
-## The Stickers page (`two.jpg`, `three.jpg`, `four.jpg`)
+## The Stickers page (`two-toss.jpg`, `two-defense.jpg`)
 
-Positions are left, top, width, height at 390 x 844.
+Positions are left, top, width, height at 390 x 844. Top to bottom:
 
-1. **Cooler**: 16, 74, 358, 274. The stickers you bring are stuck on its front: toss on the left under a red tag "On your toss", defense on the right under a blue tag "On defense". One tag per side, however many are under it.
-2. **Sticker sheet**: near-white #F4F6FC, 4 across, each 79 x 85. "Toss stickers", then "Defense stickers". One you're bringing isn't repeated here.
+1. **Cooler**: 16, 74, 358, 274. The three stickers are stuck on its front, toss on the left, defense on the right.
+2. **Which kind gets two**: two buttons, 12 and 199, 360, 179 x 48. "2 toss, 1 defense" and "1 toss, 2 defense". The picked one is yellow with ink words, the other mid blue with white.
+3. **Sticker sheet**: near-white #F4F6FC, 12, 422, 366 wide, scrolls. "Toss stickers", then "Defense stickers", 4 across, each 79 x 85. The three you bring aren't repeated here.
 
-| Bringing | Sticker on the cooler | First one at | Name size |
-|---|---|---|---|
-| 2 | 111 x 95, 151 apart | 64, 173 | 20 |
-| 3 | 89 x 85, about 106 apart | 44, 183 | 20, or 18 on phones 380 wide or less |
-| 4 | 73 x 69, about 80 apart | 39, 192 | 15.5, or 14 on phones 380 wide or less |
+**On the cooler**
 
-Under each sticker: name, then a small die showing the cost with "Level 4", then a bar 22 tall with spares. With enough spares the bar turns yellow and says Upgrade. Toss stickers lean 4 degrees left, defense 4 degrees right.
+| Part | Two toss | Two defense |
+|---|---|---|
+| Stickers, 89 x 85, top 183 | 44, 149, 257 | 44, 151, 257 |
+| Bars, 99 x 22, top 314 | 39, 145, 252 | 39, 147, 252 |
+| Red tag "On your toss", top 160 | 97, centered over its two | 45, over its one |
+| Blue tag "On defense", top 160 | 261, over its one | 208, centered over its two |
+
+Under each sticker: name, 20 (18 on phones 380 wide or less), then a small die showing the cost with "Level 4", then the spares bar. With enough spares the bar turns yellow and says Upgrade. Toss stickers lean 4 degrees left, defense 4 degrees right.
 
 Locked stickers are gray and faded, with the player level that opens them and no bar.
 
-## Tapping a sticker (`swap-one.jpg`)
+## Picking the three
 
-Sheet from the bottom: the scene picture, what it does, how to beat it, this level and the next, the spares bar, then the buttons.
+**With the two buttons.** Tapping the other one swaps the extra sticker: the second one of the kind you had two of comes off, and the last one you used of the other kind goes on. If there is no last one, use the first one they own. Tapping back brings the first one back. If they own no other sticker of that kind, leave it as it is and say "Unlock another one first".
 
-- Bringing 2: one button, "Stick it on as your toss sticker" (or defense).
-- Bringing 3 or 4: "Stick it on in place of", then one button for each sticker that can come off.
-- Bringing 3: always at least one toss and one defense. Bringing 4: always two and two. Only show swaps that keep this true.
+**By tapping a sticker** (`swap-one.jpg`). The sheet from the bottom shows its scene picture, what it does, how to beat it, this level and the next, and the spares bar. Then "Stick it on in place of", with a button for each sticker that can come off. Leave out any swap that would make all three the same kind. A swap can change which kind has two, and the two buttons follow.
+
+- This replaces "the oldest makes room" in the browser version, so the player always chooses what comes off.
 - Yellow Upgrade button with its Coins price, gray with "14 more spares to level 5" when short.
 - Already bringing it: gray "On your cooler".
+- Every set has three different stickers and at least one of each kind. The server should check that too.
+- A new player starts with Fireball, Big pots, Slow-mo and Foam hands, which allows both. Start them on Fireball, Big pots and Slow-mo. (Claude's pick.)
 
-## Play page (`play-three.jpg`, `play-four.jpg`)
+## Play page (`play-two-toss.jpg`, `play-two-defense.jpg`)
 
-Toss stickers top left, defense top right, sticker only. Tapping one opens the Stickers page. Hidden for No power-ups.
+Toss top left, defense top right, sticker only, each 55 x 62. Left side at 26, right side at 309. The first is at 80 from the top, the second at 144. The side with one keeps the top spot. Tapping one opens the Stickers page. Hidden for No power-ups.
 
-| Bringing | Size | Left | Right |
-|---|---|---|---|
-| 2 | 78 x 87 | 26, 80 | 286, 80 |
-| 3 or 4 | 55 x 62, second one 64 lower | 26, 80 | 309, 80 |
+## Versus screen (`versus-two-toss.jpg`, `versus-two-defense.jpg`)
 
-With 3, the side with one sticker keeps the top spot.
+Three in a row, toss first, each 56 x 63 and 7 apart, with a small "Level 4" tag, red for toss and blue for defense. Theirs start at 10, 14. Yours start at 198, 763 and end 10 from the right.
 
-## Versus screen (`versus-two.jpg`, `versus-four.jpg`)
+## In a match (`match-your-toss.jpg`, `match-their-toss-one.jpg`, `match-their-toss-two.jpg`)
 
-In a row, toss first, each with a small "Level 4" tag, red for toss and blue for defense. Theirs start at 10, 14. Yours end 10 from the right.
+**Show only this turn's stickers**: toss ones on your toss, defense ones on theirs. So one or two.
 
-| Bringing | Size | Gap |
+| Part | Taller than 700 | 700 tall or less |
 |---|---|---|
-| 2 | 68 x 76 | 6 |
-| 3 | 56 x 63 | 7 |
-| 4 | 45 x 50 | 5 |
+| Sticker | 70 x 78 | 64 wide |
+| Gap | 16 | 12 |
+| One sticker, or the lower of two | 312, 616 | Same distance from the bottom right |
+| Upper of two | 312, 521 | |
 
-## In a match (`match-two.jpg`, `match-three.jpg`, `match-four.jpg`)
+The lowest ends 150 above the bottom, plus the safe area, and 8 from the right. One sticker always sits in the lower spot. The cost is on a small white die, 23 wide, at its top left.
 
-One column on the right edge, the lowest ending 150 above the bottom (plus the safe area), toss above defense. Only the sticker, with its cost on a small white die, 23 wide, at its top left.
+- **Can use now** (enough charge, none used this toss): yellow glow and a slow pulse. No pulse when the phone asks for less motion.
+- **Can't use now**: slightly gray, 88% solid. Tapping it says why: "Big pots costs 5. You have 4", or "One sticker a toss".
+- **Charge**: six dots under the score, each 10 wide and 4 apart, centered, 49 from the top. Yellow when filled, dark when not. Shown on both sides' turns, because it is one bar for toss and defense.
 
-| Bringing | Size | Gap | Phones 700 tall or less |
-|---|---|---|---|
-| 2 | 70 x 78 | 16 | Same |
-| 3 or 4 | 62 x 69 | 13 | 54 wide, gap 9 |
+## Checked
 
-- **Can use now**: yellow glow and a slow pulse. No pulse when the phone asks for less motion.
-- **Can't use now** (wrong side, not enough charge, or already used one this toss): slightly gray, 88% solid.
-- The mock-up lights up every sticker for that side. In the game, light only the ones you can pay for.
-- With 4 on a small phone, the column reaches the far players. Check on a real phone that it never covers the die.
-
-## Not checked
-
-Tested in a browser at 390 x 844 and 360 x 640: sizes, and 12 swaps at each of 2, 3 and 4. Not on a real phone.
+In a browser at 390 x 844 and 360 x 640: 16 swaps on each, switching which kind gets two and back, and both splits through the versus screen and a match. Not on a real phone.

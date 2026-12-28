@@ -10,8 +10,8 @@ What Divyesh asked for, so keep it:
 - It has to be obvious that one purchase works for every guy.
 - Clothes, hats, glasses and emotes show **one guy at a time**, in the clothes he has on now. Swipe, or pick a face, to see another.
 
-- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v23/index.html
-- Exact code: `shop()` and `tryIt()` in `menus-v23/app.js`, and prices in `menus-v23/data.js`.
+- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v24/index.html
+- Exact code: `shop()` and `tryIt()` in `menus-v24/app.js`, and prices in `menus-v24/data.js`.
 - Pictures: `screens/shop/`, at 390 x 844 points. Positions are left, top, width, height. This replaces the older `screens/shop-top.png` and `shop-money.png`.
 - **Prices are starting points.** Keep them in one data file.
 

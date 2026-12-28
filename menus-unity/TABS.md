@@ -2,8 +2,8 @@
 
 **Not approved.** Divyesh asked for House in the bottom bar and maybe power-ups in their own tab. Divyesh has seen this version and hasn't answered on it. The coordinator chose to build it now, on December 28, 2026, because it's easy to change. Keep the tabs in one list, so going back to three (Shop, Play, Locker) is one edit.
 
-- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v23/index.html
-- Exact code: `TAB`, `NAVS`, `tabs`, `go` in `menus-v23/app.js`, and `#tabs` in `style.css`.
+- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v24/index.html
+- Exact code: `TAB`, `NAVS`, `tabs`, `go` in `menus-v24/app.js`, and `#tabs` in `style.css`.
 - Screens: `screens/tabs/`, 390 x 844 points at double size.
 
 This replaces the three-tab bar in `LOCKER-AND-FRIENDS.md` and `PLAY-PAGE.md`.

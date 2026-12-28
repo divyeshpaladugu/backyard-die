@@ -110,7 +110,9 @@ else{
 const T=2.5,HX=2,HZ=4,R=.11,G=32.2,LIGHTS=10,CR=.27,CH=.62;
 const CUPS=[[-1.62,3.6],[1.62,3.6],[-1.62,-3.6],[1.62,-3.6]];
 // Random numbers live in the throw itself, so the same throw plays out the same on any phone.
-const POTW=1.65,POTH=1.15,POTIN=.58,HOT=2.1,TOPW=2,TOPIN=.5,TOPHOT=2.15; // power-ups: a pot's width and height next to a cup, how close to the middle a die must drop to sink in one (TOP: the same at card level 8), and how much faster a fireball leaves the table
+const POTW=[2,2.3],POTH=1.25,POTIN=[.72,.65],HOT=2.1,TOPHOT=2.15; // power-ups, at card levels 1 and 8. POTW, POTH: a pot's width and height next to a cup. POTIN: how much of its width a die can drop into and sink. HOT, TOPHOT: how much faster a fireball leaves the table
+// Pots stand a little further in than the cups, so they fit on the table.
+const POTAT=POTW.map(w=>CUPS.map(([x,z])=>[Math.sign(x)*Math.min(Math.abs(x),HX-CR*w),Math.sign(z)*Math.min(Math.abs(z),HZ-CR*w)]));
 const ZIG=[112,119],ZIGF=1.15,HOP=[4.2,3.9],LID=[.52,.57],BOING=[20,21],HIDE=[.35,.39]; // at card levels 1 and 8. ZIG: how hard a zigzag swerves, ZIGF: swerves a second. HOP: how a drop shot dribbles off. LID: bounce kept off a lid. BOING: speed up off the trampoline. HIDE: seconds a ghost die stays hidden after it bounces
 const HOW='Toss it 10 feet up onto their half. Grass is 1 point, cup then grass 2, in a cup 3. A catch stops it. A toss that misses the table can be kicked up and caught for 1 point, 3 times a match. Win by 2, and both teams get the same number of tosses.';
 const AX=11,AZ=14; // swipe sensitivity for aim and depth
@@ -127,7 +129,7 @@ function step0(s,d){
   const p=s.p,v=s.v,y0=p[1];s.ev=null;s.t+=d;
   if(s.set!==null){ // staying on the table, unless it slides off the edge
     s.set+=d;const q=Math.exp(-2.4*d);v[0]*=q;v[2]*=q;p[0]+=v[0]*d;p[2]+=v[2]*d;
-    for(const c of CUPS){const x=p[0]-c[0],z=p[2]-c[1],m=Math.hypot(x,z)||.01,w=CR*(s.pw==='big'&&c[1]*s.dir>0?s.lv8?TOPW:POTW:1)+R;if(m<w){p[0]=c[0]+x/m*w;p[2]=c[1]+z/m*w;v[0]*=.3;v[2]*=.3}}
+    for(let i=0;i<4;i++){const pot=s.pw==='big'&&CUPS[i][1]*s.dir>0,c=pot?POTAT[+!!s.lv8][i]:CUPS[i],x=p[0]-c[0],z=p[2]-c[1],m=Math.hypot(x,z)||.01,w=CR*(pot?POTW[+!!s.lv8]:1)+R;if(m<w){p[0]=c[0]+x/m*w;p[2]=c[1]+z/m*w;v[0]*=.3;v[2]*=.3}}
     if(Math.abs(p[0])>HX||Math.abs(p[2])>HZ)s.set=null;else if(s.set>=SETTLE)s.done='table';
     return}
   if(s.t>6){s.face=s.face||1+Math.floor(rnd(s)*6);s.done=Math.abs(p[0])<HX&&Math.abs(p[2])<HZ?'table':'floor';return} // no throw lasts this long
@@ -138,18 +140,18 @@ function step0(s,d){
     else if(p[1]>lo&&p[1]<T+R&&y0<T+R){if(Math.abs(oz)>=HZ){p[2]=oz;v[2]*=-.4}else if(Math.abs(ox)>=HX){p[0]=ox;v[0]*=-.4}}
   }
   for(let i=0;i<4;i++){
-    const dx=p[0]-CUPS[i][0],dz=p[2]-CUPS[i][1],q=Math.hypot(dx,dz)||.001,pot=s.pw==='big'&&CUPS[i][1]*s.dir>0,cr=CR*(pot?s.lv8?TOPW:POTW:1),top=T+CH*(pot?POTH:1);
+    const pot=s.pw==='big'&&CUPS[i][1]*s.dir>0,c=pot?POTAT[+!!s.lv8][i]:CUPS[i],dx=p[0]-c[0],dz=p[2]-c[1],q=Math.hypot(dx,dz)||.001,cr=CR*(pot?POTW[+!!s.lv8]:1),top=T+CH*(pot?POTH:1);
     if(q>cr+R||p[1]>top+R||p[1]<T)continue;
     if(s.tip===i)continue;
     const mine=CUPS[i][1]*s.dir>0,pow=Math.hypot(...v);
     if(!s.first&&!s.touch){s.first='cup';s.ft=s.t;s.ok=mine;s.wide=false}
     if(s.dp==='lids'&&mine&&y0>=top&&v[1]<0){ // a lid: nothing sinks, and the die pops up off it
       p[1]=top+R+.005;v[1]=Math.max(8,-v[1]*LID[+!!s.dlv]);v[0]=v[0]*.45+dx/q*2.4;v[2]=v[2]*.6+dz/q*2.4;s.spin=[rnd(s)*30,20,-25];if(!s.touch)s.cup=i;s.ev='lid';continue}
-    if(y0>=top&&v[1]<0&&q<cr*(pot?s.lv8?TOPIN:POTIN:.86)){s.done='sink';s.cup=i;s.ev='sink';return}
+    if(y0>=top&&v[1]<0&&q<cr*(pot?POTIN[+!!s.lv8]:.86)){s.done='sink';s.cup=i;s.ev='sink';return}
     const tipped=rnd(s)<.3&&pow>13;s.hit={i,x:-dx/q,z:-dz/q,pow,tipped};if(tipped)s.tip=i;
     const nx=dx/q,nz=dz/q;
-    p[0]=CUPS[i][0]+nx*(cr+R+.01);p[2]=CUPS[i][1]+nz*(cr+R+.01);
-    if(y0>=top-.05){v[1]=Math.abs(v[1])*(.3+.25*rnd(s));v[0]=v[0]*.5+nx*(2+3*rnd(s));v[2]=v[2]*.5+nz*(2+3*rnd(s));s.spin=[rnd(s)*30,20,-25]}
+    p[0]=c[0]+nx*(cr+R+.01);p[2]=c[1]+nz*(cr+R+.01);
+    if(y0>=top-.05){const k=pot?.55:1;v[1]=Math.abs(v[1])*(pot?.5+.15*rnd(s):.3+.25*rnd(s));v[0]=v[0]*.5*k+nx*(2+3*rnd(s))*k;v[2]=v[2]*.5*k+nz*(2+3*rnd(s))*k;s.spin=[rnd(s)*30,20,-25]}
     else{const k=v[0]*nx+v[2]*nz;v[0]-=1.5*k*nx;v[2]-=1.5*k*nz}
     if(mine&&!s.touch)s.cup=i;s.ev='cup';
   }
@@ -465,24 +467,25 @@ const dieScale=(at,px)=>{const f=H/(2*cam.position.distanceTo(at)*Math.tan(cam.f
 const die=makeDie(),die2=makeDie();die2.visible=false;
 const TOP=[0,1,2,3,4,5,6].map(n=>{const i=[1,6,2,5,3,4].indexOf(n),v=[0,0,0];if(i<0)return null;v[i>>1]=i%2?1:-1;return new THREE.Quaternion().setFromUnitVectors(new V(...v),UP)});
 const tall=u=>1+(POTH-1)*u.pot; // how tall it stands next to a cup
-// Arcade: a steel kitchen pot for each cup, with a band in the team's color. It stands in the cup's place while pots are on.
-const pots=CUPS.map(([,z],i)=>{const g=new THREE.Group(),r=CR*POTW,t=CH*POTH,steel=mat('#b9c2c9',{side:THREE.DoubleSide}),edge=mat('#e6ebee'),dark=mat('#7d878f'),team=mat(z>0?'#d8321f':'#1f5fbf');g.visible=false;cups[i].add(g);
+// Arcade: a steel kitchen pot for each cup. It stands in the cup's place while pots are on.
+const potLv=i=>+top8[i<2?'foe':'us'],stand=i=>{const u=Math.max(0,Math.min(1,cups[i].userData.pot)),a=CUPS[i],b=POTAT[potLv(i)][i];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}; // stand: where a cup, or the pot in its place, is right now
+const pots=CUPS.map((_,i)=>{const g=new THREE.Group(),r=CR*POTW[0],t=CH*POTH,steel=mat('#b9c2c9',{side:THREE.DoubleSide}),edge=mat('#e6ebee'),dark=mat('#7d878f');g.visible=false;cups[i].add(g);
  add(new THREE.CylinderGeometry(r,r*.97,t,28,1,true),steel,0,t/2,0,g);add(cyl(r*.96,r*.96,.03,28),dark,0,.02,0,g);
- add(new THREE.CylinderGeometry(r*1.012,r*.995,t*.2,28,1,true),team,0,t*.45,0,g);const e=add(new THREE.TorusGeometry(r,.03,8,30),edge,0,t,0,g);e.rotation.x=Math.PI/2;
+ const e=add(new THREE.TorusGeometry(r-.045,.062,10,36),edge,0,t-.03,0,g);e.rotation.x=Math.PI/2;
  for(const s of[-1,1]){const k=add(new THREE.TorusGeometry(.12,.032,8,16),dark,s*(r+.03),t*.76,0,g);k.rotation.x=Math.PI/2;k.scale.set(.85,1.15,1)}
  return{g,steel,plain:steel.color.clone(),iron:new THREE.Color('#4a5157').convertSRGBToLinear(),water:add(cyl(r*.95,r*.95,.02,28),mat('#a9dcec'),0,t,0,g)}});
 cups.forEach(c=>c.userData={j:0,tx:0,tz:0,vx:0,vz:0,tip:0,goal:0,dx:0,dz:1,lvl:1,pot:0,cup:c.children.filter(m=>m.isMesh),water:c.children[1]});
 const drops=Array.from({length:46},()=>{const m=new THREE.Mesh(sph(.05,6),mat('#c4e8f3'));m.visible=false;m.userData={v:[0,0,0],t:0};scene.add(m);return m});let dropI=0;
 function splash(x,y,z,n,up){for(let i=0;i<n;i++){const m=drops[dropI++%drops.length],a=Math.random()*6.28,q=Math.random()*up*.38;m.position.set(x,y,z);m.scale.setScalar(.6+Math.random()*.9);m.userData={v:[Math.cos(a)*q,up*(.55+Math.random()*.6),Math.sin(a)*q],t:1.4};m.visible=true}}
-function knock(h){const u=cups[h.i].userData,c=CUPS[h.i],f=Math.min(1,h.pow/22);u.vx+=h.x*f*7;u.vz+=h.z*f*7;splash(c[0],T+CH*tall(u),c[1],h.tipped?14:Math.round(f*7),4+f*4);if(h.tipped){u.goal=1;u.dx=h.x;u.dz=h.z}}
-function plunk(i){const u=cups[i].userData,c=CUPS[i];u.j=1;u.lvl=.6;splash(c[0],T+CH*tall(u),c[1],26,10)}
+function knock(h){const u=cups[h.i].userData,c=stand(h.i),f=Math.min(1,h.pow/22);u.vx+=h.x*f*7;u.vz+=h.z*f*7;splash(c[0],T+CH*tall(u),c[1],h.tipped?14:Math.round(f*7),4+f*4);if(h.tipped){u.goal=1;u.dx=h.x;u.dz=h.z}}
+function plunk(i){const u=cups[i].userData,c=stand(i);u.j=1;u.lvl=.6;splash(c[0],T+CH*tall(u),c[1],26,10)}
 function moveCups(dt){cups.forEach((c,i)=>{const u=c.userData,n=Math.max(1,Math.ceil(dt*120)),h=dt/n;
   for(let k=0;k<n;k++){u.vx+=(-240*u.tx-9*u.vx)*h;u.vz+=(-240*u.tz-9*u.vz)*h;u.tx+=u.vx*h;u.tz+=u.vz*h}
-  {const w=isPot(i)?1:0;if(w){u.pv=(u.pv||0)+((1-u.pot)*260-u.pv*15)*Math.min(dt,.03);u.pot=Math.max(0,u.pot+u.pv*Math.min(dt,.03))}else{u.pv=0;u.pot*=Math.exp(-dt*10)}}{const P=pots[i],on=u.pot>.35;P.g.visible=on;for(const m of u.cup)m.visible=!on;if(on){const k=.55+.45*u.pot,w=k*(top8[i<2?'foe':'us']?TOPW/POTW:1);P.g.scale.set(w,k,w);P.steel.color.copy(top8[i<2?'foe':'us']?P.iron:P.plain)}}
+  {const w=isPot(i)?1:0;if(w){u.pv=(u.pv||0)+((1-u.pot)*260-u.pv*15)*Math.min(dt,.03);u.pot=Math.max(0,u.pot+u.pv*Math.min(dt,.03))}else{u.pv=0;u.pot*=Math.exp(-dt*10)}}{const P=pots[i],on=u.pot>.35;P.g.visible=on;for(const m of u.cup)m.visible=!on;if(on){const k=.55+.45*u.pot,w=k*POTW[potLv(i)]/POTW[0];P.g.scale.set(w,k,w);P.steel.color.copy(top8[i<2?'foe':'us']?P.iron:P.plain)}}
   u.tip+=(u.goal-u.tip)*(1-Math.exp(-dt*(u.goal?11:6)));if(u.j>0)u.j=Math.max(0,u.j-dt*1.4);
   const ax=u.tx+u.dx*u.tip*1.5,az=u.tz+u.dz*u.tip*1.5,m=Math.hypot(ax,az);
   c.quaternion.setFromAxisAngle(m>.0005?new V(az/m,0,-ax/m):new V(1,0,0),Math.min(1.55,m));
-  c.position.set(CUPS[i][0],T+Math.sin(Math.min(1.55,m))*CR*(1+((top8[i<2?'foe':'us']?TOPW:POTW)-1)*u.pot)*.9+Math.abs(Math.sin(u.j*9))*u.j*.3,CUPS[i][1]);
+  const at=stand(i);c.position.set(at[0],T+Math.sin(Math.min(1.55,m))*CR*(1+(POTW[potLv(i)]-1)*u.pot)*.9+Math.abs(Math.sin(u.j*9))*u.j*.3,at[1]);
   const full=u.lvl*(1-u.tip);u.water.visible=full>.08&&u.pot<=.35;{const w=pots[i].water;w.visible=full>.08;w.position.y=.08+(CH*POTH-.12)*full}u.water.position.y=.1+(CH-.1)*full;u.water.scale.setScalar(.8+.2*full);
   puddles[i].material.opacity+=((u.goal?.75:0)-puddles[i].material.opacity)*(1-Math.exp(-dt*5));puddles[i].visible=puddles[i].material.opacity>.02;puddles[i].position.set(CUPS[i][0]+u.dx*.75,T+.008,CUPS[i][1]+u.dz*.5)});
   for(const m of drops)if(m.visible){const u=m.userData;u.t-=dt;u.v[1]-=G*dt;m.position.x+=u.v[0]*dt;m.position.y+=u.v[1]*dt;m.position.z+=u.v[2]*dt;const on=Math.abs(m.position.x)<HX&&Math.abs(m.position.z)<HZ;if(u.t<0||m.position.y<(on?T:0))m.visible=false}}
@@ -649,7 +652,7 @@ let paused=false;const pause=v=>{if(vs){view('vsLive');$('menu').hidden=!v;if(v)
   paused=v;$('resume').hidden=!v;$('deckP').hidden=!v||!arc;$('menu').hidden=!v;joy=swipe=touch=null;keys={};if(v){view('solo');head('Paused')}};
 $('menuB').onclick=()=>{if(st!=='menu')pause($('menu').hidden)};$('resume').onclick=()=>pause(false);showPick();view('solo');
 // Where a finished toss really ended up. The drawn die can be somewhere else, for example halfway through a skipped replay.
-const restSpot=()=>S&&S.done==='sink'?new V(CUPS[S.cup][0],T+tall(cups[S.cup].userData)*(.16+(CH-.1)*.6),CUPS[S.cup][1]):S&&S.done?new V(S.p[0],S.done==='floor'?.1:S.p[1],S.p[2]):die.position.clone();
+const restSpot=()=>S&&S.done==='sink'?new V(stand(S.cup)[0],T+tall(cups[S.cup].userData)*(.16+(CH-.1)*.6),stand(S.cup)[1]):S&&S.done?new V(S.p[0],S.done==='floor'?.1:S.p[1],S.p[2]):die.position.clone();
 function next(){
   if(mode==='catch')turn=1;
   if(mode==='learn'){leg=0;turn=at('catch','kick','free')?1:0;les.f={}}
@@ -695,7 +698,7 @@ function myToss(land,h,eng){if(mode==='match'&&!coach&&fresh())try{localStorage.
   const T=j?REL:.2;p.toss={t:0,T,arm:heldBy[1],jump:j};leap={t:T,land,h:j?h+.8:h,eng,rq,tell,jump:j};st='leap';hint();
   if(j){p.air=AIR;p.cr=.3;p.jx=rx*.75;p.jz=rz<0?-Math.min(-rz*.75,Math.max(1.4,(p.z-4)/AIR)):rz*.75;play('toss',.3,.8)}
   if(vs)send({k:'swing',seq,i:us.indexOf(p),arm:heldBy[1],T,jump:j,x:p.x,z:p.z,jx:p.jx,jz:p.jz})}
-function botThrow(){let l;if(Math.random()<(turn?arc&&act.foe==='big'?.55:arc&&act.us==='lids'?.05:BOT[lv()].cup:.38)){const c=CUPS[Math.random()<.5?0:1],e=.62*(turn?BOT[lv()].miss:1);l=[c[0]+gauss()*e,c[1]+gauss()*e]}else l=[gauss()*1.1,2.6+gauss()*.9];if(mode==='catch')l[0]=(Math.random()*2-1)*1.7;
+function botThrow(){let l;if(Math.random()<(turn?arc&&act.foe==='big'?.45:arc&&act.us==='lids'?.05:BOT[lv()].cup:.38)){const i=Math.random()<.5?0:1,c=isPot(i)?POTAT[potLv(i)][i]:CUPS[i],e=.62*(turn?BOT[lv()].miss:1);l=[c[0]+gauss()*e,c[1]+gauss()*e]}else l=[gauss()*1.1,2.6+gauss()*.9];if(mode==='catch')l[0]=(Math.random()*2-1)*1.7;
   if(mode==='learn'){launch(at('free')?[2.7+Math.random()*.5,4.2]:[.9+Math.random()*.6,2.7],12,false);S.tame=true;S.eng=0;S.kick=0;return}
   if(!turn)l[1]=Math.abs(l[1]);
   if(mode==='match'&&!coach&&turn&&Math.random()<BOT[lv()].wide){launch(Math.random()<.5?[(Math.random()<.5?-1:1)*(2.3+Math.random()*1.2),2+Math.random()*2.3]:[Math.random()*4-2,4.3+Math.random()*1.2],10.8+Math.random()*2.6,!!leap);return}
@@ -1317,7 +1320,7 @@ function arcScene(dt){dt=Math.min(dt,.03);const live=arc&&st!=='menu'&&!rp,D=die
   if(every&&near&&S.pw==='zig'&&S.first)puff(D.x,D.y,D.z,1,{c:['#ffe14a','#fff'],s:.17,w:2.5,up:1,T:.3,k:.2});
   if(every&&live)cups.forEach((c,i)=>{if(isPot(i)&&Math.random()<.3)puff(c.position.x+(Math.random()-.5)*.4,c.position.y+CH*POTH,c.position.z,1,{c:'#fff',s:.24,w:.25,up:1.1,T:.8,k:2.2})});
   // defense cards
-  cups.forEach((c,i)=>{const u=c.userData,L=lids[i],on=live&&isLid(i);u.lid=u.lid||0;u.lv=u.lv||0;if(on||u.lid>.02){u.lv+=((on?1:0)-u.lid)*300*dt-u.lv*(on?13:22)*dt;u.lid=Math.max(0,u.lid+u.lv*dt)}L.visible=u.lid>.05;if(L.visible){const r=1+((top8[i<2?'foe':'us']?TOPW:POTW)-1)*Math.min(1,u.pot);L.scale.set(r,1,r);L.position.y=CH*tall(u)+.03+Math.abs(1-u.lid)*.9;L.rotation.z=(1-u.lid)*.25}});
+  cups.forEach((c,i)=>{const u=c.userData,L=lids[i],on=live&&isLid(i);u.lid=u.lid||0;u.lv=u.lv||0;if(on||u.lid>.02){u.lv+=((on?1:0)-u.lid)*300*dt-u.lv*(on?13:22)*dt;u.lid=Math.max(0,u.lid+u.lv*dt)}L.visible=u.lid>.05;if(L.visible){const r=1+(POTW[potLv(i)]-1)*Math.min(1,u.pot);L.scale.set(r,1,r);L.position.y=CH*tall(u)+.03+Math.abs(1-u.lid)*.9;L.rotation.z=(1-u.lid)*.25}});
   {const B=boing,on=near&&S.dp==='tramp'&&S.first&&S.ok&&!S.touch||near&&S.sprung;if(on&&!S.sprung){const key=[seq,S.ft,S.hits,S.cup,S.ev==='cup'].join();if(B.key!==key){B.key=key;const c=copy(S);for(let i=0;i<900&&!c.done&&c.ev!=='spring';i++)step(c,1/240);B.at=c.ev==='spring'?[c.p[0],c.p[2]]:null}}
     const want=on&&B.at?1:0;B.v+=((want-B.z)*240-B.v*16)*dt;B.z=Math.max(0,B.z+B.v*dt);B.g.visible=B.z>.04;if(B.t>0)B.t=Math.max(0,B.t-dt*2.2);if(B.g.visible){if(want)B.g.position.set(B.at[0],0,B.at[1]);const r=(S&&S.dlv?1.25:1.05)*B.z;B.g.scale.set(r,B.z,r);B.bed.position.y=.42-.3*B.t*Math.cos(B.t*14)}}
   if(every&&live&&slowK()<1)puff(D.x,D.y,D.z,1,{c:'#9fd4ff',s:.3,w:.4,up:.3,T:.6,k:2});

@@ -23,6 +23,7 @@ nav button::before{content:"";position:absolute;inset:-14px 0 0;background:var(-
 nav [aria-current=true]{flex:1.4;color:var(--red);font-size:20px}nav [aria-current=true]::before{display:block}nav [aria-current=true] img{width:70px;height:62px;margin-left:-35px;top:-22px}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 </style></head><body><div id="app"><main><h1 id="name"></h1><p id="say"></p><div id="list"></div><button id="row">Play all five in a row</button><p id="picks"></p></main><nav aria-label="Tabs"></nav></div>
+<script src="sounds.js"></script>
 <script>
 const TABS = {
   shop: { name: 'Shop', pic: 't_stall', keep: ['coins', 2] },
@@ -33,7 +34,7 @@ const TABS = {
 };
 const $ = s => document.querySelector(s), pick = { stickers: 0, locker: 0, house: 0 }; let at = 'play', ac, timers = [];
 const files = {}, all = Object.values(TABS).flatMap(t => [...(t.keep ? [t.keep] : [t.now]), ...(t.list || []).map(l => [l[0], 2])]);
-const bytes = Object.fromEntries(all.map(([n, c]) => [n, Array.from({ length: c }, (_, i) => fetch(`s/${n}${i + 1}.wav`).then(r => r.arrayBuffer()))]));
+const bytes = Object.fromEntries(all.map(([n, c]) => [n, Array.from({ length: c }, (_, i) => Uint8Array.from(atob(WAVS[n + (i + 1)]), c => c.charCodeAt(0)).buffer)]));
 const wake = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); };
 // Same as the game: one of the takes at random, up to 4% higher or lower, volume .55 give or take 10%
 const play = async n => { wake(); window.last = n; const b = files[n] = files[n] || Promise.all(bytes[n].map(async p => ac.decodeAudioData((await p).slice(0)))); const set = await b, s = ac.createBufferSource(), g = ac.createGain(); s.buffer = set[Math.random() * set.length | 0]; s.playbackRate.value = .96 + Math.random() * .08; g.gain.value = .55 * (.9 + Math.random() * .2); s.connect(g).connect(ac.destination); s.start(); };

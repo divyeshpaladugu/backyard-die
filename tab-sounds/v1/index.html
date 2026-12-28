@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tab sounds</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{--ink:#141c33;--blue2:#17387a;--red:#e02a1a;--white:#fffaf0;--sun:#ffc814;--big:"Big Shoulders Display",Impact,sans-serif;--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%}button{font:inherit;border:0;background:none;color:inherit;touch-action:manipulation}
+body{font:600 17px/1.3 "Barlow Semi Condensed",sans-serif;color:var(--ink);background:#122c62;user-select:none;-webkit-user-select:none}
+#app{position:relative;height:100%;max-width:480px;margin:auto;overflow:hidden;background:#244f9e url(i/room.jpg) 50% 100%/auto 135%}
+main{position:absolute;inset:0 0 calc(72px + var(--sb));padding:calc(16px + env(safe-area-inset-top,0px)) 12px 34px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+h1{font:900 34px/1 var(--big);color:var(--white);text-transform:uppercase}main>p{color:#fff}
+#list{background:#f3f5fc;border-radius:6px;padding:12px;display:grid;gap:8px}
+#list p{padding:4px}
+#list button{display:flex;align-items:center;gap:12px;text-align:left;min-height:60px;padding:8px 12px;border-radius:6px;background:#dde4f6}
+#list b{font:900 24px/1 var(--big);display:block}#list i{font:900 28px/1 var(--big);width:22px;text-align:center}
+#list [aria-pressed=true]{background:var(--sun)}#list .now{margin-top:6px;background:#e9e9ee;min-height:48px}#list .now b{font-size:20px}
+#row{min-height:52px;border-radius:6px;background:var(--red);color:#fff;font:900 24px/1 var(--big)}
+#picks{font-weight:700}
+nav{position:absolute;left:0;right:0;bottom:0;height:calc(72px + var(--sb));padding:0 4px var(--sb);display:flex;gap:2px;background:var(--blue2);border-top:3px solid #5b83cf}
+nav button{flex:1;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;color:#c5d5f5;font:900 17px/1 var(--big);text-transform:uppercase}
+nav img{width:46px;height:42px;object-fit:contain;position:absolute;top:2px;left:50%;margin-left:-23px}nav span{position:relative}
+nav button::before{content:"";position:absolute;inset:-14px 0 0;background:var(--white);clip-path:polygon(0 6px,8% 0,17% 5px,27% 1px,38% 6px,50% 0,61% 5px,72% 1px,84% 6px,93% 1px,100% 5px,100% 100%,0 100%);display:none}
+nav [aria-current=true]{flex:1.4;color:var(--red);font-size:20px}nav [aria-current=true]::before{display:block}nav [aria-current=true] img{width:70px;height:62px;margin-left:-35px;top:-22px}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+</style></head><body><div id="app"><main><h1 id="name"></h1><p id="say"></p><div id="list"></div><button id="row">Play all five in a row</button><p id="picks"></p></main><nav aria-label="Tabs"></nav></div>
+<script>
+const TABS = {
+  shop: { name: 'Shop', pic: 't_stall', keep: ['coins', 2] },
+  stickers: { name: 'Stickers', pic: 'fireball', now: ['table', 3], list: [['sticker-peel-slap', 'Peel and slap', 'Peeled off, then smacked on'], ['sticker-peel', 'Peel', 'Just the rip off the backing'], ['sticker-pop', 'Pop', 'A quick bubble pop']] },
+  play: { name: 'Play', pic: 't_cupdie', keep: ['sink', 2] },
+  locker: { name: 'Locker', pic: 't_shirt', now: ['locker', 2], list: [['locker-zip', 'Zipper', 'A jacket zipped up fast'], ['locker-door', 'Locker door', 'A metal door banging'], ['locker-latch', 'Latch', 'A quick slide and click']] },
+  house: { name: 'House', pic: 't_house', now: ['kick', 2], list: [['house-knock', 'Knock', 'Two knocks on the front door'], ['house-doorbell', 'Doorbell', 'Ding-dong'], ['house-door', 'Door', 'A solid door clunking shut']] }
+};
+const $ = s => document.querySelector(s), pick = { stickers: 0, locker: 0, house: 0 }; let at = 'play', ac, timers = [];
+const files = {}, all = Object.values(TABS).flatMap(t => [...(t.keep ? [t.keep] : [t.now]), ...(t.list || []).map(l => [l[0], 2])]);
+const bytes = Object.fromEntries(all.map(([n, c]) => [n, Array.from({ length: c }, (_, i) => fetch(`s/${n}${i + 1}.wav`).then(r => r.arrayBuffer()))]));
+const wake = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); };
+// Same as the game: one of the takes at random, up to 4% higher or lower, volume .55 give or take 10%
+const play = async n => { wake(); window.last = n; const b = files[n] = files[n] || Promise.all(bytes[n].map(async p => ac.decodeAudioData((await p).slice(0)))); const set = await b, s = ac.createBufferSource(), g = ac.createGain(); s.buffer = set[Math.random() * set.length | 0]; s.playbackRate.value = .96 + Math.random() * .08; g.gain.value = .55 * (.9 + Math.random() * .2); s.connect(g).connect(ac.destination); s.start(); };
+const sound = t => TABS[t].keep ? TABS[t].keep[0] : pick[t] < 0 ? TABS[t].now[0] : TABS[t].list[pick[t]][0];
+const go = t => { at = t; play(sound(t)); draw(); };
+const stop = () => { timers.forEach(clearTimeout); timers = []; };
+function draw() {
+  const T = TABS[at]; $('#name').textContent = T.name;
+  $('#say').textContent = T.keep ? 'This one stays as it is. Tap the other tabs to hear them next to it.' : 'Tap a sound to hear it. The tab below then uses it.';
+  $('#list').innerHTML = T.keep ? '<p>You said this sound is good.</p>' : T.list.map((l, i) => `<button data-i="${i}" aria-pressed="${pick[at] === i}"><i>${i + 1}</i><span><b>${l[1]}</b>${l[2]}</span></button>`).join('') + `<button class="now" data-i="-1" aria-pressed="${pick[at] < 0}"><span><b>What the game has now</b></span></button>`;
+  $('#picks').textContent = 'Picked: ' + Object.keys(pick).map(k => TABS[k].name + ' ' + (pick[k] < 0 ? 'as it is now' : pick[k] + 1)).join(', ');
+  $('nav').innerHTML = Object.entries(TABS).map(([k, t]) => `<button data-t="${k}" aria-current="${k === at}"><img src="i/${t.pic}.webp" alt=""><span>${t.name}</span></button>`).join('');
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { stop(); go(b.dataset.t); } });
+$('#list').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { stop(); pick[at] = +b.dataset.i; go(at); } });
+$('#row').addEventListener('click', () => { stop(); wake(); Object.keys(TABS).forEach((t, i) => timers.push(setTimeout(go, i * 1100, t))); });
+draw();
+</script></body></html>

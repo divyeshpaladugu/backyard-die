@@ -2,8 +2,8 @@ import bpy,numpy as np,cv2,time
 from PIL import Image
 from scipy.ndimage import distance_transform_edt as edt,binary_erosion as er
 from masks import lab
-N=['flaps','ears','head','hat','shirt','arms','shorts','legs','flips'];ID=dict(flaps=3,ears=1,head=1,hat=2,shirt=3,arms=4,shorts=5,legs=6,flips=7)
-TRI=dict(flaps=800,ears=660,head=6600,hat=3600,shirt=4480,arms=5600,shorts=1900,legs=4600,flips=1700);T=2048
+N=['flaps','ears','head','neck','hat','shirt','arms','shorts','legs','flips'];ID=dict(flaps=3,ears=1,head=1,neck=1,hat=2,shirt=3,arms=4,shorts=5,legs=6,flips=7)
+TRI=dict(flaps=800,ears=660,head=6300,neck=800,hat=3600,shirt=4480,arms=5600,shorts=1900,legs=4600,flips=1700);T=2048
 from json import load;G=load(open('../views.json'))['ground']
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;obs=[]
 for n in N:
@@ -22,7 +22,7 @@ for n in N:
         a=m.attributes.new('surface','FLOAT_VECTOR','POINT')
         a.data.foreach_set('vector',d['params'].astype('f4').ravel())
     # Auxiliary region ids are used only during the bake.
-    region={'ears':1,'flaps':2,'visor':3}.get(n,0)
+    region={'ears':1,'flaps':2,'visor':3,'neck':4}.get(n,0)
     a=m.attributes.new('region','INT','FACE')
     a.data.foreach_set('value',np.full(len(m.polygons),region,'i4'))
 bpy.ops.object.join();o=bpy.context.object;m=o.data;m.shade_smooth()
@@ -46,5 +46,5 @@ for k in range(len(F)):
     b=np.stack([u[i],v[i],w[i]],1);yy=(Y[i]-.5).astype(int);xx=(X[i]-.5).astype(int);pos[yy,xx]=b@co[F[k]];nor[yy,xx]=b@no[F[k]];pid[yy,xx]=pt[k];region_map[yy,xx]=regions[k]
     if regions[k]: surface[yy,xx]=b@params[F[k]]
 print('raster',round(time.time()-t0,1))
-np.savez('mesh.npz',co=co,no=no,F=F,U=U,pt=pt);np.savez('maps.npz',pos=pos,nor=nor,pid=pid,region=region_map,surface=surface)
+np.savez('mesh.npz',co=co,no=no,F=F,U=U,pt=pt,rg=regions);np.savez('maps.npz',pos=pos,nor=nor,pid=pid,region=region_map,surface=surface)
 bpy.ops.wm.save_as_mainfile(filepath=__import__('os').path.abspath('guy.blend'))

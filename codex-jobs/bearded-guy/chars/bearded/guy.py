@@ -74,7 +74,8 @@ def neck(P): return loft(P,[(185,48,30,-52),(215,51,34,-55),(240,56,42,-62),(262
 def head(P):
     x,y,z=P
     # Tuck the cranium inside the cloth all the way around the crown.
-    d=np.minimum(smin(skull(P),neck(P),14),smin(beard(P),hair(P),4))
+    # the neck is its own piece, so the beard moves with the head and does not stretch down to the collar
+    d=np.minimum(smin(skull(P),loft(P,[(170,44,26,-40),(196,47,28,-46),(214,34,18,-36)],2.2,capk=8),14),smin(beard(P),hair(P),4))
     lining=loft(P,HAT,1.8+1.1*S(-20,34,z),capk=4)+6
     return smax(d,np.minimum(lining,hatline(z)-y+2),2)
 HAT=[(32,13,32,-20),(35,28,44,-28),(40,42,52,-38),(48,53,58,-52),
@@ -118,8 +119,8 @@ def arms(P):
     t=sum((p-a)*u for p,a,u in zip(Q,J["upperarm"][0],axis))/(axis@axis)
     # Round the buried end into a dome with a small pole near mid-arm.
     radial=np.sqrt(sum((p-a-u*t)**2 for p,a,u in zip(Q,J["upperarm"][0],axis)))
-    dome=(radial-42*S(.49,.68,t))*.6
-    d=smax(d,(.49-t)*158,1)
+    dome=(radial-42*S(.535,.71,t))*.6
+    d=smax(d,(.535-t)*158,1)
     d=smax(d,dome,1.5)
     d=smin(d,ell(Q,(281,562,12),(20,33,41)),12)
     fg=None
@@ -205,7 +206,8 @@ def shorts(P):
     b=smin(a,l,9)+1.2*np.sin(x*.06+y*.05)*np.sin(z*.05+y*.03)
     hem=693-9*S(70,135,Q[0]);d=b-1.3*np.exp(-((y-hem+6)/3)**4);d=smax(d,y-hem,2)
     return smax(d,np.minimum(-(l+5),640-y+0*x),2)
-LEG=[(640,46,58,-52,70),(700,46.5,62,-51,70.5),(725,43.5,51,-46,70.5),(750,39,43,-60,75.5),(785,43,23,-70,78.5),(803,42,18,-70,78.5),(825,36,13,-67,79.5),(850,28,8,-62,80.5),(875,24.5,5,-58,81),(905,27,9,-62,82),(930,26,6,-64,82)]
+# The thigh starts just inside the hem. Higher up it came through the shorts in a deep crouch.
+LEG=[(660,12,22,-20,70),(668,38,50,-42,70),(676,46,60,-51,70),(700,46.5,62,-51,70.5),(725,43.5,51,-46,70.5),(750,39,43,-60,75.5),(785,43,23,-70,78.5),(803,42,18,-70,78.5),(825,36,13,-67,79.5),(850,28,8,-62,80.5),(875,24.5,5,-58,81),(905,27,9,-62,82),(930,26,6,-64,82)]
 A=np.radians(13)
 def fc(Q):
     x=Q[0]-81;z=Q[2]+58;return x*np.cos(A)-z*np.sin(A)*1.0,x*np.sin(A)+z*np.cos(A)
@@ -225,7 +227,7 @@ def flips(P):
         ax,az=e-p0[0],ey-p0[1];t=np.clip(((w-p0[0])*ax+(u-p0[1])*az)/(ax*ax+az*az),0,1);k=np.sqrt((w-p0[0]-t*ax)**2+(u-p0[1]-t*az)**2)-(4.2+4*t);ds=np.minimum(ds,k)
     st=smax(smax(np.abs(f-1.5)-2.6,ds,2),y-940,2)
     return np.minimum(sole,st)
-PARTS=dict(ears=(ears,(57,124,-27),(85,182,20),.8),head=(head,(-90,28,-98),(90,366,112),1.6),hat=(hat,(-78,22,-98),(78,156,148),1.05),shirt=(shirt,(-236,200,-122),(236,596,146),2.0),
+PARTS=dict(ears=(ears,(57,124,-27),(85,182,20),.8),neck=(neck,(-106,178,-98),(106,366,92),2.6),head=(head,(-90,28,-98),(90,366,112),1.6),hat=(hat,(-78,22,-98),(78,156,148),1.05),shirt=(shirt,(-236,200,-122),(236,596,146),2.0),
  arms=(arms,(20,250,-92),(312,656,80),1.8),shorts=(shorts,(-146,520,-108),(146,696,112),2.2),legs=(legs,(14,630,-84),(160,948,110),1.7),flips=(flips,(20,868,-90),(166,960,112),1.4))
 def one(n):
     if n=='shirt':

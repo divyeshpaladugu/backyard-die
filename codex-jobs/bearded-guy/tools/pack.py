@@ -11,6 +11,8 @@ def put(m,b,w):
 def along(b,o=0): h,t=map(np.array,J[b]);u=(t-h)/np.linalg.norm(t-h);return (ax-h[0])*u[0]+(y-h[1])*u[1]+(Z-h[2])*u[2]
 torso={'chest':S(425,375,y),'spine':S(375,425,y)*S(525,475,y),'hips':S(475,525,y)}
 m=vp==1;h=S(258,222,y);c=S(236,276,y);W[m,ix['head']]=h[m]*(1-c)[m];W[m,ix['chest']]=c[m];W[m,ix['neck']]=np.clip(1-h*(1-c)-c,0,1)[m]
+# only the neck bends. The head, beard, ears and hair all turn as one piece.
+rg=np.zeros(nv,int);rg[F.ravel()]=np.repeat(d['rg'],3);hd=(vp==1)&(rg!=4);W[hd]=0;W[hd,ix['head']]=1
 W[vp==2,ix['head']]=1
 m=vp==3;td=loft(P,TOR,2.25,capk=10);sd=chain(Q,[(140,325,-39),(200,424,-42)],[45,48],4);aw=S(-16,16,td-sd)*S(-15,40,along('upperarm'))
 for b,w in torso.items():W[m,ix[b]]=(w*(1-aw))[m]

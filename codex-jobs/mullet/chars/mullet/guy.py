@@ -139,7 +139,7 @@ def shirt(P):
     hem=554-9*(ax/123)**2
     cutarm=(ax-150)*.338+(y-394)*.941
     d=b-2*S(12,10,ax)*(z>0)*S(325,320,y)-1.2*np.exp(-((y-hem+5)/2)**4)
-    d=smax(d,-(b+5),1.5)
+    d=smax(d,-(b+5+18*S(310,280,y)*S(52,68,ax)),1.5)  # nearly flat on top, so a thin shell tears open
     d=smax(d,y-hem,2)
     d=np.where((cutarm>-12)&(ax>110),smax(d,-cap([ax,y,z],(110,304,-40),(170,426,-42),33,35),1.5),d)
     v=np.minimum((48*(293-y)/58-ax)*.8,z+2);d=smax(d,v,2)
@@ -211,7 +211,8 @@ def shorts(P):
     pocket=np.minimum(smax(b-5,bag,3),smax(b-6,flap,2))
     return smin(d,smax(pocket,98-x,3),1.5)
 
-LEG=[(650,41,45,-46,68),(707,39,45,-47,68),(725,37,35,-48,69),
+# The thigh starts just inside the hem. Higher up it came through the shorts in a deep crouch.
+LEG=[(674,11,16,-16,68),(682,33,37,-38,68),(690,38.5,44.5,-46,68),(707,39,45,-47,68),(725,37,35,-48,69),
      (741,35,29,-54,72),(756,35,21,-62,75),(784,39,15,-70,77),
      (800,38,12,-69,77),(825,31,6,-64,78),(852,24,3,-59,80),
      (873,22.5,9,-58,80.5),(897,24,13,-61,80),(929,24,9,-64,80)]

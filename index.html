@@ -386,6 +386,9 @@ function bend(a,c,p,l1,l2){
   w.addScaledVector(d,-w.dot(d));if(w.lengthSq()<1e-8)w.set(0,0,.01);return a.clone().addScaledVector(d,x).addScaledVector(w.normalize(),Math.sqrt(Math.max(0,A*A-x*x)))}
 const span=(B,a,b)=>B.R[a][0].distanceTo(B.R[b][0])*B.z;
 const eul=new THREE.Euler(),about=(B,from,b,x,y,z)=>{const c=B.R[b][0];return B.at[b].copy(from).multiply(new THREE.Matrix4().makeTranslation(c.x,c.y,c.z)).multiply(new THREE.Matrix4().makeRotationFromEuler(eul.set(x,y,z,'YXZ'))).multiply(new THREE.Matrix4().makeTranslation(-c.x,-c.y,-c.z))};
+const WRIST=.85,TWIST=1.5,TURN=15; // how far a wrist bends and a forearm turns, in radians, and the fastest any of it swings in a second
+// Swing one direction toward another, never faster than a real arm.
+const swing=(from,to,most)=>{const g=from.angleTo(to);if(g<=most||g<1e-4)return from.copy(to);const x=from.clone().cross(to);if(x.lengthSq()<1e-8)x.set(from.y,-from.x,.01);return from.applyAxisAngle(x.normalize(),most).normalize()};
 wear=(p,dt)=>{
   const B=p.body;if(!B)return;p.g.updateMatrixWorld(true);const P=p.pose,F=p.face;
   const M=p.g.matrixWorld.clone(),q=p.g.quaternion.clone();M.multiply(new THREE.Matrix4().makeTranslation(P.sx,-P.sink,-F*Math.max(0,P.pitch)*.55));if(p.face<0){M.multiply(new THREE.Matrix4().makeRotationY(Math.PI));q.multiply(flip)}M.scale(new V(B.z,B.z,B.z));
@@ -397,14 +400,28 @@ wear=(p,dt)=>{
   const w=(b,i=0)=>B.R[b][i].clone().applyMatrix4(M),wc=b=>B.R[b][0].clone().applyMatrix4(B.at.chest);
   p.arms.forEach(m=>{const s=m.s*p.face>0?'.L':'.R',side=s==='.L'?1:-1,hand=m.h.getWorldPosition(new V()),el=m.e.getWorldPosition(new V()),sh=wc('upperarm'+s),l1=span(B,'upperarm'+s,'forearm'+s),l2=span(B,'forearm'+s,'hand'+s),[h0,h1]=B.R['hand'+s],hl=h0.distanceTo(h1)*B.z;
     const fd=hand.clone().sub(el).normalize(),n=m.pn.clone().applyQuaternion(p.g.quaternion);if(m.pw>.01)fd.lerp(m.pf.clone().applyQuaternion(p.g.quaternion),m.pw*.85).normalize();n.addScaledVector(fd,-n.dot(fd)).normalize();
-    const wrist=hand.clone().addScaledVector(fd,-hl*.668).addScaledVector(n,-.13*m.pw),over=sh.distanceTo(wrist)-(l1+l2)*.97;
-    if(over>0)sh.addScaledVector(wrist.clone().sub(sh).normalize(),Math.min(.3,over)); // the shoulder leans into a long reach
-    const e=bend(sh,wrist,el,l1,l2),qa=lay(B,'upperarm'+s,sh,e,qc),qf=lay(B,'forearm'+s,e,wrist,qa);
-    // Turn the palm to where it should face, sharing the twist with the forearm.
+    // Fingers, palm and elbow keep their own direction in the chest's space, so nothing flips over from one frame to the next.
+    const inv=qc.clone().invert(),keep=(k,v)=>{const g=v.clone().applyQuaternion(inv);v.copy(m[k]&&dt<.1?swing(m[k],g,TURN*dt):(m[k]=g)).applyQuaternion(qc)},ln=hand.clone().sub(sh).normalize(),el_=el.clone().sub(sh);
+    keep('kf',fd);keep('kn',n);n.addScaledVector(fd,-n.dot(fd)).normalize();el_.addScaledVector(ln,-el_.dot(ln)).normalize();keep('ke',el_);
+    const ur=B.R['upperarm'+s][1].clone().sub(B.R['upperarm'+s][0]).normalize(),mid=new V(side*.7,.12,.7).normalize(),q1=new THREE.Quaternion().setFromUnitVectors(ur,mid),
+      upper=d=>qc.clone().multiply(new THREE.Quaternion().setFromUnitVectors(mid,d.clone().applyQuaternion(inv))).multiply(q1); // by way of out in front, so an arm straight overhead does not spin
+    // Find an elbow and wrist a real arm could make. The elbow swings around the line from shoulder to wrist until the wrist is
+    // nearly straight and the palm needs little twist. What is left over is capped, and the palm gives way before the wrist does.
     const r=h1.clone().sub(h0).normalize(),r0=new V(-side,0,0);r0.addScaledVector(r,-r0.dot(r)).normalize();
-    const qh=new THREE.Quaternion().setFromUnitVectors(r.clone().applyQuaternion(qf),fd).multiply(qf),n0=r0.applyQuaternion(qh),a=Math.atan2(n0.clone().cross(n).dot(fd),n0.dot(n))*m.pw;
-    qh.premultiply(new THREE.Quaternion().setFromAxisAngle(fd,a));
-    const fa=wrist.clone().sub(e).normalize();lay(B,'forearm'+s,e,wrist,new THREE.Quaternion().setFromAxisAngle(fa,a*.55).multiply(qf));
+    const solve=sw=>{const u=fd.clone();let sh_,wr,e,fa,qa,qf,over;
+      for(let i=0;i<6;i++){sh_=sh.clone();wr=hand.clone().addScaledVector(u,-hl*.668).addScaledVector(n,-.13*m.pw);over=sh_.distanceTo(wr)-(l1+l2)*.97;
+        if(over>0)sh_.addScaledVector(wr.clone().sub(sh_).normalize(),Math.min(.3,over)); // the shoulder leans into a long reach
+        const ax=wr.clone().sub(sh_).normalize(),pole=el_.clone().applyAxisAngle(ax,sw*side).add(sh_);e=bend(sh_,wr,pole,l1,l2);fa=wr.clone().sub(e).normalize();
+        const g=fa.angleTo(u);if(g<=WRIST)break;u.copy(fa).applyAxisAngle(fa.clone().cross(fd).normalize(),WRIST)}
+      const e1=e.clone().sub(sh_).normalize(),f=B.R['forearm'+s],dir=q=>q[1].clone().sub(q[0]).normalize();
+      qa=upper(e1);qf=new THREE.Quaternion().setFromUnitVectors(dir(f).applyQuaternion(qa),fa).multiply(qa);
+      const qh=new THREE.Quaternion().setFromUnitVectors(r.clone().applyQuaternion(qf),u).multiply(qf),n0=r0.clone().applyQuaternion(qh),nn=n.clone().addScaledVector(u,-n.dot(u)).normalize(),a=Math.atan2(n0.clone().cross(nn).dot(u),n0.dot(nn))*m.pw;
+      return{sh:sh_,wr,e,fa,qa,qf,qh,u,a,cost:a*a+1.2*fd.angleTo(fa)**2+.35*sw*sw}};
+    let best=null,bs=0;for(let i=-4;i<=4;i++){const t=solve(i*.3);if(!best||t.cost<best.cost){best=t;bs=i*.3}}
+    const near=1-Math.exp(-dt*14);m.sw=(m.sw||0)+(bs*Math.min(1,m.pw*1.5)-(m.sw||0))*near;
+    const A=solve(m.sw),wrist=A.wr,qh=A.qh,tw=m.tw||0,a=clamp(Math.abs(A.a)>2.2&&A.a*tw<0?-A.a:A.a,-TWIST,TWIST);m.tw=tw+clamp((a-tw)*(1-Math.exp(-dt*22)),-TURN*dt,TURN*dt);fd.copy(A.u);
+    lay(B,'upperarm'+s,A.sh,A.e,A.qa);qh.premultiply(new THREE.Quaternion().setFromAxisAngle(fd,m.tw));
+    lay(B,'forearm'+s,A.e,wrist,new THREE.Quaternion().setFromAxisAngle(A.fa,m.tw*.5).multiply(A.qf));
     lay(B,'hand'+s,wrist,wrist.clone().addScaledVector(fd,hl),qh)});
   p.legs.forEach((l,i)=>{const s=(i?1:-1)*p.face>0?'.L':'.R',knee=l.knee.getWorldPosition(new V()),fq=p.g.quaternion.clone().multiply(l.quaternion).multiply(l.knee.quaternion);
     const sole=l.knee.localToWorld(new V(0,-1.27,0)),out=(B.R['foot'+s][0].x*B.z*p.face-l.position.x),up=new V(0,1,0).applyQuaternion(fq),side=new V(1,0,0).applyQuaternion(fq);

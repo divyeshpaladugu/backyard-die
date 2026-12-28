@@ -3,7 +3,7 @@
 # drawing with optical flow, and it is then painted onto the near side and mirrored to the far side.
 import bpy,numpy as np,cv2,json,math,os
 from PIL import Image
-from scipy.ndimage import distance_transform_edt as edt
+from scipy.ndimage import distance_transform_edt as edt,map_coordinates
 V=json.load(open('../views.json'));G=V['ground'];A=os.path.abspath
 bpy.ops.wm.open_mainfile(filepath=A('guy.blend'));sc=bpy.context.scene;o=[q for q in bpy.data.objects if q.type=='MESH'][0]
 t=bpy.data.materials.new('t');t.use_nodes=True;N=t.node_tree;im=N.nodes.new('ShaderNodeTexImage');im.image=bpy.data.images.load(A('tex.png'));e=N.nodes.new('ShaderNodeEmission');N.links.new(im.outputs[0],e.inputs[0]);N.links.new(e.outputs[0],[n for n in N.nodes if n.type=='OUTPUT_MATERIAL'][0].inputs[0]);o.data.materials.clear();o.data.materials.append(t)
@@ -51,4 +51,18 @@ W=np.where(pid==2,0,W);  # a printed pattern would show twice
 W=np.where(pid==3,S(.4,.7,face)*S(92,112,ax)*S(142,130,ax),W);W=np.where(np.isin(pid,(5,)),S(.35,.65,face)*S(80,104,ax),W)
 W=np.where(np.isin(pid,(4,6)),S(.45,.8,face)*S(.25,.6,side)*.9,W);W=np.where(pid==7,0,W)*seen*room
 T=np.array(Image.open('tex.png')).astype('f4');np.savez('angle.npz',W=W.astype('f2'));T=T*(1-W[...,None])+np.clip(col,0,255)*W[...,None]
+# the neck is covered by the beard in every picture, so its top would be painted beard red. Give it the skin just below.
+import guy
+from even import split_hair
+S_=S;ng=(pid==1)&(d['region']==4);skin=np.median(T[ng&(Y>288)&(Y<312)&(ax<30)&(front>.3)],0);q=(ng*S(292,272,Y)*S(-34,-14,Z))[...,None];shade=.72+.28*S(225,285,Y)[...,None];T=T*(1-q)+skin*shade*q
+# hair at the back of the neck takes its colour from hair only
+i=np.where((pid==1)&(d['region']==0)&(Y>140)&(Z<6));Q=np.stack([X[i],Y[i],Z[i]]).astype('f4');gap=guy.skull(Q)-guy.hair(Q);C=0;K=0
+for v,sx,fw in(('back',V['cx_back']-X[i],np.clip(-front[i]+.1,0,1)),('side',V['z0_side']-Z[i],np.clip(side[i]+.1,0,1)*.8)):
+    raw,L=lab(v);hm=(split_hair(raw,L)==11)&(np.array(Image.open(v+'.png'))[...,3]>250);hm=cv2.erode(hm.astype(np.uint8),np.ones((5,5)))
+    r=(even(raw,L,lab).astype('f4')+1)/(raw.astype('f4')+1);H=np.array(Image.open(f'../views/hi/{v}.png'))[...,:3] if hi!=1 else raw;H=np.clip(H*cv2.resize(r,H.shape[1::-1]),0,255)
+    jx=edt(~(cv2.resize(hm,H.shape[1::-1],interpolation=cv2.INTER_NEAREST)>0),return_distances=False,return_indices=True);H=H[jx[0],jx[1]]
+    c=np.stack([map_coordinates(H[...,j],[(Y[i]+.5)*hi-.5,(sx+.5)*hi-.5],order=1,mode='nearest') for j in range(3)],1);w_=(fw**3+1e-5)[:,None];C=C+c*w_;K=K+w_
+q=(S(0,2.5,gap)*S(140,165,Y[i])*S(6,-4,Z[i]))[:,None];T[i]=T[i]*(1-q)+C/K*q
+# the sleeve's shadow leaves a dark hole on the arm just below the cuff
+cut=(ax-178)*.545+(Y-400)*.838;near=(pid==4)*S(75,50,cut);sk=np.median(T[(pid==4)&(cut>10)&(cut<60)],0);dark=S(.93,.78,T.mean(2)/sk.mean());q=(near*np.clip(cv2.GaussianBlur((dark*(pid==4)).astype('f4'),(0,0),3)*2.2,0,1))[...,None];T=T*(1-q)+sk*q
 T=np.clip(T,0,255).astype(np.uint8);ix=edt(pid==0,return_distances=False,return_indices=True);Image.fromarray(T[ix[0],ix[1]]).save('tex.png')

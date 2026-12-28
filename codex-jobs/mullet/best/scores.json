@@ -1,16 +1,16 @@
 {
  "front": {
-  "body_outline": 0.966,
+  "body_outline": 0.967,
   "body_colour_off": 9.9,
   "body_detail": 0.737,
   "head_outline": 0.965,
   "head_colour_off": 11.1,
-  "head_detail": 0.67
+  "head_detail": 0.671
  },
  "three": {
   "body_outline": 0.928,
   "body_colour_off": 13.8,
-  "body_detail": 0.478,
+  "body_detail": 0.477,
   "head_outline": 0.955,
   "head_colour_off": 16.1,
   "head_detail": 0.357
@@ -20,8 +20,8 @@
   "body_colour_off": 13.8,
   "body_detail": 0.596,
   "head_outline": 0.963,
-  "head_colour_off": 10.4,
-  "head_detail": 0.627
+  "head_colour_off": 10.3,
+  "head_detail": 0.628
  },
  "back": {
   "body_outline": 0.962,

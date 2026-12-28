@@ -90,7 +90,7 @@ namespace CupBooms
             if (meshes != null) return;
             meshes = Read(Meshes.bytes); looks = new Dictionary<string, Material>();
             //    name       kind  map     color      shine  gloss      glow       blend (source, target)  writes depth
-            Look("puff",     0, null,    "#ffffff",   0, "#000000", "#4a4640");
+            Look("puff",     0, null,    "#ffffff",   0, "#000000", "#4a4640", 5, 10, true, .62f);
             Look("drop",     0, null,    "#ffffff",  90, "#99a6aa", "#255a70", gloss2: true);
             Look("wet",      0, null,    "#a9d3dd",   0, "#000000", "#000000", 5, 10, false, .6f);
             Look("juice",    0, null,    "#d8483c",   0, "#000000", "#000000", 5, 10, false, .6f);
@@ -100,9 +100,9 @@ namespace CupBooms
             Look("painted",  0, null,    "#ffffff",   0, "#000000", "#000000");
             Look("leaf",     0, null,    "#ffffff",   0, "#000000", "#000000");
             Look("melon",    0, Melon,   "#ffffff",  46, "#3d463a", "#000000", gloss2: true);
-            Look("bit",      0, null,    "#ffffff",  18, "#2a1a1a", "#5e1a16", gloss2: true);
+            Look("bit",      0, null,    "#ffffff",  60, "#7a5a5a", "#5e1a16", gloss2: true);
             Look("seed",     0, null,    "#1f130e",  70, "#777066", "#000000", gloss2: true);
-            Look("dice",     0, Dice,    "#ffffff",  70, "#3a3833", "#45413a", gloss2: true);
+            Look("dice",     0, Dice,    "#ffffff",  70, "#1e1d1a", "#45413a", gloss2: true);
             Look("vinyl",    6, null,    "#ffffff",  95, "#8a7a7c", "#40121f", gloss2: true);
             Look("wind",     0, Swirl,   "#ffffff",   0, "#000000", "#4a4132", 5, 10, false);
             Look("bright",   1, null,    "#ffffff",   0, "#000000", "#000000");

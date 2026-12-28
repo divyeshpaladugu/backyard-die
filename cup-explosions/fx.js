@@ -48,7 +48,7 @@ const kit={};const once=(k,f)=>kit[k]||(kit[k]=f());
 
 /* ---------- 1. Cannonball: the one everybody starts with ---------- */
 const wetBag=()=>once('wet',()=>bag(new THREE.CircleGeometry(1,14).rotateX(-PI/2),lam('#a9d3dd',{transparent:true,opacity:.6,depthWrite:false}),70,{shadow:false}));
-const dropBag=()=>once('drop',()=>bag(lumpy(ball(1,8),(x,y,z)=>1+.1*Math.sin(x*4+y*3)+(y>0?-.18*y*y:0)),new THREE.MeshPhongMaterial({emissive:col('#255a70'),shininess:90,specular:0x99a6aa}),520,{tint:true}));
+const dropBag=()=>once('drop',()=>bag(lumpy(ball(1,8),(x,y,z)=>1+.1*Math.sin(x*4+y*3)+(y>0?-.18*y*y:0)),new THREE.MeshPhongMaterial({emissive:col('#255a70'),shininess:90,specular:0x99a6aa}),760,{tint:true}));
 const WATER=['#ffffff','#c4ecf7','#93d8ee','#6fc3e2'].map(col);
 const splat=(wet,b,on)=>{b.gone=true;if(on)wet.add({p:[b.p[0],T+.012+R(.01),b.p[2]],s:R(.12,.3),g:0,bounce:null,life:R(.7,1.1),out:.6,in:.07,rot:[0,R(TAU),0],held:true})};
 const flow=()=>once('flow',()=>{const t=tex(256,256,(x,w,h)=>{x.fillStyle='#86d0ea';x.fillRect(0,0,w,h);x.lineCap='round';for(let k=0;k<120;k++){const a=(k*83.7)%w,y=(k*47.9)%h,l=50+(k*37)%130;x.strokeStyle=['#ffffff','#b9e8f6','#5fb6d8','#d9f4fb'][k%4];x.lineWidth=1.5+(k*5)%7;for(const o of[-w,0,w])for(const e of[-h,0,h]){x.beginPath();x.moveTo(a+o,y+e);x.lineTo(a+o+4,y+l+e);x.stroke()}}});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t});
@@ -57,12 +57,12 @@ function cannonball(c,i,z){
   const jet=once('jet',()=>obj(new THREE.CylinderGeometry(1,1,1,RN,HN,true),new THREE.MeshPhongMaterial({shininess:80,specular:0x6d7b80,map:flow(),emissive:col('#24586c'),transparent:true,opacity:.9,side:THREE.DoubleSide})));
   const base=jet.geometry.base||(jet.geometry.base=Float32Array.from(jet.geometry.attributes.position.array));hop(i,1,.35);
   // the crown: a ring of fat drops thrown out sideways, then the mushroom off the top of the column
-  for(let k=0;k<34;k++){const a=k/34*TAU+R(.15);drop.add({p:[c.x+Math.cos(a)*.25,TOP,c.z+Math.sin(a)*.25],v:out(a,R(5,8.5)*z,R(8,13)*z),s:R(.06,.13)*z,size:.05,along:.11,c:pick(WATER),life:1.6,hit:(b,on)=>splat(wet,b,on)})}
-  for(let k=0;k<44;k++){const a=R(TAU),e=Math.sqrt(R());drop.add({p:[c.x+Math.cos(a)*e*.5*z,TOP,c.z+Math.sin(a)*e*.5*z],v:out(a,e*R(1,5)*z,R(18,21.5)*z),s:R(.09,.2)*z,size:.05,along:.045,c:WATER[R()<.5?0:R()<.5?1:2],life:R(.8,1.3),out:.5,in:.16,hit:(b,on)=>splat(wet,b,on)})}
+  for(let k=0;k<34;k++){const a=k/34*TAU+R(.15);drop.add({p:[c.x+Math.cos(a)*.25,TOP,c.z+Math.sin(a)*.25],v:out(a,R(5,8.5)*z,R(8,13)*z),s:R(.04,.085)*z,size:.05,along:.12,c:pick(WATER),life:1.6,hit:(b,on)=>splat(wet,b,on)})}
+  for(let k=0;k<90;k++){const a=R(TAU),e=Math.sqrt(R());drop.add({p:[c.x+Math.cos(a)*e*.5*z,TOP,c.z+Math.sin(a)*e*.5*z],v:out(a,e*R(1,5)*z,R(18,21.5)*z),s:R(.04,.11)*z,size:.05,along:.06,c:WATER[R()<.5?0:R()<.5?1:2],life:R(.8,1.3),out:.5,in:.16,hit:(b,on)=>splat(wet,b,on)})}
   // fine spray hanging around the top
   for(let k=0;k<150;k++){const a=R(TAU);drop.add({p:[c.x,TOP+.5,c.z],v:out(a,R(1,8)*z,R(14,23)*z),drag:.5,g:.8,s:R(.022,.05)*z,size:.03,along:.12,c:WATER[R()<.6?0:1],wait:R(.1),life:R(.8,1.4),out:.4,hit:b=>{b.gone=true}})}
   // foam that rides on the top of the column and boils over its edge
-  const foam=Array.from({length:46},(_,k)=>{const b={p:[c.x,TOP,c.z],v:[0,0,0],held:true,s:R(.13,.27)*z,c:WATER[k%5<3?0:1],life:.98,in:.12,out:.3,wait:0};drop.add(b);return{b,a:k*2.4,e:Math.sqrt((k+.5)/46),w:R(TAU)}});
+  const foam=Array.from({length:110},(_,k)=>{const b={p:[c.x,TOP,c.z],v:[0,0,0],held:true,s:R(.07,.16)*z,c:WATER[k%5<3?0:1],life:.98,in:.12,out:.3,wait:0};drop.add(b);return{b,a:k*2.4,e:Math.sqrt((k+.5)/110),w:R(TAU)}});
   let shed=0;
   return t=>{const up=ease(0,.2,t),fall=ease(.5,1.02,t),H=6.3*z*up*(1-fall),top=TOP+H;jet.visible=H>.15;
     if(jet.visible){const q=jet.geometry.attributes.position,A=q.array;for(let k=0;k<q.count;k++){const x=base[k*3],y=1-(.5-base[k*3+1])**1.8,w=base[k*3+2],a=Math.atan2(w,x);
@@ -73,8 +73,8 @@ function cannonball(c,i,z){
       const N=jet.geometry.attributes.normal;for(let j=0;j<=HN;j++){const l=j*(RN+1),m=l+RN;D.set(N.getX(l)+N.getX(m),N.getY(l)+N.getY(m),N.getZ(l)+N.getZ(m)).normalize();N.setXYZ(l,D.x,D.y,D.z);N.setXYZ(m,D.x,D.y,D.z)}for(let k=0;k<=RN;k++)N.setXYZ(k,0,1,0);
       jet.position.set(c.x,TOP,c.z)}
     for(const f of foam){const w=.8*z*f.e*(1-.35*fall),q=.5+.5*Math.sin(t*9+f.w);f.b.p[0]=c.x+Math.cos(f.a+t)*w+Math.sin(4+t*5)*.07;f.b.p[1]=Math.max(TOP,top-(.08+.6*f.e**3)*z+.16*q*z);f.b.p[2]=c.z+Math.sin(f.a+t)*w}
-    while(shed<Math.min(t,.72)*290){shed++;const a=R(TAU),e=shed/290;drop.add({p:[c.x+Math.cos(a)*.3*z,mix(TOP+.3,top,Math.sqrt(R())),c.z+Math.sin(a)*.3*z],v:out(a,R(1.2,7)*z,R(-1,8)*(1-e*.6)*z),s:R(.04,.13)*z,size:.05,along:.09,c:pick(WATER),life:1.5,hit:(b,on)=>splat(wet,b,on)})}
-    if(t>.98&&!jet.thud){jet.thud=1;for(let k=0;k<26;k++){const a=R(TAU);drop.add({p:[c.x,TOP,c.z],v:out(a,R(2,6)*z,R(3,8)*z),s:R(.05,.11)*z,size:.05,along:.09,c:pick(WATER),life:1.2,hit:(b,on)=>splat(wet,b,on)})}}if(t<.5)jet.thud=0}}
+    while(shed<Math.min(t,.72)*420){shed++;const a=R(TAU),e=shed/420;drop.add({p:[c.x+Math.cos(a)*.3*z,mix(TOP+.3,top,Math.sqrt(R())),c.z+Math.sin(a)*.3*z],v:out(a,R(1.2,7)*z,R(-1,8)*(1-e*.6)*z),s:R(.025,.075)*z,size:.05,along:.11,c:pick(WATER),life:1.5,hit:(b,on)=>splat(wet,b,on)})}
+    if(t>.98&&!jet.thud){jet.thud=1;for(let k=0;k<44;k++){const a=R(TAU);drop.add({p:[c.x,TOP,c.z],v:out(a,R(2,6)*z,R(3,8)*z),s:R(.03,.07)*z,size:.05,along:.11,c:pick(WATER),life:1.2,hit:(b,on)=>splat(wet,b,on)})}}if(t<.5)jet.thud=0}}
 
 /* ---------- 2. Game Day: paper and streamers in the player's two colors ---------- */
 function gameDay(c,i,z,o){
@@ -92,7 +92,7 @@ function gameDay(c,i,z,o){
     // drawn here because each piece is stretched by hand
     let n=0;for(const b of rib.a){D.set(...b.v);const L=D.length();if(L>1e-4)Q.setFromUnitVectors(UP,D.divideScalar(L));rib.m.setMatrixAt(n,M.compose(P.set(...b.p),Q,S.set(b.seg[0]*b.k+.0001,b.seg[1]*b.k+.0001,b.seg[2])));rib.m.setColorAt(n,b.c);n++}
     rib.m.count=n;rib.m.visible=n>0&&t<2.35;rib.m.instanceMatrix.needsUpdate=true;rib.m.instanceColor.needsUpdate=true;rib.own=true}}
-const puffs=()=>once('puff',()=>bag(cloud(),lam('#ffffff',{emissive:col('#4a4640')}),90,{tint:true}));
+const puffs=()=>once('puff',()=>bag(cloud(),lam('#ffffff',{emissive:col('#4a4640'),transparent:true,opacity:.62}),90,{tint:true}));
 
 /* ---------- 3. Watermelon ---------- */
 // One picture for the whole fruit: skin on the left half, flesh on the right.
@@ -123,35 +123,38 @@ function wedge(n){const w=TAU/n,skin=half(lumpy(new THREE.SphereGeometry(1,14,26
 const vine=()=>new THREE.CatmullRomCurve3([[0,0,0],[.02,.14,.01],[.1,.25,.03],[.24,.27,.02],[.3,.18,-.06],[.23,.1,-.1],[.17,.17,-.05]].map(p=>new V(...p)));
 function watermelon(c,i,z){
   const whole=once('melon',()=>{const g=obj(half(lumpy(new THREE.SphereGeometry(1,80,48),ribs),0),melonSkin()),t=new THREE.Mesh(merge([[new THREE.TubeGeometry(vine(),30,.032,8),'#6f7d35',0,.92],[cyl(.045,.1,.09,10),'#8b9345',0,.96]]),paint());g.add(t);t.castShadow=true;return g}),
-    chunk=once('chunk',()=>bag(wedge(7),melonSkin(),12)),bit=once('bit',()=>bag(lumpy(new THREE.IcosahedronGeometry(1,2),(x,y,z)=>(1+.2*Math.sin(x*2.1+1)+.16*Math.sin(y*2.7+z)+.07*Math.sin(z*7+x*5))*(y>.3?.8:1)),new THREE.MeshPhongMaterial({emissive:col('#5e1a16'),shininess:18,specular:0x2a1a1a}),170,{tint:true})),seedB=once('seed',()=>bag(ball(1,10).scale(.62,1.1,.36),new THREE.MeshPhongMaterial({color:col('#1f130e'),shininess:70,specular:0x777066}),60)),wet=once('juice',()=>bag(new THREE.CircleGeometry(1,12).rotateX(-PI/2),lam('#d8483c',{transparent:true,opacity:.6,depthWrite:false}),50,{shadow:false}));
+    chunk=once('chunk',()=>bag(wedge(7),melonSkin(),12)),bit=once('bit',()=>bag(lumpy(new THREE.IcosahedronGeometry(1,1),(x,y,z)=>(1+.3*Math.sin(x*2.9+1)+.26*Math.sin(y*3.7+z*2)+.16*Math.sin(z*6+x*5))*(y>.3?.62:1)),new THREE.MeshPhongMaterial({emissive:col('#5e1a16'),shininess:60,specular:0x7a5a5a}),420,{tint:true})),seedB=once('seed',()=>bag(ball(1,10).scale(.62,1.1,.36),new THREE.MeshPhongMaterial({color:col('#1f130e'),shininess:70,specular:0x777066}),60)),wet=once('juice',()=>bag(new THREE.CircleGeometry(1,12).rotateX(-PI/2),lam('#d8483c',{transparent:true,opacity:.6,depthWrite:false}),50,{shadow:false}));
   hop(i,.8,.6);const big=1.25*z,POP=.62;let popped=false;
   return t=>{whole.visible=t<POP;whole.children[0].visible=true;
     if(t<POP){const q=clamp(t/.4),k=q<1?1+2.1*(q-1)**3+1.1*(q-1)**2:1,sh=ease(.36,POP,t),s=Math.max(.05,big*k*(1+.12*sh));whole.scale.set(s*1.0,s*(1.06+.13*Math.sin(t*34)*(1-sh)+.02),s);whole.position.set(c.x+Math.sin(t*95)*.07*sh,TOP+s*.92,c.z+Math.cos(t*83)*.06*sh);whole.rotation.set(0,.6+t*1.2,Math.sin(t*50)*.07*sh);return}
     if(popped)return;popped=true;hop(i,1.1,.6);const y=TOP+big;
     for(let k=0;k<7;k++){const a=(k+.5)/7*TAU+.6;chunk.add({p:[c.x+Math.cos(a)*.3,y,c.z+Math.sin(a)*.3],v:out(a,R(4,7)*z,R(9,15)*z),rot:[0,-a+PI,0],spin:[R(-9,9),R(-6,6),R(-9,9)],s:big*.8,size:.3*z,life:R(1.45,1.7),bounce:.4,in:.001})}
     const J=['#ff5a4e','#ff8a7c','#f8463d'].map(col);
-    for(let k=0;k<150;k++){const a=R(TAU),e=R(-.3,1);bit.add({p:[c.x,y,c.z],v:out(a,Math.sqrt(1-e*e)*R(5,13)*z,(e*R(6,13)+5)*z),spin:[R(9),R(9),R(9)],s:R(.05,.2)*z*(R()<.2?1.5:1),size:.05,c:pick(J),life:R(1,1.6),in:.001,hit:(b,on)=>{b.gone=true;if(on)wet.add({p:[b.p[0],T+.012+R(.01),b.p[2]],s:R(.08,.22),held:true,rot:[0,R(TAU),0],life:R(.6,1),out:.5})}})}
+    for(let k=0;k<330;k++){const a=R(TAU),e=R(-.3,1);bit.add({p:[c.x,y,c.z],v:out(a,Math.sqrt(1-e*e)*R(5,13)*z,(e*R(6,13)+5)*z),spin:[R(9),R(9),R(9)],s:R(.025,.095)*z*(R()<.14?1.7:1),size:.05,c:pick(J),life:R(1,1.6),in:.001,hit:(b,on)=>{b.gone=true;if(on)wet.add({p:[b.p[0],T+.012+R(.01),b.p[2]],s:R(.08,.22),held:true,rot:[0,R(TAU),0],life:R(.6,1),out:.5})}})}
     for(let k=0;k<50;k++){const a=R(TAU);seedB.add({p:[c.x,y,c.z],v:out(a,R(3,12)*z,R(3,15)*z),s:.085*z,spin:[R(-12,12),R(-12,12),0],size:.05,life:1.5,bounce:.5,in:.001})}}}
 
 /* ---------- 4. Roman Candle ---------- */
 function romanCandle(c,i,z){
-  const star=once('star',()=>bag(new THREE.OctahedronGeometry(1,0),lit({transparent:true}),900,{tint:true,shadow:false})),puff=puffs(),shell=once('shell',()=>bag(ball(1,10),lit(),8,{tint:true,shadow:false}));hop(i,.5);
-  const K=['#ff2e2e','#ffffff','#2f7bff','#ffc21a','#ff2e2e'],gray=col('#e9e3da');
+  const N=night(),star=once('star',()=>bag(new THREE.OctahedronGeometry(1,0),lit({transparent:true}),900,{tint:true,shadow:false})),puff=puffs(),shell=once('shell',()=>bag(ball(1,10),lit({transparent:true}),8,{tint:true,shadow:false}));hop(i,.5);
+  star.m.renderOrder=shell.m.renderOrder=62;
+  const K=['#ff3b30','#fff6e0','#3d8bff','#ffc21a','#ff4fa0'],TIP=col('#fff3cf'),gray=col('#cfc8c0');
   const shots=K.map((k,n)=>({k:col(k),t0:.02+n*.2,up:.42,at:[c.x+[-1.7,1.5,-.4,-2.3,1.9][n]*z*.95,TOP+[5.2,6.4,7.4,6.8,4.9][n]*z*.86,c.z+R(-1,1)*z],n}));
-  let last=0;
-  return(t,dt)=>{shell.a.length=0;for(const s of shots){const q=(t-s.t0)/s.up;if(q<0)continue;if(!s.go){s.go=1;hop(i,.7);for(let k=0;k<4;k++)puff.add({p:[c.x,TOP+.1,c.z],v:out(R(TAU),R(.5,2),R(2,5)),g:0,drag:4,s:R(.14,.26)*z,life:R(.4,.7),out:.4,bounce:null,c:gray})}
-      if(q<1){const e=1-(1-q)**2,p=[mix(c.x,s.at[0],e),mix(TOP,s.at[1],e),mix(c.z,s.at[2],e)];shell.add({p,s:.2*z,c:s.k,t:1,life:9,held:true});
-        for(let k=0;k<6;k++)star.add({p:p.map(x=>x+R(-.06,.06)),v:[R(-1.6,1.6),R(-4,0),R(-1.6,1.6)],g:.35,thin:.6,along:.2,s:R(.03,.075)*z,c:R()<.5?s.k:col('#ffd873'),life:R(.18,.42),out:.2,bounce:null})}
-      else if(!s.boom){s.boom=1;for(let k=0;k<120;k++){const y=1-2*(k+.5)/120,a=k*2.39996,r=Math.sqrt(1-y*y),v=(k%3?1:.5)*13*z;star.add({p:[...s.at],v:[Math.cos(a)*r*v,y*v,Math.sin(a)*r*v],drag:3.1,g:.2,s:(k%3?.085:.07)*z,thin:.5,long:1.6,along:.42,c:k%3?s.k:col(K[(s.n+3)%5]),life:R(.75,1.05),out:.5,in:.01,bounce:null})}
-        for(let k=0;k<44;k++){const a=R(TAU),e=R(-1,1),d=R(1.6,3.4)*z,q=Math.sqrt(1-e*e);star.add({p:[s.at[0]+Math.cos(a)*q*d,s.at[1]+e*d-.5,s.at[2]+Math.sin(a)*q*d],v:[R(-1,1),R(-2,.5),R(-1,1)],g:.12,s:R(.05,.1)*z,rot:[0,0,R(TAU)],spin:[0,0,R(-20,20)],c:k%2?col('#fff6d0'):s.k,wait:R(.34,.75),life:R(.1,.2),in:.03,out:.08,bounce:null})}
-        for(let k=0;k<5;k++)puff.add({p:s.at.map(x=>x+R(-.4,.4)),v:[R(-1,1),R(-.5,.5),R(-1,1)],g:-.01,drag:2,s:R(.2,.42)*z,life:R(.5,.8),out:.5,bounce:null,c:gray})}}}}
+  const f=t=>{const k=ease(0,.3,t)*(1-ease(1.75,2.3,t));N.dark.visible=k>.001;N.dark.material.uniforms.k.value=k*.62;
+    shell.a.length=0;for(const s of shots){const q=(t-s.t0)/s.up;if(q<0)continue;if(!s.go){s.go=1;hop(i,.7);for(let k=0;k<3;k++)puff.add({p:[c.x,TOP+.1,c.z],v:out(R(TAU),R(.5,2),R(2,5)),g:0,drag:4,s:R(.12,.22)*z,life:R(.4,.7),out:.4,bounce:null,c:gray})}
+      if(q<1){const e=1-(1-q)**2,p=[mix(c.x,s.at[0],e),mix(TOP,s.at[1],e),mix(c.z,s.at[2],e)];shell.add({p,s:.12*z,c:TIP,t:1,life:9,held:true});
+        for(let k=0;k<7;k++)star.add({p:p.map(x=>x+R(-.05,.05)),v:[R(-1.3,1.3),R(-5,-1),R(-1.3,1.3)],g:.35,thin:.5,along:.22,s:R(.025,.055)*z,c:R()<.5?s.k:TIP,life:R(.2,.46),out:.25,bounce:null})}
+      else if(!s.boom){s.boom=1;shell.add({p:[...s.at],s:.55*z,c:TIP,t:1,life:9,held:true}); // one white flash, then the flower opens
+        for(let k=0;k<130;k++){const y=1-2*(k+.5)/130,a=k*2.39996,r=Math.sqrt(1-y*y),v=(k%4?R(.92,1.05):.5)*13.5*z;star.add({p:[...s.at],v:[Math.cos(a)*r*v,y*v,Math.sin(a)*r*v],drag:3,g:.3,s:(k%4?.055:.05)*z,thin:.42,long:2,along:.95,c:k%4?s.k:TIP,life:R(.7,1.1),out:.55,in:.01,bounce:null})}
+        for(let k=0;k<34;k++){const a=R(TAU),e=R(-1,1),d=R(1.8,3.7)*z,q=Math.sqrt(1-e*e);star.add({p:[s.at[0]+Math.cos(a)*q*d,s.at[1]+e*d-.5,s.at[2]+Math.sin(a)*q*d],v:[R(-1,1),R(-2,.5),R(-1,1)],g:.12,s:R(.04,.085)*z,rot:[0,0,R(TAU)],spin:[0,0,R(-20,20)],c:k%2?TIP:s.k,wait:R(.4,.85),life:R(.1,.2),in:.03,out:.08,bounce:null})}}}
+    glowOn(N,star,z*.8,.42);{const A=N.bulbs.geometry.attributes.color;N.bulbs.visible=k>.02;for(let j=0;j<A.count;j++)A.setXYZ(j,k*.5,k*.42,k*.28);A.needsUpdate=true}};
+  f.end=()=>{star.m.renderOrder=shell.m.renderOrder=0};return f}
 
 /* ---------- 5. Dice Storm ---------- */
 const diceMap=()=>once('dmap',()=>tex(768,512,x=>{x.scale(2,2);((x)=>{const q=.27,F=[[[0,0]],[[-q,-q],[q,q]],[[-q,-q],[0,0],[q,q]],[[-q,-q],[q,q],[-q,q],[q,-q]],[[-q,-q],[q,q],[-q,q],[q,-q],[0,0]],[[-q,-q],[q,q],[-q,q],[q,-q],[-q,0],[q,0]]];
   F.forEach((f,i)=>{const X=i%3*128,Y=(i/3|0)*128;x.fillStyle='#fffaf0';x.fillRect(X,Y,128,128);for(const[u,w]of f){const k=f.length===1?17:12.5,a=X+64+u*118,b=Y+64+w*118,D=(r,c,dy=0)=>{x.fillStyle=c;x.beginPath();x.arc(a,b+dy,r,0,7);x.fill()};D(k+2,'#cfc6b4');D(k,'#120b08');D(k-2.5,'#33241c',2)}})})(x)}));
 function diceStorm(c,i,z){
   const B=once('dice',()=>{const N=4,g=new THREE.BoxGeometry(1,1,1,N,N,N),u=g.attributes.uv,p=g.attributes.position,n=g.attributes.normal,m=(N+1)**2,rr=.17,q=new V(),b=new V();
-    for(let i=0;i<p.count;i++){const f=i/m|0;u.setXY(i,(u.getX(i)+f%3)/3,(u.getY(i)+(f/3|0?0:1))/2);q.set(p.getX(i),p.getY(i),p.getZ(i));b.copy(q).clampScalar(rr-.5,.5-rr);q.sub(b).normalize();n.setXYZ(i,q.x,q.y,q.z);b.addScaledVector(q,rr);p.setXYZ(i,b.x,b.y,b.z)}return bag(g,new THREE.MeshPhongMaterial({map:diceMap(),emissive:col('#45413a'),shininess:70,specular:0x3a3833}),190,{tint:true})});
+    for(let i=0;i<p.count;i++){const f=i/m|0;u.setXY(i,(u.getX(i)+f%3)/3,(u.getY(i)+(f/3|0?0:1))/2);q.set(p.getX(i),p.getY(i),p.getZ(i));b.copy(q).clampScalar(rr-.5,.5-rr);q.sub(b).normalize();n.setXYZ(i,q.x,q.y,q.z);b.addScaledVector(q,rr);p.setXYZ(i,b.x,b.y,b.z)}return bag(g,new THREE.MeshPhongMaterial({map:diceMap(),emissive:col('#45413a'),shininess:70,specular:0x1e1d1a}),190,{tint:true})});
   const W=[col('#ffffff'),col('#ffffff'),col('#ffffff'),col('#ff5a48')];
   for(let k=0;k<170;k++){const w=k/170*.95,a=k*2.4+R(.5),e=Math.sqrt(R());B.add({p:[c.x,TOP,c.z],v:out(a,(1+e*5.2)*z,R(14,21)*z*(1-w*.12)),spin:[R(-16,16),R(-16,16),R(-16,16)],s:(k%23===0?.62:R(.24,.36))*z,size:.14*z,wait:w,life:2.45-w,out:.22,bounce:.46,c:pick(W)})}
   let n=0;return t=>{if(t<.95&&t*11>n){n++;hop(i,.55)}}}
@@ -195,7 +198,7 @@ function flamingo(c,i,z){
 
 /* ---------- 7. Twister ---------- */
 function twister(c,i,z){
-  const swirl=once('swirl',()=>{const t=tex(1024,1024,(x,w,h)=>{x.clearRect(0,0,w,h);for(let k=0;k<210;k++){const y=(k*245.3)%h,a=(k*389.7)%w,l=200+(k*211)%620,c=['#fff7e6','#d8c7a4','#b79f78','#efe2c6','#a08a66','#fffdf5'][k%6];x.strokeStyle=c;x.lineCap='round';x.lineWidth=k%3?3+(k*7)%13:18+(k*5)%26;x.globalAlpha=k%3?.95:.55;for(const o of[-w,0,w])for(const e of[-h,0,h]){x.beginPath();x.moveTo(a+o,y+e);x.quadraticCurveTo(a+l*.5+o,y+e-10,a+l+o,y+e-l*.16);x.stroke()}}});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t});
+  const swirl=once('swirl',()=>{const t=tex(1024,1024,(x,w,h)=>{x.fillStyle='rgba(196,172,130,.5)';x.fillRect(0,0,w,h);x.lineCap='round';for(let k=0;k<340;k++){const y=(k*245.3)%h,a=(k*389.7)%w,l=w*(.35+(k*211%600)/1000),c=['#f6ead0','#c9b186','#9d8258','#e6d5ae','#8a714c','#fff8e6'][k%6];x.strokeStyle=c;for(const[g,o]of k%4?[[1,.5],[2.6,.16]]:[[9,.1],[16,.08],[24,.06]]){x.lineWidth=(1.5+(k*7)%6)*g;x.globalAlpha=o;for(const o of[-w,0,w])for(const e of[-h,0,h]){x.beginPath();x.moveTo(a+o,y+e);x.bezierCurveTo(a+l*.3+o,y+e-9,a+l*.7+o,y+e+7,a+l+o,y+e-4);x.stroke()}}}});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t});
   const HN=44,mk=(k,op)=>once('tw'+k,()=>{const o=obj(new THREE.CylinderGeometry(1,1,1,44,HN,true),new THREE.MeshLambertMaterial({map:swirl.clone(),transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false,emissive:col('#4a4132')}),k===0);o.material.map.needsUpdate=true;o.base=Float32Array.from(o.geometry.attributes.position.array);return o});
   const L=[mk(0,1),mk(1,.8)],leaf=once('leafb',()=>bag((()=>{const sh=new THREE.Shape();sh.moveTo(0,-1.1);sh.bezierCurveTo(.75,-.6,.7,.4,0,1.2);sh.bezierCurveTo(-.7,.4,-.75,-.6,0,-1.1);const g=new THREE.ShapeGeometry(sh,8),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.abs(p.getX(i))*.55+p.getY(i)**2*.12);const j=merge([[g,'#fff'],[cyl(.035,.05,2.5,5),'#d9d2a0',0,-.15,.02]]);j.computeVertexNormals();return j})(),new THREE.MeshLambertMaterial({side:THREE.DoubleSide,vertexColors:true}),110,{tint:true})),dust=puffs();
   const soleShape=g=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i);p.setX(i,p.getX(i)*(1-.2*Math.exp(-((z+.12)**2)/.05)));p.setY(i,p.getY(i)+.06*z*z)}g.computeVertexNormals();return g};
@@ -220,10 +223,11 @@ function twister(c,i,z){
     for(const u of things){const q=Math.max(0,t-.18),h=clamp(u.h*ease(0,.75,q)+.05*Math.sin(t*5+u.a)),b=bend(h,t),a=u.a+q*7.2,r=rad(h)+.62*z+gone*3.2;u.o.visible=t>.18&&t<2.5;u.o.position.set(c.x+b[0]+Math.cos(a)*r*ease(0,.4,q),TOP+h*HH+lift*.3,c.z+b[1]+Math.sin(a)*r*ease(0,.4,q));u.o.rotation.set(q*3+u.a,a*1.3,q*2.2);u.o.scale.setScalar(u.s*z*ease(0,.3,q)*(1-ease(2.05,2.45,t))+.001)}
     while(n<t*30&&t<1.7){n++;const a=R(TAU);dust.add({p:[c.x+Math.cos(a)*.3,TOP+.05,c.z+Math.sin(a)*.3],v:[-Math.sin(a)*5,R(.5,2.5),Math.cos(a)*5],g:0,drag:3,s:R(.1,.26)*z,life:R(.35,.6),out:.35,bounce:null,c:col('#dcc9a4')})}}}
 
-/* ---------- 8. Lights Out: the whole yard goes dark and every light turns to the cup ---------- */
-function lightsOut(c,i,z){
-  const N=once('night',()=>{const mul={transparent:true,depthTest:false,depthWrite:false,toneMapped:false};
-    const dark=obj(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({...mul,uniforms:{k:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform float k;void main(){gl_FragColor=vec4(mix(vec3(1.),vec3(.13,.19,.42),k),1.);}',blending:THREE.CustomBlending,blendSrc:THREE.ZeroFactor,blendDst:THREE.SrcColorFactor}),false);dark.renderOrder=50;
+// The dark sheet, the lamps and the glow that Lights Out and Roman Candle share are made in night() below.
+// The dots shrink with the splash, so the near cups do not burn out to white.
+const glowOn=(N,bag,z,much,gold)=>{N.spk.material.size=z;const P=N.spk.geometry.attributes.position,A=N.spk.geometry.attributes.color;let m=0;for(const b of bag.a){if(m>=P.count)break;if(b.wait>0)continue;const f=clamp((b.life-b.t)/.4)*much,c=gold||b.c;P.setXYZ(m,...b.p);A.setXYZ(m,f*c.r,f*c.g,f*c.b);m++}for(;m<P.count;m++)A.setXYZ(m,0,0,0);P.needsUpdate=A.needsUpdate=true;N.spk.visible=true};
+const night=()=>once('night',()=>{const mul={transparent:true,depthTest:false,depthWrite:false,toneMapped:false};
+    const dark=obj(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({...mul,uniforms:{k:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform float k;void main(){gl_FragColor=vec4(mix(vec3(1.),vec3(.18,.24,.48),k),1.);}',blending:THREE.CustomBlending,blendSrc:THREE.ZeroFactor,blendDst:THREE.SrcColorFactor}),false);dark.renderOrder=50;
     const soft=tex(128,128,(x,w)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.45,'#e8d9b8');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,w,w)});
     const pools=[0,1,2].map(k=>{const p=obj(new THREE.PlaneGeometry(1,1).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:soft,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.DstColorFactor,blendDst:THREE.OneFactor}),false);p.renderOrder=52+k;return p});
     const beams=[0,1,2,3].map(()=>{const b=obj(new THREE.CylinderGeometry(.12,.62,1,20,1,true).translate(0,-.5,0),new THREE.ShaderMaterial({uniforms:{k:{value:0},t:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'varying vec3 n,v;varying vec2 u;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);v=-p.xyz;n=normalMatrix*vec3(normal.x,0.,normal.z);gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec3 n,v;varying vec2 u;uniform float k,t;void main(){float e=abs(dot(normalize(n),normalize(v)));float s=.82+.18*sin(u.x*44.+u.y*9.+t*1.5)*sin(u.x*17.-t);float a=pow(e,2.2)*(.13+.55*u.y*u.y)*s*k;gl_FragColor=vec4(vec3(1.,.86,.6)*a,1.);}'}),false);b.renderOrder=60;return b});
@@ -231,10 +235,13 @@ function lightsOut(c,i,z){
     const pts=(P,s)=>{const o=new THREE.Points(new THREE.BufferGeometry().setFromPoints(P),new THREE.PointsMaterial({map:dot,size:s,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));o.geometry.setAttribute('color',new THREE.Float32BufferAttribute(P.flatMap(()=>[0,0,0]),3));o.frustumCulled=false;o.visible=false;o.renderOrder=61;o.material.depthTest=s<2;root.add(o);return o};
     const bulbs=[];for(let k=1;k<20;k+=2){const x=-5+k*.5;bulbs.push(new V(x,10+.35*(x/5)**2-.3,0))}
     let q=5;const r=()=>(q=(q*16807)%2147483647)/2147483647,phones=[];for(let k=0;k<46;k++)phones.push(new V(-15+r()*30,1.6+r()*4.2,-13.2+r()*.8));
-    const spk=pts(Array.from({length:260},()=>new V(0,-50,0)),1.1);spk.renderOrder=63;const mr=pts(Array.from({length:90},(_,k)=>new V((r()-.5)*3.4,r()*7,(r()-.5)*3)),.11);
+    const spk=pts(Array.from({length:900},()=>new V(0,-50,0)),1.1);spk.renderOrder=63;const mr=pts(Array.from({length:90},(_,k)=>new V((r()-.5)*3.4,r()*7,(r()-.5)*3)),.11);
     return{dark,pools,beams,spk,motes:mr,bulbs:Object.assign(pts(bulbs,2.6),{lamp:1}),phones:pts(phones,.85)}});
+/* ---------- 8. Lights Out: the whole yard goes dark and every light turns to the cup ---------- */
+function lightsOut(c,i,z){
+  const N=night();
   const star=once('star',()=>bag(new THREE.OctahedronGeometry(1,0),lit({transparent:true}),900,{tint:true,shadow:false})),gold=['#ffd34a','#fff3c4','#ffb21a'].map(col);
-  const cup=cups[i],kids=cup.children,HIT=.5;let n=0,boom=false;
+  const GOLD={r:1,g:.72,b:.3},cup=cups[i],kids=cup.children,HIT=.5;let n=0,boom=false;
   const front=on=>{[...kids,...die.children].forEach((m,k)=>{m.renderOrder=on?56+k*.1:0;for(const w of[].concat(m.material))w.transparent=on})};front(true);star.m.renderOrder=62;
   const f=(t,dt)=>{const k=ease(0,.22,t)*(1-ease(2.15,2.5,t));N.dark.visible=k>.001;N.dark.material.uniforms.k.value=k;
     const on=ease(.2,HIT,t)*(1-ease(2.1,2.45,t)),pulse=1+.12*Math.sin(t*9);
@@ -243,10 +250,9 @@ function lightsOut(c,i,z){
     const paintP=(o,g)=>{o.visible=k>.02;const A=o.geometry.attributes.color;for(let j=0;j<A.count;j++){const v=g(j)*k;A.setXYZ(j,v,v*.93,v*.78)}A.needsUpdate=true};
     paintP(N.bulbs,j=>t<HIT?0:.35+.65*(.5+.5*Math.sin(t*15-j*1.25)));paintP(N.phones,j=>ease(.35+j%7*.07,.6+j%7*.07,t)*(.55+.45*Math.sin(t*5+j*2.4)));
     N.motes.position.set(c.x-Math.sin(t*.6)*.3,TOP-.5+t*.25,c.z);paintP(N.motes,j=>on*(.35+.35*Math.sin(t*4+j*1.9)));
-    { // a soft glow around every spark
-      const P=N.spk.geometry.attributes.position,A=N.spk.geometry.attributes.color;let m=0;for(const b of star.a){if(m>=P.count)break;if(b.wait>0)continue;const f=clamp((b.life-b.t)/.4)*.75;P.setXYZ(m,...b.p);A.setXYZ(m,f,f*.72,f*.3);m++}for(;m<P.count;m++)A.setXYZ(m,0,0,0);P.needsUpdate=A.needsUpdate=true;N.spk.visible=true}
-    if(t>=HIT&&!boom){boom=true;hop(i,1.2);for(let j=0;j<64;j++){const a=j/64*TAU;star.add({p:[c.x,TOP,c.z],v:out(a,(j%2?9:6)*z,(j%2?6:12)*z),drag:1.6,g:.45,s:.075*z,thin:.5,long:1.5,along:.3,c:pick(gold),life:R(.7,1),out:.5,bounce:.4,size:.05})}}
-    while(n<(t-HIT)*260&&t<1.75){n++;const a=R(TAU);star.add({p:[c.x,TOP,c.z],v:out(a,R(0,3.4)*z,R(13,20.5)*z),g:.72,s:R(.04,.085)*z,thin:.6,long:1.3,along:.16,c:pick(gold),life:R(.7,1.15),out:.35,size:.05,bounce:.35})}};
+    glowOn(N,star,z,z<1?.5:.75,GOLD);
+    if(t>=HIT&&!boom){boom=true;hop(i,1.2);for(let j=0;j<64;j++){const a=j/64*TAU;star.add({p:[c.x,TOP,c.z],v:out(a,(j%2?9:6)*z,(j%2?6:12)*z),drag:1.6,g:.45,s:.055*z,thin:.5,long:1.5,along:.42,c:pick(gold),life:R(.7,1),out:.5,bounce:.4,size:.05})}}
+    while(n<(t-HIT)*330&&t<1.75){n++;const a=R(TAU);star.add({p:[c.x,TOP,c.z],v:out(a,R(0,3.4)*z,R(13,20.5)*z),g:.72,s:R(.028,.06)*z,thin:.55,long:1.5,along:.3,c:pick(gold),life:R(.7,1.15),out:.35,size:.05,bounce:.35})}};
   f.end=()=>{front(false);star.m.renderOrder=0};return f}
 
 const LIST=[

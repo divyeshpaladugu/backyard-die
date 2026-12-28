@@ -167,8 +167,8 @@ namespace CupBooms
         }
         Bag NewBag(string mesh, string look, int max, bool shadow = true, bool tint = false, int queue = 0) => new Bag(this, mesh, look, max, shadow, tint, queue);
         Draw NewDraw(string mesh, string look, bool shadow = true, int queue = 0) { var d = new Draw { Mesh = mesh, Look = look, Shadow = shadow, Queue = queue }; Draws.Add(d); return d; }
-        Bag Puffs() => NewBag("puff", "puff", 90, tint: true);
-        Bag Drops() => NewBag("drop", "drop", 520, tint: true);
+        Bag Puffs() => NewBag("puff", "puff", 90, tint: true, queue: 15);
+        Bag Drops() => NewBag("drop", "drop", 760, tint: true);
         static readonly Rgb[] Water = Cols("#ffffff", "#c4ecf7", "#93d8ee", "#6fc3e2");
 
         /* ---------- 1. Cannonball ---------- */
@@ -182,12 +182,12 @@ namespace CupBooms
             Bag wet = NewBag("wet", "wet", 70, shadow: false, queue: 10), drop = Drops(); const int RN = 56, HN = 34;
             var jet = NewDraw("jet", "jet", queue: 20); Hop(1, .35);
             Action<Bit, bool> splat = (b, on) => Splat(wet, b, on);
-            for (int k = 0; k < 34; k++) { double a = k / 34.0 * TAU + R(.15); drop.Add(new Bit { P = new V3(c.X + Cos(a) * .25, TOP, c.Z + Sin(a) * .25), V = Out(a, R(5, 8.5) * z, R(8, 13) * z), S = R(.06, .13) * z, Size = .05, Along = .11, C = Pick(Water), Life = 1.6, Hit = splat }); }
-            for (int k = 0; k < 44; k++) { double a = R(TAU), e = Math.Sqrt(R()); drop.Add(new Bit { P = new V3(c.X + Cos(a) * e * .5 * z, TOP, c.Z + Sin(a) * e * .5 * z), V = Out(a, e * R(1, 5) * z, R(18, 21.5) * z), S = R(.09, .2) * z, Size = .05, Along = .045, C = Water[R() < .5 ? 0 : R() < .5 ? 1 : 2], Life = R(.8, 1.3), Out = .5, In = .16, Hit = splat }); }
+            for (int k = 0; k < 34; k++) { double a = k / 34.0 * TAU + R(.15); drop.Add(new Bit { P = new V3(c.X + Cos(a) * .25, TOP, c.Z + Sin(a) * .25), V = Out(a, R(5, 8.5) * z, R(8, 13) * z), S = R(.04, .085) * z, Size = .05, Along = .12, C = Pick(Water), Life = 1.6, Hit = splat }); }
+            for (int k = 0; k < 90; k++) { double a = R(TAU), e = Math.Sqrt(R()); drop.Add(new Bit { P = new V3(c.X + Cos(a) * e * .5 * z, TOP, c.Z + Sin(a) * e * .5 * z), V = Out(a, e * R(1, 5) * z, R(18, 21.5) * z), S = R(.04, .11) * z, Size = .05, Along = .06, C = Water[R() < .5 ? 0 : R() < .5 ? 1 : 2], Life = R(.8, 1.3), Out = .5, In = .16, Hit = splat }); }
             for (int k = 0; k < 150; k++) { double a = R(TAU); drop.Add(new Bit { P = new V3(c.X, TOP + .5, c.Z), V = Out(a, R(1, 8) * z, R(14, 23) * z), Drag = .5, G = .8, S = R(.022, .05) * z, Size = .03, Along = .12, C = Water[R() < .6 ? 0 : 1], Wait = R(.1), Life = R(.8, 1.4), Out = .4, Hit = (b, on) => b.Gone = true }); }
             // foam that rides on the top of the column and boils over its edge
-            var foam = new (Bit b, double a, double e, double w)[46];
-            for (int k = 0; k < 46; k++) { var b = new Bit { P = new V3(c.X, TOP, c.Z), Held = true, S = R(.13, .27) * z, C = Water[k % 5 < 3 ? 0 : 1], Life = .98, In = .12, Out = .3 }; drop.Add(b); foam[k] = (b, k * 2.4, Math.Sqrt((k + .5) / 46), R(TAU)); }
+            var foam = new (Bit b, double a, double e, double w)[110];
+            for (int k = 0; k < 110; k++) { var b = new Bit { P = new V3(c.X, TOP, c.Z), Held = true, S = R(.07, .16) * z, C = Water[k % 5 < 3 ? 0 : 1], Life = .98, In = .12, Out = .3 }; drop.Add(b); foam[k] = (b, k * 2.4, Math.Sqrt((k + .5) / 110), R(TAU)); }
             int shed = 0; bool thud = false; var A = new double[(RN + 1) * (HN + 1) * 3];
             return (t, dt) =>
             {
@@ -204,8 +204,8 @@ namespace CupBooms
                     jet.MapY = -t * 2.6; Tube(jet, A, RN, HN, true); jet.Put(new V3(c.X, TOP, c.Z), Rot.None, 1);
                 }
                 foreach (var f in foam) { double w = .8 * z * f.e * (1 - .35 * fall), q = .5 + .5 * Sin(t * 9 + f.w); f.b.P = new V3(c.X + Cos(f.a + t) * w + Sin(4 + t * 5) * .07, Math.Max(TOP, top - (.08 + .6 * f.e * f.e * f.e) * z + .16 * q * z), c.Z + Sin(f.a + t) * w); }
-                while (shed < Math.Min(t, .72) * 290) { shed++; double a = R(TAU), e = shed / 290.0; drop.Add(new Bit { P = new V3(c.X + Cos(a) * .3 * z, Mix(TOP + .3, top, Math.Sqrt(R())), c.Z + Sin(a) * .3 * z), V = Out(a, R(1.2, 7) * z, R(-1, 8) * (1 - e * .6) * z), S = R(.04, .13) * z, Size = .05, Along = .09, C = Pick(Water), Life = 1.5, Hit = splat }); }
-                if (t > .98 && !thud) { thud = true; for (int k = 0; k < 26; k++) { double a = R(TAU); drop.Add(new Bit { P = new V3(c.X, TOP, c.Z), V = Out(a, R(2, 6) * z, R(3, 8) * z), S = R(.05, .11) * z, Size = .05, Along = .09, C = Pick(Water), Life = 1.2, Hit = splat }); } }
+                while (shed < Math.Min(t, .72) * 420) { shed++; double a = R(TAU), e = shed / 420.0; drop.Add(new Bit { P = new V3(c.X + Cos(a) * .3 * z, Mix(TOP + .3, top, Math.Sqrt(R())), c.Z + Sin(a) * .3 * z), V = Out(a, R(1.2, 7) * z, R(-1, 8) * (1 - e * .6) * z), S = R(.025, .075) * z, Size = .05, Along = .11, C = Pick(Water), Life = 1.5, Hit = splat }); }
+                if (t > .98 && !thud) { thud = true; for (int k = 0; k < 44; k++) { double a = R(TAU); drop.Add(new Bit { P = new V3(c.X, TOP, c.Z), V = Out(a, R(2, 6) * z, R(3, 8) * z), S = R(.03, .07) * z, Size = .05, Along = .11, C = Pick(Water), Life = 1.2, Hit = splat }); } }
             };
         }
         // Corners of a tube (rows from the top down, one extra column where it closes) and the light directions over it.
@@ -256,7 +256,7 @@ namespace CupBooms
         Action<double, double> Watermelon()
         {
             Draw whole = NewDraw("melon", "melon"), vine = NewDraw("vine", "painted");
-            Bag chunk = NewBag("wedge", "melon", 12), bit = NewBag("bit", "bit", 170, tint: true), seedB = NewBag("seed", "seed", 60), wet = NewBag("juice", "juice", 50, shadow: false, queue: 10);
+            Bag chunk = NewBag("wedge", "melon", 12), bit = NewBag("bit", "bit", 420, tint: true), seedB = NewBag("seed", "seed", 60), wet = NewBag("juice", "juice", 50, shadow: false, queue: 10);
             Hop(.8, .6); double big = 1.25 * z; const double POP = .62; bool popped = false;
             return (t, dt) =>
             {
@@ -270,10 +270,10 @@ namespace CupBooms
                 if (popped) return; popped = true; Hop(1.1, .6); double y = TOP + big;
                 for (int k = 0; k < 7; k++) { double a = (k + .5) / 7 * TAU + .6; chunk.Add(new Bit { P = new V3(c.X + Cos(a) * .3, y, c.Z + Sin(a) * .3), V = Out(a, R(4, 7) * z, R(9, 15) * z), Rot = new V3(0, -a + PI, 0), Spin = new V3(R(-9, 9), R(-6, 6), R(-9, 9)), S = big * .8, Size = .3 * z, Life = R(1.45, 1.7), Bounce = .4, In = .001 }); }
                 var J = Cols("#ff5a4e", "#ff8a7c", "#f8463d");
-                for (int k = 0; k < 150; k++)
+                for (int k = 0; k < 330; k++)
                 {
                     double a = R(TAU), e = R(-.3, 1);
-                    bit.Add(new Bit { P = new V3(c.X, y, c.Z), V = Out(a, Math.Sqrt(1 - e * e) * R(5, 13) * z, (e * R(6, 13) + 5) * z), Spin = new V3(R(9), R(9), R(9)), S = R(.05, .2) * z * (R() < .2 ? 1.5 : 1), Size = .05, C = Pick(J), Life = R(1, 1.6), In = .001,
+                    bit.Add(new Bit { P = new V3(c.X, y, c.Z), V = Out(a, Math.Sqrt(1 - e * e) * R(5, 13) * z, (e * R(6, 13) + 5) * z), Spin = new V3(R(9), R(9), R(9)), S = R(.025, .095) * z * (R() < .14 ? 1.7 : 1), Size = .05, C = Pick(J), Life = R(1, 1.6), In = .001,
                         Hit = (b, on) => { b.Gone = true; if (on) wet.Add(new Bit { P = new V3(b.P.X, T + .012 + R(.01), b.P.Z), S = R(.08, .22), Held = true, Rot = new V3(0, R(TAU), 0), Life = R(.6, 1), Out = .5 }); } });
                 }
                 for (int k = 0; k < 50; k++) { double a = R(TAU); seedB.Add(new Bit { P = new V3(c.X, y, c.Z), V = Out(a, R(3, 12) * z, R(3, 15) * z), S = .085 * z, Spin = new V3(R(-12, 12), R(-12, 12), 0), Size = .05, Life = 1.5, Bounce = .5, In = .001 }); }
@@ -284,32 +284,45 @@ namespace CupBooms
         class Shot { public Rgb K; public double T0; public V3 At; public int N; public bool Go, Boom; }
         Action<double, double> RomanCandle()
         {
-            Bag star = NewBag("star", "bright", 900, shadow: false, tint: true, queue: 40), puff = Puffs(), shell = NewBag("ball", "bright", 8, shadow: false, tint: true); Hop(.5);
-            var K = Cols("#ff2e2e", "#ffffff", "#2f7bff", "#ffc21a", "#ff2e2e"); Rgb gray = Rgb.Hex("#e9e3da"), spark = Rgb.Hex("#ffd873"), pale = Rgb.Hex("#fff6d0");
+            // the yard goes to dusk while it fires, so the colors show against the sky
+            Draw dark = NewDraw("sheet", "dark", false, 50), spk = NewGlow(63), bulbs = NewGlow(61); var B = Bulbs();
+            Bag star = NewBag("star", "bright", 900, shadow: false, tint: true, queue: 62), puff = Puffs(), shell = NewBag("ball", "bright", 8, shadow: false, tint: true, queue: 62); Hop(.5);
+            var K = Cols("#ff3b30", "#fff6e0", "#3d8bff", "#ffc21a", "#ff4fa0"); Rgb gray = Rgb.Hex("#cfc8c0"), tip = Rgb.Hex("#fff3cf");
             double[] X = { -1.7, 1.5, -.4, -2.3, 1.9 }, Y = { 5.2, 6.4, 7.4, 6.8, 4.9 }; var shots = new Shot[5]; const double Rise = .42;
             for (int n = 0; n < 5; n++) shots[n] = new Shot { K = K[n], T0 = .02 + n * .2, At = new V3(c.X + X[n] * z * .95, TOP + Y[n] * z * .86, c.Z + R(-1, 1) * z), N = n };
             return (t, dt) =>
             {
+                double dusk = Ease(0, .3, t) * (1 - Ease(1.75, 2.3, t)); dark.Visible = dusk > .001; dark.Glow = dusk * .62; dark.Put(default, Rot.None, 1);
                 shell.A.Clear();
                 foreach (var s in shots)
                 {
                     double q = (t - s.T0) / Rise; if (q < 0) continue;
-                    if (!s.Go) { s.Go = true; Hop(.7); for (int k = 0; k < 4; k++) puff.Add(new Bit { P = new V3(c.X, TOP + .1, c.Z), V = Out(R(TAU), R(.5, 2), R(2, 5)), G = 0, Drag = 4, S = R(.14, .26) * z, Life = R(.4, .7), Out = .4, Bounce = null, C = gray }); }
+                    if (!s.Go) { s.Go = true; Hop(.7); for (int k = 0; k < 3; k++) puff.Add(new Bit { P = new V3(c.X, TOP + .1, c.Z), V = Out(R(TAU), R(.5, 2), R(2, 5)), G = 0, Drag = 4, S = R(.12, .22) * z, Life = R(.4, .7), Out = .4, Bounce = null, C = gray }); }
                     if (q < 1)
                     {
-                        double e = 1 - (1 - q) * (1 - q); var p = new V3(Mix(c.X, s.At.X, e), Mix(TOP, s.At.Y, e), Mix(c.Z, s.At.Z, e)); shell.Add(new Bit { P = p, S = .2 * z, C = s.K, T = 1, Life = 9, Held = true });
-                        for (int k = 0; k < 6; k++) star.Add(new Bit { P = new V3(p.X + R(-.06, .06), p.Y + R(-.06, .06), p.Z + R(-.06, .06)), V = new V3(R(-1.6, 1.6), R(-4, 0), R(-1.6, 1.6)), G = .35, Thin = .6, Along = .2, S = R(.03, .075) * z, C = R() < .5 ? s.K : spark, Life = R(.18, .42), Out = .2, Bounce = null });
+                        double e = 1 - (1 - q) * (1 - q); var p = new V3(Mix(c.X, s.At.X, e), Mix(TOP, s.At.Y, e), Mix(c.Z, s.At.Z, e)); shell.Add(new Bit { P = p, S = .12 * z, C = tip, T = 1, Life = 9, Held = true });
+                        for (int k = 0; k < 7; k++) star.Add(new Bit { P = new V3(p.X + R(-.05, .05), p.Y + R(-.05, .05), p.Z + R(-.05, .05)), V = new V3(R(-1.3, 1.3), R(-5, -1), R(-1.3, 1.3)), G = .35, Thin = .5, Along = .22, S = R(.025, .055) * z, C = R() < .5 ? s.K : tip, Life = R(.2, .46), Out = .25, Bounce = null });
                     }
                     else if (!s.Boom)
                     {
-                        s.Boom = true;
-                        for (int k = 0; k < 120; k++) { double y = 1 - 2 * (k + .5) / 120, a = k * 2.39996, r = Math.Sqrt(1 - y * y), v = (k % 3 != 0 ? 1 : .5) * 13 * z; star.Add(new Bit { P = s.At, V = new V3(Cos(a) * r * v, y * v, Sin(a) * r * v), Drag = 3.1, G = .2, S = (k % 3 != 0 ? .085 : .07) * z, Thin = .5, Long = 1.6, Along = .42, C = k % 3 != 0 ? s.K : K[(s.N + 3) % 5], Life = R(.75, 1.05), Out = .5, In = .01, Bounce = null }); }
-                        for (int k = 0; k < 44; k++) { double a = R(TAU), e = R(-1, 1), d = R(1.6, 3.4) * z, w = Math.Sqrt(1 - e * e); star.Add(new Bit { P = new V3(s.At.X + Cos(a) * w * d, s.At.Y + e * d - .5, s.At.Z + Sin(a) * w * d), V = new V3(R(-1, 1), R(-2, .5), R(-1, 1)), G = .12, S = R(.05, .1) * z, Rot = new V3(0, 0, R(TAU)), Spin = new V3(0, 0, R(-20, 20)), C = k % 2 != 0 ? pale : s.K, Wait = R(.34, .75), Life = R(.1, .2), In = .03, Out = .08, Bounce = null }); }
-                        for (int k = 0; k < 5; k++) puff.Add(new Bit { P = new V3(s.At.X + R(-.4, .4), s.At.Y + R(-.4, .4), s.At.Z + R(-.4, .4)), V = new V3(R(-1, 1), R(-.5, .5), R(-1, 1)), G = -.01, Drag = 2, S = R(.2, .42) * z, Life = R(.5, .8), Out = .5, Bounce = null, C = gray });
+                        s.Boom = true; shell.Add(new Bit { P = s.At, S = .55 * z, C = tip, T = 1, Life = 9, Held = true }); // one white flash, then the flower opens
+                        for (int k = 0; k < 130; k++) { double y = 1 - 2 * (k + .5) / 130, a = k * 2.39996, r = Math.Sqrt(1 - y * y), v = (k % 4 != 0 ? R(.92, 1.05) : .5) * 13.5 * z; star.Add(new Bit { P = s.At, V = new V3(Cos(a) * r * v, y * v, Sin(a) * r * v), Drag = 3, G = .3, S = (k % 4 != 0 ? .055 : .05) * z, Thin = .42, Long = 2, Along = .95, C = k % 4 != 0 ? s.K : tip, Life = R(.7, 1.1), Out = .55, In = .01, Bounce = null }); }
+                        for (int k = 0; k < 34; k++) { double a = R(TAU), e = R(-1, 1), d = R(1.8, 3.7) * z, w = Math.Sqrt(1 - e * e); star.Add(new Bit { P = new V3(s.At.X + Cos(a) * w * d, s.At.Y + e * d - .5, s.At.Z + Sin(a) * w * d), V = new V3(R(-1, 1), R(-2, .5), R(-1, 1)), G = .12, S = R(.04, .085) * z, Rot = new V3(0, 0, R(TAU)), Spin = new V3(0, 0, R(-20, 20)), C = k % 2 != 0 ? tip : s.K, Wait = R(.4, .85), Life = R(.1, .2), In = .03, Out = .08, Bounce = null }); }
                     }
                 }
+                GlowOn(spk, star, z * .8, .42, null); Dots(bulbs, B, default, 2.6, dusk, j => .5);
             };
         }
+        // A soft dot of light on every spark, in its own color or in one color for all. The dots shrink with the splash, so the near cups do not burn out to white.
+        void GlowOn(Draw spk, Bag star, double size, double much, Rgb? one)
+        {
+            spk.Pieces.Clear(); foreach (var b in star.A) { if (b.Wait > 0) continue; double f = Clamp((b.Life - b.T) / .4) * much; var q = one ?? b.C; spk.Pieces.Add(new Piece { P = b.P, Q = Rot.None, S = new V3(size, size, size), C = new Rgb(f * q.R, f * q.G, f * q.B) }); }
+            spk.Visible = spk.Pieces.Count > 0;
+        }
+        Draw NewGlow(int queue) { var d = NewDraw("quad", "glow", false, queue); d.Tinted = true; return d; }
+        // The string of lights over the yard.
+        static List<V3> Bulbs() { var B = new List<V3>(); for (int k = 1; k < 20; k += 2) { double x = -5 + k * .5; B.Add(new V3(x, 10 + .35 * (x / 5) * (x / 5) - .3, 0)); } return B; }
+        static void Dots(Draw d, List<V3> P, V3 at, double size, double k, Func<int, double> g) { d.Pieces.Clear(); d.Visible = k > .02; for (int j = 0; j < P.Count; j++) { double v = Math.Max(0, g(j) * k); d.Pieces.Add(new Piece { P = P[j] + at, Q = Rot.None, S = new V3(size, size, size), C = new Rgb(v, v * .93, v * .78) }); } }
 
         /* ---------- 5. Dice Storm ---------- */
         Action<double, double> DiceStorm()
@@ -388,7 +401,7 @@ namespace CupBooms
         }
 
         /* ---------- 8. Lights Out ---------- */
-        /// 0 to 1: how dark the yard is. The cup that was hit and the die in it are drawn on top of the dark (see NOTES.md).
+        /// 0 to 1: how dark the yard is in Lights Out (Roman Candle only goes to dusk, and its cup dims with the yard, so this stays 0). The cup that was hit and the die in it are drawn on top of the dark (see NOTES.md).
         public double Dark { get; private set; }
         Action<double, double> LightsOut()
         {
@@ -396,14 +409,12 @@ namespace CupBooms
             var dark = NewDraw("sheet", "dark", false, 50); var pools = new Draw[3]; var beams = new Draw[4];
             for (int j = 0; j < 3; j++) pools[j] = NewDraw("flat", "pool", false, 52 + j);
             for (int j = 0; j < 4; j++) beams[j] = NewDraw("beam", "beam", false, 60);
-            Draw spk = Glow(), motes = Glow(), bulbs = Glow(), phones = Glow(); Draw Glow() { var d = NewDraw("quad", "glow", false, 61); d.Tinted = true; return d; }
-            spk.Queue = 63;
-            var B = new List<V3>(); for (int k = 1; k < 20; k += 2) { double x = -5 + k * .5; B.Add(new V3(x, 10 + .35 * (x / 5) * (x / 5) - .3, 0)); }
+            Draw spk = NewGlow(63), motes = NewGlow(61), bulbs = NewGlow(61), phones = NewGlow(61);
+            var B = Bulbs();
             long own = 5; double r() { own = own * 16807 % 2147483647; return own / 2147483647.0; }
             var F = new List<V3>(); for (int k = 0; k < 46; k++) F.Add(new V3(-15 + r() * 30, 1.6 + r() * 4.2, -13.2 + r() * .8));
             var Mo = new List<V3>(); for (int k = 0; k < 90; k++) Mo.Add(new V3((r() - .5) * 3.4, r() * 7, (r() - .5) * 3));
             var star = NewBag("star", "bright", 900, shadow: false, tint: true, queue: 62); var gold = Cols("#ffd34a", "#fff3c4", "#ffb21a"); const double HIT = .5; int n = 0; bool boom = false;
-            void Dots(Draw d, List<V3> P, V3 at, double size, double k, Func<int, double> g) { d.Pieces.Clear(); d.Visible = k > .02; for (int j = 0; j < P.Count; j++) { double v = Math.Max(0, g(j) * k); d.Pieces.Add(new Piece { P = P[j] + at, Q = Rot.None, S = new V3(size, size, size), C = new Rgb(v, v * .93, v * .78) }); } }
             return (t, dt) =>
             {
                 double k = Ease(0, .22, t) * (1 - Ease(2.15, 2.5, t)); Dark = k; dark.Visible = k > .001; dark.Glow = k; dark.Put(default, Rot.None, 1);
@@ -417,10 +428,9 @@ namespace CupBooms
                 }
                 Dots(bulbs, B, default, 2.6, k, j => t < HIT ? 0 : .35 + .65 * (.5 + .5 * Sin(t * 15 - j * 1.25))); Dots(phones, F, default, .85, k, j => Ease(.35 + j % 7 * .07, .6 + j % 7 * .07, t) * (.55 + .45 * Sin(t * 5 + j * 2.4)));
                 Dots(motes, Mo, new V3(c.X - Sin(t * .6) * .3, TOP - .5 + t * .25, c.Z), .11, k, j => on * (.35 + .35 * Sin(t * 4 + j * 1.9)));
-                spk.Pieces.Clear(); foreach (var b in star.A) { if (spk.Pieces.Count >= 260) break; if (b.Wait > 0) continue; double f = Clamp((b.Life - b.T) / .4) * .75; spk.Pieces.Add(new Piece { P = b.P, Q = Rot.None, S = new V3(1.1, 1.1, 1.1), C = new Rgb(f, f * .72, f * .3) }); }
-                spk.Visible = spk.Pieces.Count > 0;
-                if (t >= HIT && !boom) { boom = true; Hop(1.2); for (int j = 0; j < 64; j++) { double a = j / 64.0 * TAU; star.Add(new Bit { P = new V3(c.X, TOP, c.Z), V = Out(a, (j % 2 != 0 ? 9 : 6) * z, (j % 2 != 0 ? 6 : 12) * z), Drag = 1.6, G = .45, S = .075 * z, Thin = .5, Long = 1.5, Along = .3, C = Pick(gold), Life = R(.7, 1), Out = .5, Bounce = .4, Size = .05 }); } }
-                while (n < (t - HIT) * 260 && t < 1.75) { n++; double a = R(TAU); star.Add(new Bit { P = new V3(c.X, TOP, c.Z), V = Out(a, R(0, 3.4) * z, R(13, 20.5) * z), G = .72, S = R(.04, .085) * z, Thin = .6, Long = 1.3, Along = .16, C = Pick(gold), Life = R(.7, 1.15), Out = .35, Size = .05, Bounce = .35 }); }
+                GlowOn(spk, star, z, z < 1 ? .5 : .75, new Rgb(1, .72, .3));
+                if (t >= HIT && !boom) { boom = true; Hop(1.2); for (int j = 0; j < 64; j++) { double a = j / 64.0 * TAU; star.Add(new Bit { P = new V3(c.X, TOP, c.Z), V = Out(a, (j % 2 != 0 ? 9 : 6) * z, (j % 2 != 0 ? 6 : 12) * z), Drag = 1.6, G = .45, S = .055 * z, Thin = .5, Long = 1.5, Along = .42, C = Pick(gold), Life = R(.7, 1), Out = .5, Bounce = .4, Size = .05 }); } }
+                while (n < (t - HIT) * 330 && t < 1.75) { n++; double a = R(TAU); star.Add(new Bit { P = new V3(c.X, TOP, c.Z), V = Out(a, R(0, 3.4) * z, R(13, 20.5) * z), G = .72, S = R(.028, .06) * z, Thin = .55, Long = 1.5, Along = .3, C = Pick(gold), Life = R(.7, 1.15), Out = .35, Size = .05, Bounce = .35 }); }
             };
         }
     }

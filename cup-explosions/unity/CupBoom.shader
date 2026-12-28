@@ -77,7 +77,7 @@ Shader "CupBoom/Piece"
                 if (dot(N, V) < 0) N = -N;
                 if (_Kind == 1) return float4(i.color, 1);
                 // These three were tuned in a browser, which mixes light in sRGB. pow() brings them close; judge by eye against pictures/lights-out.jpg.
-                if (_Kind == 2) return float4(pow(lerp(float3(1, 1, 1), float3(.13, .19, .42), _Amount), 2.2), 1);
+                if (_Kind == 2) return float4(pow(lerp(float3(1, 1, 1), float3(.18, .24, .48), _Amount), 2.2), 1);
                 if (_Kind == 4)
                 {
                     float3 n = normalize(i.normal);

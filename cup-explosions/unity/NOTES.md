@@ -1,6 +1,10 @@
 # Cup explosions for the Unity game
 
-What plays when a die sinks in a cup. Looks only: no effect on the die, the score or the timing of a match. Divyesh said to keep all eight. They have not yet answered on the more detailed versions in here or on the sounds, so small changes may follow.
+What plays when a die sinks in a cup. Looks only: no effect on the die, the score or the timing of a match. Divyesh said to keep all eight. On Dec 28 they asked for them to look better, so this is a new version of the look. They have not answered on it or on the sounds yet.
+
+**If you already copied an older version,** replace `BoomCore.cs`, `CupBoom.cs`, `CupBoom.shader`, `meshes.bytes` and `textures/swirl.png`. The sounds, ids and calls are the same. New: smaller and more water drops and melon bits, see-through smoke, a softer Twister, and Roman Candle now turns the yard to dusk while it fires.
+
+**The Shop and Locker preview is new too:** `../shop-preview/UNITY-PREVIEW.md`.
 
 Watch them here: https://raw.githack.com/divyeshpaladugu/backyard-die/dfd7d0d8fb/cup-explosions/index.html
 
@@ -11,7 +15,7 @@ Watch them here: https://raw.githack.com/divyeshpaladugu/backyard-die/dfd7d0d8fb
 - `meshes.bytes`: all 26 shapes. Import as a TextAsset.
 - `textures/`: six pictures. Import all as color (sRGB), keep the alpha, and turn off "Non-Power of 2" resizing for `dice.png`. `melon.png` is 2048 wide.
 - `sounds/`: eight clips, 44.1 kHz mono. Keep the names, they match the ids.
-- `pictures/`: how each should look. In the two sink sheets each explosion is shown at 0.4, 0.8 and 1.3 seconds.
+- `pictures/`: how each should look. `sink-on-you` and `sink-on-them` are the match camera at 0.4, 0.8 and 1.3 seconds. `shop-1` and `shop-2` are up close at -0.25, 0.12, 0.4, 0.8, 1.3 and 1.9 seconds.
 
 ## Playing one
 ```
@@ -29,15 +33,15 @@ boom.Play("watermelon", new Vector2(1.62f, -3.6f), near: false, seed, color1, co
 ## Fit it to the project
 1. `ToWorld` turns the browser's space into the world. It starts as a plain mirror in z. Set it to whatever the die and cups already use, before `Load`.
 2. The camera must not change. No zoom, shake or slow motion.
-3. **Lights Out:** the dark sheet is drawn at render queue 3050. While `boom.Dark` is above 0, draw the cup that was hit and the die in it at queue 3056, so they stay lit. The names and buttons are not darkened.
+3. **Lights Out:** the dark sheet is drawn at render queue 3050. While `boom.Dark` is above 0, draw the cup that was hit and the die in it at queue 3056, so they stay lit. Roman Candle uses the same sheet at about 60%, but its cup dims with the yard, so `Dark` stays 0 there. The names and buttons are not darkened.
 4. The shader has the browser's fixed light. If the yard's light numbers were changed, change `_Sun`, `_Sky` and `_Ground` to match.
 5. The surfaces for the dark, the beams and the glowing dots are the ones to judge by eye. The browser mixes light in sRGB and Unity in linear, so I matched them with a power curve that has not been seen on a screen.
 6. Move the materials in `CupBoom.Load` if the project has its own way of keeping shaders in a build. The shader must be referenced, or it is left out.
 
 ## Limits they keep
-Over within 2.65 seconds, nothing left behind, at most 13 draw calls and about 45,000 triangles in the preview. Watermelon is the heaviest, then Cannonball.
+Over within 2.65 seconds, nothing left behind, at most 13 draw calls and about 56,000 triangles in the preview. Cannonball is the heaviest, then Watermelon.
 
 ## Checked and not checked
-- `BoomCore.cs` was run against the browser version with the same seed, at both ends of the table, every tenth step. Position, turn, size and color of every piece matched, except the glowing dots in Lights Out, which were not compared.
+- `BoomCore.cs` was run against the browser version with the same seed, at both ends of the table, every tenth step. Position, turn, size and color of every piece matched, except the glowing dots in Lights Out and Roman Candle, which were not compared.
 - `CupBoom.cs` was type-checked against stand-ins for Unity's classes, and the shader's syntax was checked with stand-ins for Unity's helpers.
-- Nothing has been run in Unity or on a phone. Look first at Cannonball (bending shape), Lights Out (blending) and the frame rate of Watermelon.
+- Nothing has been run in Unity or on a phone. Look first at Cannonball (bending shape and frame rate), Lights Out and Roman Candle (blending) and the smoke (now see-through).

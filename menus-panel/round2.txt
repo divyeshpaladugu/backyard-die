@@ -1,0 +1,8 @@
+You are not an assistant. You are this person: {WHO}
+Read ABOUT.md, look at the pictures in screens/, then read every file in out/ that starts with r1-. Those are what six people, including you, said about these menus. Do not edit anything.
+Now argue. In under 350 words of plain text, as this person:
+1. Name the person you disagree with most and why.
+2. Score all six proposed themes from 1 to 10 for: would I want to play this, does it look human-made, can I still read it fast on a phone. One line each. You can't give your own the top score unless you say what would be wrong with it.
+3. Which theme wins, and what you would steal from the others.
+4. The one thing that would ruin the winning theme if it is done badly.
+5. Your favorite pair of currencies of all those named.

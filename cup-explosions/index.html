@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Cup explosions</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="stage.css">
+<style>
+:root{color-scheme:light;--ink:#2b1a12;--red:#d8321f;--blue:#1f5fbf;--ply:#f3d6a2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#f7b982;color:var(--ink);font:700 17px/1.4 Karla,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#fx{touch-action:none}
+h1,.big,#call b,#score b{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05}
+button{font:inherit;color:inherit;border:0;min-height:48px;border-radius:12px;padding:10px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#top{position:fixed;left:0;right:0;top:0;padding-top:calc(9px + env(safe-area-inset-top));pointer-events:none}
+#score{position:relative;display:flex;width:max-content;margin:auto;border-radius:11px;overflow:hidden;color:#fff;box-shadow:0 0 0 2px var(--ink)}
+#score span{display:flex;gap:7px;align-items:center;justify-content:center;min-width:42px;padding:0 8px 4px}#score b{font-size:21px;line-height:30px}#s1{background:var(--red)}#s2{background:var(--blue)}
+#score small{position:absolute;opacity:0;font-size:14px}#score.named small{position:static;opacity:1}
+#heat{position:absolute;left:0;right:0;bottom:0;height:4px;display:flex;gap:2px;background:var(--ink)}#heat i{flex:1}#heat i.on{background:#ffb21a}#heat.hot i.on{background:#ff5a1f}
+#menuB,#viewB,#chatB{position:fixed;right:7px;width:44px;height:44px;min-height:0;padding:0;border:3px solid transparent;border-radius:14px;background:#2b1a12a6 padding-box;color:#fff;display:grid;place-items:center}#menuB,#viewB{top:calc(5px + env(safe-area-inset-top));pointer-events:auto}
+#viewB{right:auto;left:7px;gap:0;align-content:center;font-size:11px;line-height:12px;touch-action:none}
+#viewT{position:fixed;left:7px;top:calc(53px + env(safe-area-inset-top));padding:4px 10px;border-radius:10px;background:#2b1a12a6;color:#fff;font-size:15px;pointer-events:none;opacity:0;transition:opacity .15s}#viewT.on{opacity:1}
+#call{position:fixed;left:16px;right:16px;top:21%;text-align:center;pointer-events:none;color:#fff;text-shadow:0 3px 0 var(--ink),0 0 12px #2b1a1299;opacity:0;transition:opacity .15s}
+#call b{display:block;font-size:clamp(34px,10vw,56px)}#call.on{opacity:1}
+#hint{position:fixed;left:20px;right:20px;bottom:calc(16px + env(safe-area-inset-bottom));color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;font-size:18px;line-height:1.25;text-align:center;text-wrap:balance;pointer-events:none}
+#pad:not([hidden])~#hint{bottom:calc(230px + env(safe-area-inset-bottom))}
+#menu{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:14px;padding-bottom:calc(16px + env(safe-area-inset-bottom));pointer-events:none}
+#card{width:100%;max-width:440px;max-height:100%;overflow-y:auto;background:var(--ply);padding:14px;border-radius:24px;border:3px solid var(--ink);box-shadow:0 10px 26px #2b1a1280;pointer-events:auto}
+#logo{position:fixed;left:0;right:0;top:calc(20px + env(safe-area-inset-top));margin:0;text-align:center;color:#fff8ea;font-size:min(10.8vw,46px);line-height:1;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 4px 0 var(--ink))}
+#gearB{position:fixed;right:7px;top:calc(9px + env(safe-area-inset-top));width:44px;height:44px;min-height:0;padding:0;border-radius:14px;background:#2b1a12a6;color:#fff;display:grid;place-items:center;pointer-events:auto}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}.hd h2{margin:0;font:400 25px/1.1 "Bowlby One",Impact,sans-serif}.hd button{flex:none;width:44px;height:44px;min-height:0;padding:0;background:#2b1a121f;display:grid;place-items:center}
+#menu p{margin:0 0 12px;font-weight:500}#ttl:empty,#msg:empty{display:none}
+#card button{background:var(--ink);color:#fff}#card .hd button{background:#2b1a121f;color:var(--ink)}#card .plain{background:#fff8ea;color:var(--ink)}#card .hot,#card .big{background:var(--red)}#card .blue{background:var(--blue)}
+#card .big{display:block;width:100%;min-height:84px;border-radius:16px;padding:6px 8px 13px;box-shadow:inset 0 -7px 0 #a82213;font:400 min(9vw,36px)/1.1 "Bowlby One",Impact,sans-serif}#card #play{min-height:112px;font-size:min(11vw,44px)}
+#card #learn{min-height:142px;font-size:min(11.6vw,46px)}#learn span{display:block;font-size:.58em;margin-top:5px}
+#card .link{display:block;width:100%;min-height:44px;margin:6px 0 -6px;background:none;color:var(--ink);padding:4px;text-align:center}#card #chg{margin:2px 0 4px}.link u{text-underline-offset:4px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 10px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#card .pick{background:#fff8ea;color:var(--ink);padding:8px 4px}#card .pick[aria-pressed=true]{background:var(--ink);color:#fff}
+#botsV .two{margin:4px 0 12px}#palsV .two{margin:0 0 10px}#palsV .two button{min-height:92px}#palsV b{display:block;font:400 32px/1.1 "Bowlby One",Impact,sans-serif}#joinB,#go4,#vsTeams{width:100%}#vsOver .two,#ends{display:flex}#vsOver .two button,#ends button{flex:1 1 0}#pausedV .two,#vsLive .two,#vsOver .two{margin-top:10px}
+#card .set{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;color:var(--ink);padding:0 2px;font-size:18px}.set i{width:56px;height:32px;border-radius:16px;padding:4px;background:#2b1a1255}.set i:after{content:'';display:block;width:24px;height:24px;border-radius:50%;background:#fff}.set[aria-pressed=true] i{background:var(--red)}.set[aria-pressed=true] i:after{margin-left:24px}#qrB{width:100%;margin-top:8px}#gearV .two{margin-top:10px}.qr svg{display:block;width:100%;border-radius:12px;background:#fff;fill:#000}#qrV{text-align:center}#siteQ{width:min(100%,270px,calc(100vh - 190px));margin:0 auto 10px}#menu #qrV p{margin:0 0 4px}#roomQ{width:min(210px,calc(100vh - 365px));min-width:130px;margin:6px auto 10px}#room.four #invite:has(#roomQ:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) min(140px,44%);column-gap:10px;align-items:center;margin-bottom:10px}#room.four #roomQ{grid-area:1/2/3/3;width:100%;min-width:0;margin:0}#ends button{white-space:nowrap;padding:10px 4px}#menu #room.four #roomMsg{margin:0}#menu #rules{margin:12px 2px 2px}
+#room{text-align:center}#code{display:block;font:400 clamp(48px,16vw,72px)/1.1 'Bowlby One',Impact,sans-serif;letter-spacing:.08em}#room form{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 8px}
+#room input{font:400 30px/1 'Bowlby One',Impact,sans-serif;letter-spacing:.15em;text-transform:uppercase;text-align:center;border:3px solid var(--ink);border-radius:12px;background:#fff8ea;color:var(--ink);min-height:56px;width:100%;-webkit-user-select:text;user-select:text}
+#menu #ping{margin:-6px 0 12px;font-size:15px}
+#lobby{margin:0 0 8px}#menu #nameIn{font:700 18px/1 Karla,system-ui,sans-serif;letter-spacing:0;text-transform:none;min-height:46px;margin:0 0 8px}#lobby .two{margin:0 0 8px;gap:8px}#room #lobby [data-s]{background:#fff8ea;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#room #lobby [data-s].me{background:var(--ink);color:#fff}#room #lobby [data-s].free{background:none;border:2px dashed #2b1a1266}#go4:disabled{opacity:.45}#room.four #code{font-size:clamp(38px,12vw,54px)}
+@media (max-height:600px){#menu #room.four #roomMsg{font-size:15px;line-height:1.2}#room.four #lobby,#room.four #lobby .two,#menu #nameIn{margin-bottom:6px}}
+@media (max-height:440px){#logo{right:auto;left:16px;text-align:left}#logo.sub{display:none}#menu{justify-content:flex-end;padding-right:62px}#card{max-width:380px}}
+#pad{position:fixed;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,54px);gap:6px;background:var(--ink);color:#fff;padding:8px;border-radius:14px;text-align:center}
+#pad span{grid-column:1/-1}#pad button{padding:0;min-height:50px;background:#fff8ea;color:var(--ink);font-size:22px}#pad [aria-pressed=true]{background:var(--red);color:#fff}
+#chatB,#chat{position:fixed;right:14px;top:calc(49px + env(safe-area-inset-top));touch-action:none}#chatB{right:7px;transition:opacity .15s}#chatB.off{opacity:.35;pointer-events:none}#chatB svg{width:21px;height:21px}#chatB:not(.muted) .x{display:none}
+#chat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(280px,calc(100% - 28px));background:var(--ink);padding:8px;border-radius:14px;z-index:2}#chat button{background:#fff8ea;padding:6px 4px;min-height:46px;font-size:16px}#chat.wait [data-c]{opacity:.5}#chat .low{background:none;color:#fff;border:2px solid #fff8ea66;font-size:15px}
+.said{position:fixed;left:0;top:0;padding:7px 13px;border-radius:12px;border:2.5px solid var(--ink);background:#fff8ea;white-space:nowrap;pointer-events:none;will-change:transform}#mine{left:auto;right:10px;top:calc(100px + env(safe-area-inset-top));background:var(--red);color:#fff}#theirs:not(.free):after{content:'';position:absolute;left:var(--tip,50%);bottom:-8px;width:11px;height:11px;margin-left:-5px;background:inherit;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+#coach{position:fixed;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:440px;margin:auto;background:var(--ply);padding:14px;border-radius:24px;border:3px solid var(--ink);box-shadow:0 10px 26px #2b1a1280}#menu:not([hidden])~#coach{display:none}
+#coach small{font-size:15px}#coach h2{margin:0 0 6px;font:400 27px/1.1 "Bowlby One",Impact,sans-serif}#coach p{margin:0 0 12px;font-size:19px;line-height:1.35;font-weight:500;white-space:pre-line}#coach small:empty,#coach h2:empty{display:none}#coach .big{display:block;width:100%;min-height:60px;border-radius:16px;padding:6px 8px 10px;background:var(--red);color:#fff;box-shadow:inset 0 -6px 0 #a82213;font-size:24px}
+#steps{position:absolute;left:0;right:0;top:calc(23px + env(safe-area-inset-top));display:flex;gap:6px;justify-content:center}#steps i{width:11px;height:11px;border-radius:50%;border:2.5px solid var(--ink);background:#fff8ea99}#steps i.on{background:#ffd21a}#steps i.now{background:var(--red);width:22px;border-radius:7px}
+#skipS{position:fixed;left:7px;top:calc(5px + env(safe-area-inset-top));min-height:44px;padding:4px 12px;border-radius:14px;background:#2b1a12a6;color:#fff;font-size:15px;pointer-events:auto}
+[hidden]{display:none!important}
+body.lefty #pad{right:auto;left:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="fx" aria-label="Game table"></canvas>
+<div id="top"><div id="score"><span id="s1"><small>You</small><b id="n1">0</b></span><span id="s2"><small>Bots</small><b id="n2">0</b></span><div id="heat" hidden><i></i><i></i><i></i><i></i><i></i></div></div><div id="steps" hidden></div><button id="skipS" hidden>Skip step</button><button id="viewB" aria-label="Change view" hidden><svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M2.5 6.5h5l2-3h5l2 3h5v12h-19z"/><circle cx="12" cy="12" r="3.4"/></svg>View</button><div id="viewT" role="status"></div><button id="menuB" aria-label="Menu" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="4" y="3" width="4.4" height="14" rx="1.4"/><rect x="11.6" y="3" width="4.4" height="14" rx="1.4"/></svg></button></div>
+<div id="call" role="status"><b id="c1"></b><span id="c2"></span></div>
+<div id="pad" hidden><span id="padT">Staying? Call it</span><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div>
+<div id="hint" role="status" hidden></div>
+<button id="chatB" aria-label="Quick chat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12h-9l-5 4v-4H4z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/><path class="x" stroke="#d8321f" stroke-width="3" d="M3 21 21 3"/></svg></button>
+<div id="mine" class="said" hidden></div><div id="theirs" class="said" role="status" hidden></div>
+<section id="menu">
+<h1 id="logo">Backyard<br>Die</h1>
+<button id="gearB" data-open="gearV" aria-label="Settings"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="5.6" stroke-width="3.4"/><path stroke-width="3.6" d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M5.6 18.4l1.2-1.2M17.2 6.8l1.2-1.2"/></svg></button>
+<div id="card">
+<div id="say"><div class="hd" id="sayH"><h2 id="ttl"></h2><button data-open="gearV" aria-label="Settings"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="5.6" stroke-width="3.4"/><path stroke-width="3.6" d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M5.6 18.4l1.2-1.2M17.2 6.8l1.2-1.2"/></svg></button></div>
+<p id="msg"></p>
+<p id="ping" hidden></p></div>
+<div id="firstV" hidden><button id="learn" class="big">Learn it<span>in 3 minutes</span></button><button id="skip" class="link"><u>I already know how to play</u></button></div>
+<div id="homeV" hidden><button id="play" class="big">Play</button><button id="chg" class="link" data-open="botsV"><span id="now"></span> &nbsp;<u>Change</u></button>
+<div class="two"><button data-open="palsV">Play friends</button><button id="prac" class="plain">Just catch</button></div></div>
+<div id="botsV" hidden><div class="hd"><h2>Bot match</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><span>Bots</span><div class="three"><button class="pick" data-l="0">Easy</button><button class="pick" data-l="1">Normal</button><button class="pick" data-l="2">Hard</button></div>
+<span>First to</span><div class="two"><button class="pick" data-g="11">11</button><button class="pick" data-g="7">7, quick</button></div><button id="play2" class="big">Play</button></div>
+<div id="palsV" hidden><div class="hd"><h2>Play friends</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><div class="two"><button id="hostB" class="hot"><b>1v1</b>2 phones</button><button id="host4B" class="blue"><b>2v2</b>4 phones</button></div><button id="joinB">Join with a code</button></div>
+<div id="gearV" hidden><div class="hd"><h2>Settings</h2><button data-back aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><button id="musB" class="set">Music<i></i></button><button id="sfxB" class="set">Sounds<i></i></button><button id="leftB" class="set">Left-handed<i></i></button>
+<button id="qrB">Share with a QR code</button>
+<div class="two"><button id="learn2" class="plain">Learn it again</button><button id="rulesB" class="plain" aria-expanded="false">Rules</button></div><p id="rules" hidden></p></div>
+<div id="qrV" hidden><div class="hd"><h2>Scan to play</h2><button id="qrX" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button></div><div id="siteQ" class="qr" role="img" aria-label="QR code for the game"></div><p>Have a friend point their phone’s camera at this.</p></div>
+<div id="pausedV" hidden><button id="resume" class="big" hidden>Keep playing</button><div class="two"><button id="again" class="plain">Start over</button><button id="quit" class="plain">Main menu</button></div></div>
+<div id="room" hidden><div id="invite"><b id="code" hidden></b><div id="roomQ" class="qr" role="img" aria-label="QR code that joins this match" hidden></div><p id="roomMsg" role="status"></p></div><form id="joinF" hidden><input id="codeIn" aria-label="Room code" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button class="hot">Join</button></form><div id="lobby" hidden><input id="nameIn" aria-label="Your name" placeholder="Your name" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false"><div class="two"><span>Team 1</span><span>Team 2</span><button data-s="0"></button><button data-s="2"></button><button data-s="1"></button><button data-s="3"></button></div><button id="go4" class="hot">Start</button></div><div class="two" id="ends"><button id="share" class="hot">Send the link</button><button id="roomX" class="plain">Back</button></div></div>
+<div id="vsLive" hidden><button id="vsKeep" class="big">Keep playing</button><div class="two"><button id="vsQuit" class="plain" style="grid-column:1/-1">Leave match</button></div></div>
+<div id="vsOver" hidden><button id="vsAgain" class="big">Rematch</button><div class="two"><button id="vsDone" class="plain">Leave</button><button id="vsTeams" class="plain" hidden>Change teams</button></div></div>
+</div>
+</section>
+<div id="coach" role="dialog" aria-live="polite" hidden><small></small><h2></h2><p></p><button class="big"></button></div>
+<div id="chat" role="group" aria-label="Quick chat" hidden></div>
+<style>
+body{font-family:Barlow,system-ui,sans-serif;background:#8fb7d3}
+#top,#menu,#chatB,#viewB,#pad,#hint{display:none!important}#gl,#fx{pointer-events:none}
+#call{top:calc(66px + env(safe-area-inset-top));text-shadow:0 2px 0 #14233c,0 0 10px #14233c80}#call b{font:900 clamp(44px,13vw,64px)/1 Shoulders,Impact,sans-serif;text-transform:uppercase}#call span{font-size:20px}
+#bar{position:fixed;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 8px 0;display:flex;gap:6px;justify-content:center}
+#bar button,#cols button{min-height:44px;border-radius:4px;background:#1f4f8f;color:#fff;padding:0 13px;font-size:17px}
+#bar button[aria-pressed=true]{background:#fff;color:#14233c}
+#tray{opacity:.999;position:fixed;left:0;right:0;bottom:0;background:#1f4f8f;padding:8px 0 calc(8px + env(safe-area-inset-bottom));color:#fff}
+#row{display:flex;gap:8px;overflow-x:auto;padding:0 10px;scrollbar-width:none;scroll-snap-type:x proximity}#row::-webkit-scrollbar{display:none}
+#row button{flex:none;width:108px;padding:0;min-height:0;border-radius:6px;background:#fff;color:#14233c;overflow:hidden;scroll-snap-align:center;border:3px solid #fff}
+#row img{display:block;width:100%;height:84px;object-fit:cover;background:#8fb7d3}#row b{display:block;font:900 18px/1.15 Shoulders,Impact,sans-serif;padding:4px 2px 5px;white-space:nowrap}
+#row button[aria-pressed=true]{background:#d8321f;border-color:#d8321f;color:#fff}
+#cols{position:fixed;left:0;right:0;bottom:calc(141px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center}
+#cols button{width:52px;padding:0;overflow:hidden;display:flex;border:3px solid #fff}#cols i{flex:1;align-self:stretch}#cols button[aria-pressed=true]{border-color:#d8321f}
+#wait{position:fixed;inset:0;display:grid;place-items:center;background:#1f4f8f;color:#fff;font:900 34px Shoulders,Impact,sans-serif}
+#row button:focus-visible,#bar button:focus-visible{outline:3px solid #14233c}
+</style>
+<div id="bar"><button id="whoB" aria-pressed="false">They sink it on you</button><button id="slowB" aria-pressed="false">Slow motion</button><button id="sndB" aria-pressed="true">Sound</button></div>
+<div id="cols" hidden></div>
+<div id="tray"><div id="row"></div></div>
+<div id="wait">Loading the yard</div>
+<script>
+function makeStage(g){
+  const fx=makeFx(g),$=i=>document.getElementById(i),{CUPS,T,CH,R,G}=g;
+  const PAIRS=[['#c8102e','#ffffff'],['#e87722','#1f2f5f'],['#4b2e83','#ffc72c'],['#9e1b32','#1a1a1a'],['#13294b','#4b9cd3'],['#ff5f05','#ffffff']];
+  let id='cannonball',theirs=false,slow=false,pair=0,cup=2,flips=0,ready=false,pending=false;
+  try{pair=+localStorage.getItem('boom-colors')||0}catch(e){}
+  const paint=()=>{document.querySelectorAll('#row button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));$('whoB').setAttribute('aria-pressed',theirs);$('slowB').setAttribute('aria-pressed',slow);$('sndB').setAttribute('aria-pressed',g.sfx);$('cols').hidden=id!=='game-day';document.querySelectorAll('#cols button').forEach((b,i)=>b.setAttribute('aria-pressed',i===pair))};
+  $('row').innerHTML=fx.LIST.map(e=>`<button data-id="${e.id}"><img src="thumbs/${e.id}.jpg" alt=""><b>${e.name}</b></button>`).join('');
+  $('cols').innerHTML=PAIRS.map((p,i)=>`<button data-p="${i}" aria-label="Color pair ${i+1}"><i style="background:${p[0]}"></i><i style="background:${p[1]}"></i></button>`).join('');
+  // one toss that always goes in: back to standing, then the guy throws
+  const go=()=>{g.sound();fx.stop();flips++;cup=theirs?(flips%2?0:1):(flips%2?2:3);g.S=null;g.after=null;g.leg=0;g.turn=theirs?1:0;g.next();tossIn=theirs?0:.35;ready=true;paint()};
+  let tossIn=0;
+  $('row').onclick=e=>{const b=e.target.closest('button');if(!b)return;id=b.dataset.id;b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});go()};
+  $('cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;pair=+b.dataset.p;try{localStorage.setItem('boom-colors',pair)}catch(x){}go()};
+  $('whoB').onclick=()=>{theirs=!theirs;go()};$('slowB').onclick=()=>{slow=!slow;paint()};$('sndB').onclick=()=>{g.sfx=!g.sfx;paint()};
+  return{fx,g,get cup(){return cup},set id(v){id=v},set theirs(v){theirs=v},go,
+   aim(S){const[x,z]=CUPS[cup],top=T+CH+.02,h=11.6,p=S.p,vy=Math.sqrt(2*G*(h-p[1])),t=vy/G+Math.sqrt(2*(h-top)/G);S.h=h;S.v=[(x-p[0])/t,vy,(z-p[2])/t];S.wind=S.eng=0},
+   sunk(){if(g.st!=='fly')return;const S=g.S;if(S.done!=='sink')console.warn('missed',S.done,S.p);g.st='rest';g.wait=99;g.noise.sink();const n=fx.play(id,cup,{colors:PAIRS[pair],near:cup<2});setTimeout(()=>g.call(theirs?'They sank it':'Sink!','3 points',1300),0);left=n+1.3},
+   frame(dt){if(slow)dt*=.3;if(tossIn>0&&(tossIn-=dt)<=0)g.myToss([0,-2.6],11.6,0);g.tick(dt);g.draw(dt);if(left>0&&(left-=dt)<=0)go()},
+   boot(yard){g.begin('match',11,0,[1,2,3,4]);g.S=null;paint();Promise.resolve(yard).then(()=>setTimeout(()=>{$('wait').remove();go()},600))}};
+}
+var left=0;
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="yard.js"></script>
+<script src="fx.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+if(!window.THREE){$('msg').textContent='The 3D library did not load. Check your connection and reopen the page.';}
+else{
+/* ---------- rules and physics: feet and seconds ---------- */
+const T=2.5,HX=2,HZ=4,R=.11,G=32.2,LIGHTS=10,CR=.27,CH=.62;
+const CUPS=[[-1.62,3.6],[1.62,3.6],[-1.62,-3.6],[1.62,-3.6]];
+// Random numbers live in the throw itself, so the same throw plays out the same on any phone.
+const HOW='Toss it 10 feet up onto their half. Grass is 1 point, cup then grass 2, in a cup 3. A catch stops it. A toss that misses the table can be kicked up and caught for 1 point, 3 times a match. Win by 2, and both teams get the same number of tosses.';
+const AX=11,AZ=14; // swipe sensitivity for aim and depth
+const ARM=2.1,HANDR=.42,GRAZE=.75,DIVE=3.8; // feet: arm length, catch radius around the hand, fingertip graze, longest dive
+let wind=0;
+const CURL=1.6; // how much spin bends the toss in the air
+const SETTLE=1.8,LOCK=.95; // seconds to come to rest, and how long you have to call a number
+const rnd=s=>{s.seed=(s.seed*16807)%2147483647;return s.seed/2147483647};
+function toss(from,land,h,dir){
+  const vy=Math.sqrt(2*G*(h-from[1])),t=vy/G+Math.sqrt(2*(h-T-R)/G);
+  return{p:[...from],v:[(land[0]-from[0])/t,vy,(land[1]-from[2])/t],dir,h,wind:0,eng:0,rq:0,tip:-1,hit:null,wide:false,kicks:0,need:0,kick:.24,spin:[9,6,4],seed:1+Math.floor(Math.random()*2e9),first:null,ok:false,cup:-1,done:null,t:0,hits:0,ev:null,set:null,face:0};
+}
+function step0(s,d){
+  const p=s.p,v=s.v,y0=p[1];s.ev=null;s.t+=d;
+  if(s.set!==null){ // staying on the table, unless it slides off the edge
+    s.set+=d;const q=Math.exp(-2.4*d);v[0]*=q;v[2]*=q;p[0]+=v[0]*d;p[2]+=v[2]*d;
+    for(const c of CUPS){const x=p[0]-c[0],z=p[2]-c[1],m=Math.hypot(x,z)||.01;if(m<CR+R){p[0]=c[0]+x/m*(CR+R);p[2]=c[1]+z/m*(CR+R);v[0]*=.3;v[2]*=.3}}
+    if(Math.abs(p[0])>HX||Math.abs(p[2])>HZ)s.set=null;else if(s.set>=SETTLE)s.done='table';
+    return}
+  if(s.t>6){s.face=s.face||1+Math.floor(rnd(s)*6);s.done=Math.abs(p[0])<HX&&Math.abs(p[2])<HZ?'table':'floor';return} // no throw lasts this long
+  v[1]-=G*d;if(!s.first&&!s.touch)v[0]+=(s.wind+s.eng*CURL)*d;p[0]+=v[0]*d;p[1]+=v[1]*d;p[2]+=v[2]*d;
+  const top=T+CH;
+  if(s.touch&&Math.abs(p[0])<HX&&Math.abs(p[2])<HZ){ // a knocked die bounces off the side or underside of the table, never up through it
+    const lo=T-.4,ox=p[0]-v[0]*d,oz=p[2]-v[2]*d;
+    if(y0<lo&&p[1]>=lo){p[1]=lo;v[1]=-Math.abs(v[1])*.3}
+    else if(p[1]>lo&&p[1]<T+R&&y0<T+R){if(Math.abs(oz)>=HZ){p[2]=oz;v[2]*=-.4}else if(Math.abs(ox)>=HX){p[0]=ox;v[0]*=-.4}}
+  }
+  for(let i=0;i<4;i++){
+    const dx=p[0]-CUPS[i][0],dz=p[2]-CUPS[i][1],q=Math.hypot(dx,dz)||.001;
+    if(q>CR+R||p[1]>top+R||p[1]<T)continue;
+    if(s.tip===i)continue;
+    const mine=CUPS[i][1]*s.dir>0,pow=Math.hypot(...v);
+    if(!s.first&&!s.touch){s.first='cup';s.ok=mine;s.wide=false}
+    if(y0>=top&&v[1]<0&&q<CR*.86){s.done='sink';s.cup=i;s.ev='sink';return}
+    const tipped=rnd(s)<.3&&pow>13;s.hit={i,x:-dx/q,z:-dz/q,pow,tipped};if(tipped)s.tip=i;
+    const nx=dx/q,nz=dz/q;
+    p[0]=CUPS[i][0]+nx*(CR+R+.01);p[2]=CUPS[i][1]+nz*(CR+R+.01);
+    if(y0>=top-.05){v[1]=Math.abs(v[1])*(.3+.25*rnd(s));v[0]=v[0]*.5+nx*(2+3*rnd(s));v[2]=v[2]*.5+nz*(2+3*rnd(s));s.spin=[rnd(s)*30,20,-25]}
+    else{const k=v[0]*nx+v[2]*nz;v[0]-=1.5*k*nx;v[2]-=1.5*k*nz}
+    if(mine&&!s.touch)s.cup=i;s.ev='cup';
+  }
+  if(Math.abs(p[0])<HX&&Math.abs(p[2])<HZ&&y0>=T+R&&p[1]<T+R){
+    p[1]=T+R;if(s.touch){v[0]=v[1]=v[2]=0;s.ev='table';s.done='back';return}
+    const hit=-v[1];s.ev='table';s.hits++;s.spin=[0,1,2].map(()=>(rnd(s)-.5)*44);
+    // A die lands on a face, an edge or a corner. A corner shoots it sideways, a flat face skids it.
+    if(!s.first){s.first='table';s.wide=false;s.ok=p[2]*s.dir>0;s.land=[p[0],p[2]];
+      // Spin (eng) decides which way it breaks; a good run-up (rq) makes it come off harder.
+      const k=rnd(s),flip=rnd(s)<.5?-1:1,e=s.eng,side=Math.abs(e)>.2?Math.sign(e):flip,calm=1-.6*Math.abs(e);v[1]=hit*(.36+.26*rnd(s));
+      if(s.dead){v[1]=hit*.08;v[0]*=.3;v[2]*=.25}
+      else if(s.tame){v[1]=hit*.52;v[0]*=.5;v[2]*=.8}
+      else if(k<s.kick){v[0]+=side*(3.8+3.2*rnd(s));v[2]*=.4+.5*rnd(s);s.shot=true}
+      else if(k<s.kick+.2){ // skids: hardly any bounce, and it leaves much faster than it landed
+        s.skid=s.shot=true;v[1]=hit*(.1+.1*rnd(s));v[2]*=1.9+.8*rnd(s);v[0]=v[0]*1.4+side*4*rnd(s);s.spin=[34*s.dir,side*30,20]}
+      else if(k<s.kick+.28){v[1]=hit*.1;v[0]*=.5;v[2]*=.35} // lands dead
+      else{v[0]+=flip*2.8*rnd(s)*calm;v[2]*=.7+.5*rnd(s)}
+      v[0]+=e*3.4;v[2]*=1+.35*s.rq;v[1]*=1+.1*s.rq}
+    else if(s.skid&&Math.hypot(v[0],v[2])>2.5)v[1]=Math.max(1.5,hit*.4);
+    else{v[1]=hit*(.35+.25*rnd(s));v[0]=v[0]*.85+(rnd(s)-.5)*3.4;v[2]*=.85}
+    if(v[1]<1.1){v[1]=0;s.set=0;s.face=1+Math.floor(rnd(s)*6)}
+  }
+  if(p[1]<R){p[1]=R;s.done='floor';s.ev='floor'}
+}
+// In a 1v1 each phone shows its own team in front. A toss from the other phone is worked out from the thrower's side
+// of the table and turned around, so both phones get exactly the same bounces.
+function flip(s){for(const a of[s.p,s.v])for(const i of[0,2])a[i]=-a[i];s.dir=-s.dir;s.wind=-s.wind;s.eng=-s.eng;s.spin=[-s.spin[0],s.spin[1],-s.spin[2]];
+  if(s.cup>=0)s.cup=3-s.cup;if(s.tip>=0)s.tip=3-s.tip;if(s.hit)s.hit={...s.hit,i:3-s.hit.i,x:-s.hit.x,z:-s.hit.z}}
+function step(s,d){if(!s.mir){step0(s,d);return}flip(s);step0(s,d);flip(s)}
+const copy=s=>({...s,p:[...s.p],v:[...s.v]});
+// A toss that misses the whole table (wide) can still be played: kick it up, then your other player catches it for a point.
+// need: how many kicks that takes, one more each time the team scores this way in a match. 0: they already have all MOSTK of them.
+const MOSTK=3,played=s=>!!(s.first||s.wide),fair=s=>s.first?s.ok:s.wide,short=s=>s.wide?Math.max(0,s.need-s.kicks):0; // played: past its first bounce, or never getting one. short: kicks still missing
+const misses=s=>{const c=copy(s);for(let i=0;i<900&&!c.done&&!c.first;i++)step(c,1/240);return !c.first};
+// Where a defender should meet the die: falling past chest height beyond the table.
+function meet(s){const c=copy(s);let n=0;while(!c.done&&n++<1500){step(c,1/240);if(played(c)&&(Math.abs(c.p[2])>HZ+.35||Math.abs(c.p[0])>HX+.35)&&c.v[1]<0&&c.p[1]<3.4)break}return c}
+const worth=s=>s.wide?0:s.touch&&(s.done==='sink'||s.done==='back')?(s.done==='back'&&s.cup>=0?2:1):s.done==='sink'?(s.ok?3:0):s.done==='floor'&&s.ok?(s.cup>=0?2:1):0;
+
+/* ---------- scene ---------- */
+const V=THREE.Vector3,scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(56,1,.1,200);
+const ren=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true});
+ren.outputEncoding=THREE.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+const mat=(c,o)=>new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear(),...o});
+const add=(g,m,x,y,z,to=scene)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;to.add(o);return o};
+const box=(a,b,c)=>new THREE.BoxGeometry(a,b,c),cyl=(a,b,h,n=14)=>new THREE.CylinderGeometry(a,b,h,n),sph=(r,n=14)=>new THREE.SphereGeometry(r,n,n);
+const yard=window.buildYard?buildYard(scene,ren).catch(e=>console.warn('The yard did not load:',e)):0; // everything around the table, see yard.js
+// table: chunky whitewashed lumber, four post legs, side boards with bolts, crossbeams underneath
+{const wood=(w,h,base,grain,n,wear)=>{ // painted boards with the wood showing through
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');let q=77;const R=()=>(q=(q*16807)%2147483647)/2147483647;
+  x.fillStyle=base;x.fillRect(0,0,w,h);
+  for(let i=0;i<n;i++){x.strokeStyle=grain;x.globalAlpha=.05+R()*.17;x.lineWidth=.6+R()*2;const a=R()*w,y=R()*h,l=h*(.1+R()*.5);x.beginPath();x.moveTo(a,y);x.bezierCurveTo(a+R()*6-3,y+l*.3,a+R()*6-3,y+l*.7,a+R()*4-2,y+l);x.stroke()}
+  for(let i=0;i<wear;i++){const a=R()*w,y=R()*h,r=5+R()*w*.09;x.globalAlpha=.05+R()*.12;x.fillStyle=R()<.6?grain:'#fffaf0';x.beginPath();x.ellipse(a,y,r*.5,r*(1+R()*1.6),R()*.4-.2,0,7);x.fill()}
+  x.globalAlpha=1;return{c,x,R}};
+ const tex=c=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t};
+ const top=wood(512,1024,'#dccfb6','#9a7f5c',420,46);{const{x,R}=top;
+  x.strokeStyle='#7d684b';x.globalAlpha=.6;x.lineWidth=2.5;x.strokeRect(1,1,510,1022);x.globalAlpha=.28;x.lineWidth=2;for(const a of[256]){x.beginPath();x.moveTo(a,0);x.lineTo(a,1024);x.stroke()}
+  x.globalAlpha=.22;x.strokeStyle='#6d5134';for(let i=0;i<7;i++){x.lineWidth=2.5;x.beginPath();x.arc(60+R()*390,80+R()*860,30+R()*4,R()*2,R()*2+4.6);x.stroke()} // old cup rings
+  x.globalAlpha=.5;x.fillStyle='#6d5134';for(let i=0;i<60;i++){x.beginPath();x.arc(R()*512,R()*1024,.8+R()*1.3,0,7);x.fill()}x.globalAlpha=1} // dents from dice
+ const side=wood(128,512,'#e6ddcb','#94795a',120,16),TT=tex(top.c),TS=tex(side.c),W=new THREE.Color('#ffffff');
+ const mt=new THREE.MeshLambertMaterial({color:W,map:TT}),ms=new THREE.MeshLambertMaterial({color:W,map:TS}),tr=TS.clone();tr.rotation=Math.PI/2;tr.center.set(.5,.5);tr.needsUpdate=true;const mr=new THREE.MeshLambertMaterial({color:W,map:tr}),bolt=mat('#6b5a45');
+ add(box(HX*2,.1,HZ*2),[ms,ms,mt,ms,ms,ms],0,T-.05,0);
+ const D=.42,t=.13,P=.36; // side board depth and thickness, leg size
+ for(const z of[-1,1])add(box(HX*2,D,t),mr,0,T-.1-D/2,z*(HZ-t/2));
+ for(const x of[-1,1])add(box(t,D,HZ*2-t*2),[mr,mr,ms,ms,ms,ms],x*(HX-t/2),T-.1-D/2,0);
+ const lh=T-.1-D;for(const x of[-1,1])for(const z of[-1,1]){const X=x*(HX-P/2-.02),Z=z*(HZ-P/2-.02);add(box(P,lh,P),ms,X,lh/2,Z);
+  for(const y of[.13,.3])for(const o of[-.07,.09]){const b=add(cyl(.026,.026,.03,8),bolt,X+o,T-.1-y,z*HZ);b.rotation.x=Math.PI/2;const e=add(cyl(.026,.026,.03,8),bolt,x*HX,T-.1-y,Z+o);e.rotation.z=Math.PI/2}}
+ for(const z of[-1,1])add(box(HX*2-P*2,.3,.14),mr,0,.72,z*(HZ-P/2-.02));
+ for(const x of[-1,1])add(box(.14,.3,HZ*2-P*2),[mr,mr,ms,ms,ms,ms],x*(HX-P/2-.02),1.12,0)}
+add(box(HX*2-.04,.006,.045),mat('#8a7355'),0,T+.004,0);
+// cups
+const cups=CUPS.map(([x,z])=>{const g=new THREE.Group();g.position.set(x,T,z);scene.add(g);
+ add(new THREE.CylinderGeometry(CR,CR*.74,CH,20,1,true),mat('#d8321f',{side:THREE.DoubleSide}),0,CH/2,0,g);add(cyl(CR*.9,CR*.9,.02,20),mat('#a9dcec'),0,CH+.004,0,g);
+ const r=add(new THREE.TorusGeometry(CR,.028,8,24),mat('#ffffff'),0,CH,0,g);r.rotation.x=Math.PI/2;add(cyl(CR*.74,CR*.74,.03,20),mat('#a82416'),0,.02,0,g);return g});
+// players
+const lerp=(a,b,t)=>a+(b-a)*t;
+const UP=new V(0,1,0),AIR=.66,LEAP=1.9,REL=.3; // jump toss: time in the air, height, and when the die leaves the hand
+function person(x,z,shirt,skin,hat,face){
+  const g=new THREE.Group();scene.add(g);const S=mat(skin),C=mat(shirt);
+  const legs=[-.27,.27].map(a=>{const l=new THREE.Group();l.position.set(a,2.35,0);g.add(l);add(cyl(.25,.2,1.05),mat('#39424f'),0,-.48,0,l);const k=new THREE.Group();k.position.y=-1.08;l.add(k);l.knee=k;add(sph(.17,10),S,0,0,0,k);add(cyl(.16,.12,1.12),S,0,-.52,0,k);add(box(.32,.2,.6),mat('#fff'),0,-1.16,face*.1,k);return l});
+  add(cyl(.5,.42,1.75,16),C,0,3.2,0,g).scale.z=.68;add(sph(.5),C,0,4.02,0,g).scale.set(1,.42,.68);
+  add(cyl(.15,.17,.35),S,0,4.3,0,g);add(sph(.42,18),S,0,4.75,0,g);
+  const k=mat(hat);add(new THREE.SphereGeometry(.45,18,10,0,7,0,1.45),k,0,4.82,0,g);add(box(.6,.06,.45),k,0,4.86,face*.5,g);
+  for(const e of[-.15,.15])add(sph(.05,8),mat('#22150f'),e,4.72,face*.39,g);
+  const arms=[-1,1].map(s=>{const a=add(cyl(.125,.11,1),S,0,0,0,g),f=add(cyl(.11,.09,1),S,0,0,0,g),e=add(sph(.115,8),S,0,0,0,g),sl=add(cyl(.17,.17,1),C,0,0,0,g),h=add(sph(.17,10),S,0,0,0,g);return{s,a,f,e,sl,h,to:new V(s*.65,2.7,face*.25),cur:new V(s*.65,2.7,face*.25),pn:new V(0,1,0),pf:new V(0,0,face),pw:0}});
+  g.position.set(x,0,z);const ms=[];g.traverse(o=>o.material&&ms.push(o.material));return{pose:{pitch:0,roll:0,yaw:0,wide:0,sink:0,sx:0,step:0,sX:0,sZ:0,sL:0,hy:0,hp:0},set:0,got:null,ph:Math.random()*6.28,toss:null,jx:0,jz:0,land:0,hip:[0,0],kn:[0,0],lean:0,twist:0,hold:-1,kick:null,ms,fade:1,y:0,air:0,vx:0,vz:0,ux:0,uz:0,sp:9.5,dv:null,grab:null,cr:0,crT:0,yaw:0,g,x,z,tx:x,tz:z,hx:x,hz:z,face,legs,arms,w:0};
+}
+// Dive: the body tips over from the feet while flying forward, slides, then gets up.
+const TIP=.34,DOWN=.95,UPT=1.4;
+const tilt=t=>t<TIP?1.38*Math.sin(t/TIP*Math.PI/2):t<DOWN?1.38:1.38*Math.max(0,.5+.5*Math.cos((t-DOWN)/(UPT-DOWN)*Math.PI));
+// How the body is held through a dive, from 0 to 1 each: laid out in the air, flat on the grass, pushing back up.
+const diving=v=>{const up=ease((v.t-DOWN+.12)/.3)*(1-ease((v.t-UPT+.16)/.16));return{air:ease(v.t/.16)*(1-ease((v.t-.36)/.2)),flat:ease((v.t-.36)/.2)*(1-ease((v.t-DOWN+.12)/.3)),up}};
+function dive(p,w,t){const dx=w[0]-p.x,dz=w[2]-p.z,D=Math.hypot(dx,dz)||1,need=Math.min(D,DIVE)-ARM*.9;
+  if(vs&&us.includes(p)&&(both||p===ctl))send({k:'dive',i:us.indexOf(p),x:p.x,z:p.z,w:[...w],t});
+  p.dv={t:0,dx:dx/D,dz:dz/D,v:Math.max(2,Math.min(12,(need-3.98*Math.sin(tilt(t)))/t))};play('toss',.45,.75)}
+const blocked=(x,z)=>Math.abs(x)<2.4&&Math.abs(z)<4.35;
+// Players are solid. Whoever is moving gives way, and they slide around each other instead of passing through.
+const BODY=1.25;
+function shove(p){for(const o of us.includes(p)?us:bots){if(o===p)continue;let x=p.x-o.x,z=p.z-o.z,d=Math.hypot(x,z);if(d>=BODY)continue;if(d<.01){x=.01;z=.01;d=.014}
+  const a=Math.hypot(p.vx,p.vz)+.4,b=Math.hypot(o.vx,o.vz)+.4,share=o.air||o.dv?1:a/(a+b),n=BODY-d;let ux=x/d,uz=z/d;
+  if((p.vx*ux+p.vz*uz)<-1){const t=(-uz*p.vx+ux*p.vz)>=0?.5:-.5;const qx=ux-uz*t,qz=uz+ux*t,m=Math.hypot(qx,qz);ux=qx/m;uz=qz/m} // head-on: slip to one side
+  const go=(q,k)=>{const nx=q.x+ux*n*k,nz=q.z+uz*n*k;if(!blocked(nx,nz)){q.x=nx;q.z=nz}};go(p,share);go(o,-(1-share));
+  if(Math.hypot(p.x-o.x,p.z-o.z)<BODY-.02){const e=BODY-Math.hypot(p.x-o.x,p.z-o.z);ux=p.x-o.x;uz=p.z-o.z;const m=Math.hypot(ux,uz)||1;ux/=m;uz/=m;const nx=p.x+ux*e,nz=p.z+uz*e;if(!blocked(nx,nz)){p.x=nx;p.z=nz}else{o.x-=ux*e;o.z-=uz*e}}
+  for(const q of[p,o])if(q!==ctl&&!q.dv&&Math.hypot(q.tx-(q===p?o:p).x,q.tz-(q===p?o:p).z)<BODY){q.tx=q.x;q.tz=q.z}}} // someone is standing where he wanted to go
+function limb(p,dt){
+  const ox=p.x,oz=p.z;
+  if(p.kick&&p.kick.vx!==undefined&&p.kick.t<p.kick.T){const x=p.x+p.kick.vx*dt,z=p.z+p.kick.vz*dt;if(!blocked(x,z)){p.x=x;p.z=z}p.tx=p.x;p.tz=p.z}
+  const F=p.face,hip=[0,0],kn=[0,0],fwd=-F;let lean=0,twist=0,snap=16; // hip and knee angles: positive swings a leg forward, or folds a knee
+  if(p.dv){const v=p.dv;v.t+=dt;const q=v.v*(v.t<.4?1:Math.exp(-(v.t-.4)*7))*dt,nx=p.x+v.dx*q,nz=p.z+v.dz*q;if(!blocked(nx,nz)){p.x=nx;p.z=nz}
+    const u=Math.min(1,v.t/.42);p.y=1.7*u*(1-u);p.tx=p.x;p.tz=p.z;const D=diving(v),b=v.dx>0?0:1,flap=Math.sin(v.t*19)*D.flat*Math.exp(-(v.t-.4)*4);snap=20; // the push-off leg trails straight, the other knee bends, heels kick up on landing, then the knees come under him
+    hip[b]=-.3*D.air-.1*D.flat+1.35*D.up;kn[b]=.12*D.air+.75*D.flat+flap*.35+2*D.up;hip[1-b]=.45*D.air-.05*D.flat+.75*D.up;kn[1-b]=1.05*D.air+.4*D.flat-flap*.35+1.5*D.up;
+    if(!v.hit&&v.t>.4){v.hit=true;play('land',.9)}if(v.t>=UPT)p.dv=null}
+  else if(p.air>0){const x=p.x+p.jx*dt,z=p.z+p.jz*dt;if(!blocked(x,z)){p.x=x;p.z=z}else p.jx*=.8;p.tx=p.x;p.tz=p.z}
+  else{const dx=p.tx-p.x,dz=p.tz-p.z,q=Math.hypot(dx,dz),mv=Math.min(q,p.sp*dt);if(q>.004){const nx=p.x+dx/q*mv,nz=p.z+dz/q*mv;if(!blocked(nx,nz)||blocked(p.x,p.z)){p.x=nx;p.z=nz}else if(!blocked(nx,p.z))p.x=nx;else if(!blocked(p.x,nz))p.z=nz;p.w+=mv*1.75}}
+  shove(p);
+  const K=1-Math.exp(-dt*14);p.vx+=((p.x-ox)/Math.max(dt,.001)-p.vx)*K;p.vz+=((p.z-oz)/Math.max(dt,.001)-p.vz)*K;
+  const run=Math.hypot(p.vx,p.vz);if(run>4.5&&!p.dv&&!p.air){p.rt=.45;p.rx=p.vx;p.rz=p.vz}else p.rt=(p.rt||0)-dt; // remembers a run-up that just ended
+  if(p.dv){}
+  else if(p.air>0){ // up off one foot: the throwing-side knee drives, the plant leg trails, then reaches for the ground
+    p.air=Math.max(0,p.air-dt);const u=1-p.air/AIR,d=p.toss?p.toss.arm:1,o=1-d,up=Math.min(1,u/.3),dn=Math.max(0,(u-.68)/.32);p.y=4*LEAP*u*(1-u);snap=26;
+    hip[d]=1.5*up*(1-dn*.75);kn[d]=1.75*up*(1-dn*.7);hip[o]=-.5*up+dn*.75;kn[o]=.25+.75*up*(1-dn);if(!p.air){p.land=.3;p.sp=Math.max(p.sp,9)}}
+  else{const A=Math.min(1,run/9);p.y=run>1?Math.abs(Math.cos(p.w))*.16*A:0;
+    if(run>1)for(let i=0;i<2;i++){const f=p.w+i*Math.PI,back=(p.vx*Math.sin(p.yaw)+p.vz*Math.cos(p.yaw))*F<0?-1:1;hip[i]=Math.sin(f)*.85*A*back+.12*A;kn[i]=.18*A+1.25*A*Math.max(0,Math.cos(f)*1)}
+    if(p.land>0){p.land-=dt;const q=Math.sin(Math.max(0,p.land)/.3*Math.PI);hip[0]+=.55*q;hip[1]+=.55*q;kn[0]+=1*q;kn[1]+=1*q;lean+=.16*q}}
+  if(p.toss){const Q=p.toss;Q.t+=dt;const u=Q.t/Q.T,s=Q.arm?1:-1;twist=s*F*(u<1?lerp(.5,-.1,Math.max(0,(u-.35)/.65)):-.3);lean+=(Q.jump?1:.6)*(u<.45?-.16:u<1?-.02:.14);
+    if(!Q.jump&&u<1.6){const o=Q.arm?0:1;hip[o]+=.4;kn[o]+=.3;hip[1-o]-=.15}if(Q.t>Q.T+.34)p.toss=null}
+  p.lean+=(lean-p.lean)*(1-Math.exp(-dt*18));p.twist+=(twist-p.twist)*(1-Math.exp(-dt*20));
+  const J=1-Math.exp(-dt*(snap+8));p.legs.forEach((l,i)=>{p.hip[i]+=(hip[i]-p.hip[i])*J;p.kn[i]+=(kn[i]-p.kn[i])*J;
+    if(p.kick&&p.kick.leg===i)l.knee.rotation.x=0;else{l.rotation.set(fwd*p.hip[i],0,0);l.knee.rotation.x=-fwd*p.kn[i]}});
+  // Everyone keeps squared up to the table.
+  const fx=-p.x*.75,fz=(p.face<0?-1:1)-p.z,yw=Math.atan2(fx*p.face,fz*p.face);p.yaw+=(yw-p.yaw)*(1-Math.exp(-dt*8));
+  p.cr+=((p.dv?0:p.crT)-p.cr)*(1-Math.exp(-dt*20));for(const l of p.legs)l.scale.y=(2.35-p.cr)/2.35;
+  let turnTo=0;if(p.kick){const K=p.kick;K.t+=dt;if(p.dv){K.live=false;K.fade=(K.fade??1)*Math.exp(-dt*20)}const u=K.t<K.T?K.t/K.T:Math.max(0,1-(K.t-K.T-.06)/.22);K.u=u*u*(3-2*u)*(K.fade??1);if(p!==ctl||!K.live)K.u=K.was=(K.was??0)+(K.u-(K.was??0))*(1-Math.exp(-dt*34));else K.was=K.u;
+    if(K.t<=K.T||!K.dir){const x=K.to.x-p.x,z=K.to.z-p.z;if(Math.hypot(x,z)>.3||!K.dir){const a=Math.atan2(x*F,z*F)-p.yaw;K.turn=clamp(Math.atan2(Math.sin(a),Math.cos(a)),-1.9,1.9)}}
+    turnTo=K.turn*K.u} // he turns to face the die he is kicking, so the leg swings forward and never out sideways
+  const drop=p.air>0||p.dv||p.kick?0:Math.min(...[0,1].map(i=>2.35-(1.08*Math.cos(p.hip[i])+1.27*Math.cos(p.hip[i]-p.kn[i])))); // sink so the lower foot touches down
+  const g=p.g;g.position.set(p.x,p.y-p.cr-Math.max(0,drop),p.z);
+  if(p.dv){const v=p.dv,D=diving(v),a=Math.atan2(v.dx*F,v.dz*F)-p.yaw,to=clamp(Math.atan2(Math.sin(a),Math.cos(a)),-1.75,1.75)*.72*ease(v.t/.3)*(1-ease((v.t-DOWN)/(UPT-DOWN))); // chest turns toward the grass
+    g.quaternion.setFromAxisAngle(new V(v.dz,0,-v.dx),tilt(v.t)).multiply(new THREE.Quaternion().setFromAxisAngle(UP,p.yaw+to));
+    if(D.up>0){const foot=Math.min(...[0,1].map(i=>2.35-(1.08*Math.cos(p.hip[i])+1.27*Math.cos(p.hip[i]-p.kn[i]))));g.position.addScaledVector(UP.clone().applyQuaternion(g.quaternion),-Math.max(0,foot)*D.up)}}
+  else{const c=Math.cos(p.yaw),n=Math.sin(p.yaw);g.rotation.set((p.vx*n+p.vz*c)*(p.air?.008:.019)+p.lean*F,p.yaw+p.twist+turnTo,-(p.vx*c-p.vz*n)*.016,'YXZ')}
+  g.updateMatrixWorld(true);
+  if(p.kick){const K=p.kick,l=p.legs[K.leg];if(K.t<=K.T||!K.dir){const d=g.worldToLocal(K.to.clone()).sub(l.position).normalize(),z=Math.max(d.z*F,.25);K.dir=d.set(clamp(d.x,-.6*z,.6*z),Math.min(d.y,.1),F*z).normalize()} // after the hit the leg just comes back down, wherever he runs next
+    l.quaternion.slerpQuaternions(new THREE.Quaternion(),new THREE.Quaternion().setFromUnitVectors(new V(0,-1,0),K.dir),K.u);if(K.t>K.T+.3){p.kick=null;l.rotation.set(0,0,0)}}
+  if(p.dv){const v=p.dv;let low=9;for(const l of p.legs)for(const[o,y]of[[l,-1.08],[l.knee,-1.27]])low=Math.min(low,o.localToWorld(new V(0,y,0)).y);
+    const h=g.localToWorld(new V(0,4.9,0)),x=HX+.55-Math.abs(h.x),z=HZ+.55-Math.abs(h.z),b=v.back||(v.back=[0,0]),in_=!p.grab&&x>0&&z>0,k=1-Math.exp(-dt*14); // a dive at the table's edge stops short of it
+    if(in_&&v.side===undefined)v.side=x<z?0:1;if(in_)b[v.side]+=((v.side?Math.sign(p.z)*z:Math.sign(p.x)*x)-b[v.side])*k;const q=1-ease((v.t-DOWN)/(UPT-DOWN));
+    g.position.x+=b[0]*q;g.position.z+=b[1]*q;if(low<.16)g.position.y+=.16-low;g.updateMatrixWorld(true)} // knees and feet stay on top of the grass
+  carry(p,dt,run);
+  g.updateMatrixWorld(true);
+}
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const nearer=(p,w)=>p.g.worldToLocal(w.clone()).x>0?1:0; // the hand on the die's side
+// A die already in the catching hand passes to the other one first.
+function freeHand(p,arm){if(p.hold!==arm)return;p.hold=1-arm;if(first&&first.p===p&&first.arm===arm){first.arm=1-arm;first.fly=.3}}
+// Where the reaching hand is for the rules. The drawn hand swings around this path and meets it at the die.
+const SHO=m=>new V(m.s*.52,3.98,0);
+function handAt(p,G){const u=Math.min(1,G.t/G.T),sh=SHO(p.arms[G.arm]),d=p.g.worldToLocal(G.from.clone().lerp(G.to,u*(2-u))).sub(sh),L=clamp(d.length(),.5,ARM);return sh.addScaledVector(d.normalize(),L)}
+// How to catch it: reach up like a baseball, swat down on it, or scoop it from below.
+function catchHow(p,G){if(p.dv)return'dive';const y=G.to.y,d=p.g.worldToLocal(G.to.clone()),flat=Math.hypot(d.x,d.z);
+  if(y>4.35)return'over';return y>2.2&&flat<2.15&&Math.abs(Math.floor(G.to.x*37+G.to.z*23))%2?'swat':'scoop'}
+// Who is waiting on a toss, and how sharp they are: 0 relaxed, 1 set.
+function onGuard(p){if(st==='menu'||st==='replay'||us.includes(p)!==!!turn)return 0;if(st==='fly'&&S&&!S.done)return S.first?1:.92;return st==='wind'||st==='aim'||st==='leap'?.8:0}
+const TOPY=T;
+function carry(p,dt,run){
+  const F=p.face,g=p.g,G=p.grab,P=p.pose,now=clock2,f=new V(0,0,F),want=onGuard(p);p.set+=(want-p.set)*(1-Math.exp(-dt*(want>p.set?7:3.5)));
+  const A=p.set*(p.dv||p.air?0:1)*(1-.75*Math.min(1,run/6)),still=1-Math.min(1,run/3),beat=now*(5.2+.5*Math.sin(p.ph))+p.ph,slow=now*1.5+p.ph;
+  // A quick split step as the die leaves the hand and again when it bounces.
+  const since=S&&!S.done&&st==='fly'&&want?Math.min(S.t,S.first?S.t-(S.t1??(S.t1=S.t)):9):9,hop=since<.3?Math.sin(since/.3*Math.PI):0;
+  const T={pitch:.05+.36*A+.02*Math.sin(slow)*still,roll:(.022*(1-A)*Math.sin(slow*.5)+.035*A*Math.sin(beat*.5))*still,yaw:0,wide:.05+.3*A,sink:.03+.27*A+.035*A*Math.sin(beat)*still+.13*hop*A,sx:(.07*(1-A)*Math.sin(slow*.5)+.1*A*Math.sin(beat*.5))*still,step:0};
+  if(p.toss||p.air){T.pitch=p.air?.06:.02;T.wide=.05;T.sink=0}
+  if(p.kick)Object.assign(T,{pitch:-.12,wide:.05,sink:0,sx:0}); // leans back over the planted leg
+  const D=p.dv&&diving(p.dv);if(D)Object.assign(T,{pitch:-.22*D.air-.42*D.flat+.75*D.up,roll:0,wide:.05+.16*D.flat+.12*D.up,sink:0,sx:0});
+  let fast=12;
+  p.arms.forEach((m,i)=>{
+    const s=m.s,out=new V(s,0,0),mine=G&&G.arm===i,own=heldBy&&heldBy[0]===p&&heldBy[1]===i;let aim=m.to,rate=16,pn=null,pf=null,pw=0,turnRate=14;
+    if(mine){ // reaching for the die
+      if(!G.how)G.how=catchHow(p,G);
+      const u=Math.min(1,G.t/G.T),k=Math.min(1,G.T/.16),late=Math.max(0,G.t-G.T),at=handAt(p,G),h=new V(at.x-s*.35,0,at.z);if(h.length()<.35)h.copy(f);h.normalize();aim=at.clone();if(!G.slip)G.slip=m.cur.clone().sub(at);aim.addScaledVector(G.slip,(1-u)**2); // starts from wherever the hand is drawn, and joins the real path
+      turnRate=34;pw=1;
+      if(G.how==='scoop'){const w=u<.5?ease(u*2):1-ease(u*2-1);aim.y+=-.95*k*w+late*6;aim.addScaledVector(h,-.4*k*w);pn=new V(0,1,0).addScaledVector(h,-.25+.45*w);pf=h.clone().multiplyScalar(.9);pf.y=-.2-.75*w}
+      else if(G.how==='swat'){const w=u<.5?ease(u*2):1-(u*2-1)**2,e=ease((u-.5)*2);aim.y+=1.55*k*w-late*7;aim.addScaledVector(h,-.25*k*w);pn=f.clone().multiplyScalar(.8*(1-e));pn.y=-.55-.45*e;pf=h.clone().multiplyScalar(.55+.45*e);pf.y=.85*(1-e)-.12*e}
+      else if(G.how==='over'){const w=Math.sin(u*Math.PI);aim.y-=.35*k*w;aim.addScaledVector(f,.2*k*w-late*3);pn=f.clone().multiplyScalar(.85);pn.y=.45;pf=new V(s*.22,1,F*-.05)}
+      else{pn=new V(0,1,0).applyQuaternion(g.quaternion.clone().invert())}
+      aim.y=Math.max(aim.y,.22-g.position.y);m.cur.copy(aim);
+      if(G.how!=='dive'){const y=G.to.y,e=ease(G.t/(G.T*.8)),q=(a,b)=>lerp(a,b,e);fast=20;
+        T.pitch=q(T.pitch,G.how==='over'?-.1:clamp(.16+(3.6-y)*.2+Math.max(0,at.z*F-.6)*.16,.12,.72));T.roll=q(T.roll,-at.x*F*.12*(G.how==='over'?.7:1));T.yaw=q(0,-s*F*(G.how==='over'?.22:.34));T.sink=q(T.sink,G.how==='over'?0:.12);
+        T.step=e;P.sL=i;P.sX=clamp(at.x-s*.3,-.7,.7)*.6;P.sZ=clamp(at.z*F,0,1.2)*.45}}
+    else if(p.got&&p.got.arm===i){ // it is in the hand: finish the swing, then bring it in and show it
+      const q=p.got;q.t+=dt;const at=g.worldToLocal(q.at.clone()),h=q.how;rate=q.t<.06?60:q.t<.2?20:11;pw=1;turnRate=16;
+      if(q.t<.2){aim=at;const w=ease(q.t/.12);if(h==='scoop'){aim.y+=.55*w;pn=new V(0,1,0);pf=new V(-s*.1,.15,F)}else if(h==='swat'){aim.y=Math.max(.3-g.position.y,aim.y-.5*w);pn=new V(0,-1,0);pf=new V(-s*.2,-.15,F)}else{aim.addScaledVector(f,-.4*w);aim.y-=.15*w;pn=new V(0,.35,F);pf=new V(s*.2,1,0)}}
+      else{aim=m.to;pn=new V(-s*.5,.85,-F*.25);pf=new V(-s*.15,.45,F*.9)}
+      if(q.t<.35){T.pitch=lerp(h==='over'?-.06:.3,.06,ease(q.t/.35));T.yaw=-s*F*.3*(1-ease(q.t/.35))}
+      if(q.t>.9)p.got=null}
+    else if(p.toss){const Q=p.toss,u=Q.t/Q.T;
+      if(Q.arm===i){ // the arm drops behind the hip, whips under and up, and follows through overhead
+        const e=Math.max(0,(u-.32)/.68),th=u<.32?lerp(-.3,-1,u/.32):u<1?lerp(-1,2.05,e*e*(3-2*e)):2.05+.8*(1-Math.exp(-(Q.t-Q.T)*13));
+        m.to.set(s*lerp(.6,.4,Math.min(1,u)),3.98-Math.cos(th)*2.05,F*Math.sin(th)*2.05);m.cur.lerp(m.to,1-Math.exp(-dt*48));
+        pn=new V(-s*.15,Math.sin(th),F*Math.cos(th));pf=new V(0,-Math.cos(th),F*Math.sin(th));pw=1;turnRate=40;T.pitch=u<1?lerp(.2,-.04,ease(u)):-.1;T.yaw=-s*F*(u<1?lerp(-.35,.25,ease(u)):.3)}
+      else if(p.hold<0)m.to.set(s*(Q.jump?1.75:1.2),Q.jump?4.45:3.4,F*(u<1?.75:.1))} // the other arm goes out for balance
+    else{const free=m.rest&&m.rest.equals(m.to),holds=p.hold===i&&!own;
+      if(run>2&&!p.dv&&!p.air&&free){const w=Math.sin(p.w+(s>0?0:Math.PI))*Math.min(1,run/9);aim=new V(s*.62,3.05+.45*Math.max(0,w),F*(.45+1.05*w))} // pump the arms on a run
+      else if((free||holds)&&!p.dv){ // hanging loose, or out in front and open when a toss is coming
+        const loose=holds?new V(s*.6,2.75,F*.75):new V(s*(.74+.02*Math.sin(slow+s)),2.2,F*(.2+.05*Math.sin(slow*.7+s*1.3))),hot=S&&S.first&&want?1:0,
+          room=Math.abs(p.x)<2.9?clamp(Math.abs(p.z)-4.15,.7,1.38):1.38, // keep the hands clear of the table and cups
+          set=new V(s*(.72+.05*Math.sin(beat*.5+s)),2.62+.6*(1.38-room)+.14*hot+.05*Math.sin(beat+s*.8),F*(room+.05*Math.sin(beat*.5+s*2)));if(holds)set.set(s*.5,2.8+.3*(1.38-room),F*Math.min(1.15,room));
+        aim=loose.lerp(set,A);rate=9;pw=Math.max(A*.95,holds?.8:0);pn=new V(-s*.55,.8,F*.12);pf=new V(-s*.18,-.1+.25*hot,F)}
+      else if(own){pn=new V(-s*.35,.9,0);pf=new V(-s*.1,.1,F);pw=.85}}
+    if(D&&!mine&&!(own&&D.up<.5)){ // arms: both reach out in the air, then the hands push him off the grass
+      const out=new V(s*.42,5.6,F*.35),push=new V(s*.95,3.55,F*1.35),q=Math.max(D.up,ease((p.dv.t-.8)/.2));aim=own?m.to:out.lerp(push,q);rate=18;pn=new V(-s*.1,.2*q-.1,F);pf=new V(0,1,F*.2);pw=.9}
+    // turn the palm
+    const K=1-Math.exp(-dt*turnRate);m.pw+=(pw-m.pw)*K;if(pn){m.pn.lerp(pn.normalize(),m.pw<.05?1:K).normalize();if(pf)m.pf.lerp(pf.normalize(),m.pw<.05?1:K).normalize();else m.pf.copy(m.cur).sub(SHO(m)).normalize()}
+    if(!mine){m.cur.lerp(aim,1-Math.exp(-dt*rate)); // drawn hands never go through the grass or the tabletop
+      const w=g.localToWorld(m.cur.clone()),y=Math.abs(w.x)<HX+.3&&Math.abs(w.z)<HZ+.3&&w.y>TOPY-1.1?TOPY+.35:.2;if(w.y<y){w.y=y;m.cur.copy(g.worldToLocal(w))}}
+    const sh=SHO(m),d=m.cur.clone().sub(sh),L=Math.max(.5,Math.min(d.length(),ARM));d.normalize();const hand=sh.clone().addScaledVector(d,L),B=1.09,pole=new V(s*(.55+(mine&&G.how==='swat'?.6:0)),-.65,-F*.75);
+    pole.addScaledVector(d,-pole.dot(d)).normalize();const el=sh.clone().addScaledVector(d,L/2).addScaledVector(pole,Math.sqrt(Math.max(0,B*B-L*L/4)));
+    const bone=(o,x,y)=>{const v=y.clone().sub(x),l=v.length();o.quaternion.setFromUnitVectors(UP,v.normalize());o.scale.y=l;o.position.copy(x).addScaledVector(v,l/2)};
+    bone(m.a,sh,el);bone(m.f,el,hand);bone(m.sl,sh,sh.clone().lerp(el,.6));m.e.position.copy(el);m.h.position.copy(hand)});
+  const E=1-Math.exp(-dt*fast);for(const k in T)P[k]+=(T[k]-P[k])*E}
+const palm=(p,a)=>p.arms[a].h.getWorldPosition(new V());
+const reach=(p,arm,w)=>p.arms[arm].to.copy(p.g.worldToLocal(new V(w[0],w[1],w[2])));
+const rest=p=>p.arms.forEach((m,i)=>{if(p.hold===i){m.to.set(m.s*.62,2.95,p.face*.75);m.rest=null}else{m.to.set(m.s*.68,2.45,p.face*.35);m.rest=m.to.clone()}}); // a held die stays in hand
+const idle=(p,def)=>{p.sp=9.5;p.grab=null;p.crT=0;p.ux=p.uz=0;p.toss=null;p.got=null;p.tx=p.hx;p.tz=def===true&&p.face<0?7.4:p.hz;rest(p)};
+const us=[person(-2.95,4.7,'#d8321f','#b97a50','#fff6e4',-1),person(2.95,4.7,'#d8321f','#e8b48c','#2b1a12',-1)];
+const bots=[person(-2.4,-4.9,'#1f5fbf','#e2aa80','#f2b632',1),person(2.4,-4.9,'#1f5fbf','#8a5636','#fff6e4',1)];
+// The 3D character. The old figures still do all the moving and catching, and this body is posed over them every frame.
+let wear=()=>{},recast=()=>{};const shuffle=()=>{const a=[1,2,3,4];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+{
+const SCALE=3,SOLE=.427; // model meters to feet, ankle to ground
+const TEAM=['#d8321f','#1f5fbf'],SHIRT='#c4402f',lin=c=>new THREE.Color(c).convertSRGBToLinear(); // 1 mullet and visor, 2 long hair and hanging sunglasses, 3 backwards hat and sunglasses strap, 4 camo hat and beard
+const crew={}; // each character is one mesh, with a coat of paint per team
+function paintFor(C,team){
+  if(C.geo[team])return C.geo[team];const{H,A}=C,g=new THREE.BufferGeometry(),n=H.v,rgb=new Float32Array(n*3),to=lin(TEAM[team]),from=lin(SHIRT),L=x=>x<.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);
+  for(let i=0;i<n;i++){const s=A.col[i*4+3]===2;['r','g','b'].forEach((c,j)=>{const v=L(A.col[i*4+j]/255);rgb[i*3+j]=s?Math.min(1,v*to[c]/from[c]):v})}
+  g.setAttribute('position',A.pos);g.setAttribute('normal',A.nor);g.setAttribute('skinIndex',A.si);g.setAttribute('skinWeight',A.sw);g.setIndex(A.idx);g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+  g.setAttribute('uv',A.uv);g.deleteAttribute('color');return C.geo[team]=g}
+function hire(H,A){
+  const tx=new THREE.TextureLoader().load('chars/'+GUYS[A.n]+'.jpg');tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;const m=new THREE.MeshLambertMaterial({map:tx,skinning:true}),bones=H.bones.map(()=>new THREE.Bone()),R={};for(const b in H.rest)R[b]=H.rest[b].map(a=>new V(...a));
+  const C={H,A,m,geo:[]},o=new THREE.SkinnedMesh(paintFor(C,0),m);o.bind(new THREE.Skeleton(bones,bones.map(()=>new THREE.Matrix4())),new THREE.Matrix4());o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.visible=false;scene.add(o);
+  C.body={o,R,z:SCALE*H.size,at:Object.fromEntries(H.bones.map((b,i)=>[b,bones[i].matrixWorld]))};return C}
+function dress(p,n){const C=crew[n];if(!C)return;
+  if(p.body)p.ms=p.ms.filter(m=>m!==p.body.o.material);else p.g.traverse(q=>{if(q.isMesh)q.visible=false});
+  C.body.o.geometry=paintFor(C,p.face<0?0:1);C.body.o.visible=true;C.m.transparent=p.fade<1;C.m.opacity=p.fade;p.ms.push(C.m);p.body=C.body}
+const gq=new THREE.Quaternion(),flip=new THREE.Quaternion().setFromAxisAngle(UP,Math.PI);
+// Put one bone from a to b. The bone swings from its parent's turn, and stretches only if the reach is longer than the limb.
+function lay(B,name,a,b,q0){
+  const[h,t]=B.R[name],rest=t.clone().sub(h),len=rest.length()*B.z,r=rest.normalize(),d=b.clone().sub(a),L=d.length()||1e-6;d.divideScalar(L);
+  const q=new THREE.Quaternion().setFromUnitVectors(r.clone().applyQuaternion(q0),d).multiply(q0),k=L/len-1,e=B.at[name].elements;
+  const M=new THREE.Matrix4().set(1+k*r.x*r.x,k*r.x*r.y,k*r.x*r.z,0,k*r.y*r.x,1+k*r.y*r.y,k*r.y*r.z,0,k*r.z*r.x,k*r.z*r.y,1+k*r.z*r.z,0,0,0,0,1);
+  B.at[name].makeRotationFromQuaternion(q).scale(new V(B.z,B.z,B.z)).multiply(M).multiply(new THREE.Matrix4().makeTranslation(-h.x,-h.y,-h.z));
+  const o=a;e[12]+=o.x;e[13]+=o.y;e[14]+=o.z;return q}
+// Two-bone reach from a to c, bending toward the point p.
+function bend(a,c,p,l1,l2){
+  const d=c.clone().sub(a),D=d.length()||1e-6;d.divideScalar(D);const s=Math.max(1,D/((l1+l2)*.998)),A=l1*s,C=l2*s,x=(A*A-C*C+D*D)/(2*D),w=p.clone().sub(a);
+  w.addScaledVector(d,-w.dot(d));if(w.lengthSq()<1e-8)w.set(0,0,.01);return a.clone().addScaledVector(d,x).addScaledVector(w.normalize(),Math.sqrt(Math.max(0,A*A-x*x)))}
+const span=(B,a,b)=>B.R[a][0].distanceTo(B.R[b][0])*B.z;
+const eul=new THREE.Euler(),about=(B,from,b,x,y,z)=>{const c=B.R[b][0];return B.at[b].copy(from).multiply(new THREE.Matrix4().makeTranslation(c.x,c.y,c.z)).multiply(new THREE.Matrix4().makeRotationFromEuler(eul.set(x,y,z,'YXZ'))).multiply(new THREE.Matrix4().makeTranslation(-c.x,-c.y,-c.z))};
+wear=(p,dt)=>{
+  const B=p.body;if(!B)return;p.g.updateMatrixWorld(true);const P=p.pose,F=p.face;
+  const M=p.g.matrixWorld.clone(),q=p.g.quaternion.clone();M.multiply(new THREE.Matrix4().makeTranslation(P.sx,-P.sink,-F*Math.max(0,P.pitch)*.55));if(p.face<0){M.multiply(new THREE.Matrix4().makeRotationY(Math.PI));q.multiply(flip)}M.scale(new V(B.z,B.z,B.z));
+  // The back bends at the hips, waist and chest, and the head follows the die.
+  B.at.root.copy(M);about(B,M,'hips',P.pitch*.35,P.yaw*.15,P.roll*.3);about(B,B.at.hips,'spine',P.pitch*.35,P.yaw*.4,P.roll*.4);about(B,B.at.spine,'chest',P.pitch*.3,P.yaw*.45,P.roll*.3);
+  const qc=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(B.at.chest)),eye_=B.R.head[0].clone().lerp(B.R.head[1],.45).applyMatrix4(B.at.chest),see=die.position.clone().sub(eye_).applyQuaternion(qc.clone().invert());
+  let hy=clamp(Math.atan2(see.x,see.z),-1.05,1.05),hp=clamp(-Math.atan2(see.y,Math.hypot(see.x,see.z)),-.95,.5);if(Math.hypot(see.x,see.z)<.5||p.dv)hy*=.3;const kh=1-Math.exp(-dt*11);P.hy+=(hy-P.hy)*kh;if(p.dv){const D=diving(p.dv);hp=lerp(hp,-.85,Math.max(D.air,D.flat)*.8)}P.hp+=(hp-P.hp)*kh;
+  about(B,B.at.chest,'neck',P.hp*.15,P.hy*.3,0);about(B,B.at.neck,'head',P.hp*.85,P.hy*.7,0);
+  const w=(b,i=0)=>B.R[b][i].clone().applyMatrix4(M),wc=b=>B.R[b][0].clone().applyMatrix4(B.at.chest);
+  p.arms.forEach(m=>{const s=m.s*p.face>0?'.L':'.R',side=s==='.L'?1:-1,hand=m.h.getWorldPosition(new V()),el=m.e.getWorldPosition(new V()),sh=wc('upperarm'+s),l1=span(B,'upperarm'+s,'forearm'+s),l2=span(B,'forearm'+s,'hand'+s),[h0,h1]=B.R['hand'+s],hl=h0.distanceTo(h1)*B.z;
+    const fd=hand.clone().sub(el).normalize(),n=m.pn.clone().applyQuaternion(p.g.quaternion);if(m.pw>.01)fd.lerp(m.pf.clone().applyQuaternion(p.g.quaternion),m.pw*.85).normalize();n.addScaledVector(fd,-n.dot(fd)).normalize();
+    const wrist=hand.clone().addScaledVector(fd,-hl*.668).addScaledVector(n,-.13*m.pw),over=sh.distanceTo(wrist)-(l1+l2)*.97;
+    if(over>0)sh.addScaledVector(wrist.clone().sub(sh).normalize(),Math.min(.3,over)); // the shoulder leans into a long reach
+    const e=bend(sh,wrist,el,l1,l2),qa=lay(B,'upperarm'+s,sh,e,qc),qf=lay(B,'forearm'+s,e,wrist,qa);
+    // Turn the palm to where it should face, sharing the twist with the forearm.
+    const r=h1.clone().sub(h0).normalize(),r0=new V(-side,0,0);r0.addScaledVector(r,-r0.dot(r)).normalize();
+    const qh=new THREE.Quaternion().setFromUnitVectors(r.clone().applyQuaternion(qf),fd).multiply(qf),n0=r0.applyQuaternion(qh),a=Math.atan2(n0.clone().cross(n).dot(fd),n0.dot(n))*m.pw;
+    qh.premultiply(new THREE.Quaternion().setFromAxisAngle(fd,a));
+    const fa=wrist.clone().sub(e).normalize();lay(B,'forearm'+s,e,wrist,new THREE.Quaternion().setFromAxisAngle(fa,a*.55).multiply(qf));
+    lay(B,'hand'+s,wrist,wrist.clone().addScaledVector(fd,hl),qh)});
+  p.legs.forEach((l,i)=>{const s=(i?1:-1)*p.face>0?'.L':'.R',knee=l.knee.getWorldPosition(new V()),fq=p.g.quaternion.clone().multiply(l.quaternion).multiply(l.knee.quaternion);
+    const sole=l.knee.localToWorld(new V(0,-1.27,0)),out=(B.R['foot'+s][0].x*B.z*p.face-l.position.x),up=new V(0,1,0).applyQuaternion(fq),side=new V(1,0,0).applyQuaternion(fq);
+    const o_=i?1:-1,go=P.step>.01&&P.sL===i?P.step:0,ank=sole.addScaledVector(side,o_*P.wide+P.sX*go).addScaledVector(new V(0,0,p.face).applyQuaternion(p.g.quaternion),P.sZ*go).addScaledVector(up,SOLE*B.z/SCALE).addScaledVector(side,out).addScaledVector(new V(0,0,B.R['foot'+s][0].z*B.z*p.face).applyQuaternion(fq),1),hip=w('thigh'+s),fwd=new V(0,0,p.face*.6).applyQuaternion(p.g.quaternion);
+    const kn=bend(hip,ank,knee.addScaledVector(fwd,1).addScaledVector(side,o_*P.wide*1.5),span(B,'thigh'+s,'shin'+s),span(B,'shin'+s,'foot'+s)),qt=lay(B,'thigh'+s,hip,kn,q);lay(B,'shin'+s,kn,ank,qt);
+    const f=fq.clone().multiply(new THREE.Quaternion().setFromAxisAngle(UP,o_*p.face*P.wide*.9));if(p.face<0)f.multiply(flip);const[h,t]=B.R['foot'+s];lay(B,'foot'+s,ank,ank.clone().add(t.clone().sub(h).multiplyScalar(B.z).applyQuaternion(f)),f)})};
+// The base of the neck stays put inside the collar, so turning the head never pushes skin through it.
+function tuck(H,pos,col,si,sw){
+  const id=b=>H.bones.indexOf(b),hand=id('hand.L'),chest=id('chest'),loose=[id('neck'),id('head')],I=si.array,W=sw.array,P=pos.array,skin=[0,0,0];let n=0;
+  for(let i=0;i<H.v;i++)for(let j=0;j<4;j++)if(I[i*4+j]===hand&&W[i*4+j]>200){n++;for(let c=0;c<3;c++)skin[c]+=col[i*4+c]}
+  for(let i=0;i<H.v;i++){const y=P[i*3+1];if(y<1.3||y>1.45||[0,1,2].some(c=>Math.abs(col[i*4+c]-skin[c]/n)>30))continue;
+    const t=ease((1.45-y)/.05);let moved=0,to=-1,least=0;for(let j=0;j<4;j++){const k=i*4+j;if(loose.includes(I[k])){const m=Math.round(W[k]*t);W[k]-=m;moved+=m}if(I[k]===chest&&W[k])to=j;if(W[k]<W[i*4+least])least=j}
+    if(to<0){to=least;moved+=W[i*4+to];W[i*4+to]=0;I[i*4+to]=chest}W[i*4+to]=Math.min(255,W[i*4+to]+moved);
+    P[i*3]*=1-.06*t;P[i*3+2]=-.03+(P[i*3+2]+.03)*(1-.06*t)}}
+const GUYS=['','mullet','blond','backwards-hat','bearded'];const load=n=>fetch('chars/'+GUYS[n]+'.bin').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>{
+  const hn=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hn)));let o=4+hn;const take=(T,c)=>{const a=new T(b,o,c);o+=a.byteLength;return a},N=H.v,BA=THREE.BufferAttribute;
+  const pos=new BA(take(Float32Array,N*3),3),nor=new BA(take(Int8Array,N*4),4,true),col=take(Uint8Array,N*4),si=new BA(take(Uint8Array,N*4),4),sw=new BA(take(Uint8Array,N*4),4,true),uv=new BA(take(Uint16Array,N*2),2,true),idx=new BA(take(Uint16Array,H.i),1);
+  crew[n]=hire(H,{pos,nor,col,si,sw,idx,uv,n});const i=roles.indexOf(n);dress([...us,...bots][i],n)}).catch(e=>console.warn('Character '+n+' did not load, keeping the simple figure:',e));
+let roles=[1,2,3,4];
+// Who plays where: a new random order every game. The first two are your team.
+// With a character missing, that player falls back to the simple figure.
+recast=order=>{roles=order||shuffle();const all=[...us,...bots];for(const n in crew)crew[n].body.o.visible=false;
+  all.forEach((p,i)=>{if(crew[roles[i]])dress(p,roles[i]);else if(p.body){p.ms=p.ms.filter(m=>m!==p.body.o.material);p.body=null;p.g.traverse(q=>{if(q.isMesh)q.visible=true})}});return roles};
+recast();if(!/[?&]old\b/.test(location.search))[1,2,3,4].forEach(load);
+}
+// die
+const makeDie=()=>{const die=new THREE.Group();scene.add(die);const m=new THREE.MeshBasicMaterial({color:0xffffff}),b=add(box(.26,.26,.26),[mat('#fff'),mat('#f1ece2'),mat('#fff'),mat('#e4ddd0'),mat('#fff'),mat('#f1ece2')],0,0,0,die);{const e=new THREE.Mesh(box(.31,.31,.31),new THREE.MeshBasicMaterial({color:0x2b1a12,side:THREE.BackSide}));die.add(e)}
+ const pip=new THREE.MeshBasicMaterial({color:0x22150f}),q=.075,F=[[[0,0]],[[-q,-q],[q,q]],[[-q,-q],[0,0],[q,q]],[[-q,-q],[q,q],[-q,q],[q,-q]],[[-q,-q],[q,q],[-q,q],[q,-q],[0,0]],[[-q,-q],[q,q],[-q,q],[q,-q],[-q,0],[q,0]]];
+ [0,5,1,4,2,3].map(n=>F[n]).forEach((f,i)=>f.forEach(([u,w])=>{const o=new THREE.Mesh(sph(.032,6),pip),k=(i%2?1:-1)*.125,a=i>>1;o.position.set(a==0?k:u,a==1?k:a==0?u:w,a==2?k:w);die.add(o)}));return die};
+const NEAR=.19,FAR=.3; // feet across: close to the camera, and the most it may grow to stay visible
+const dieScale=(at,px)=>{const f=H/(2*cam.position.distanceTo(at)*Math.tan(cam.fov*Math.PI/360));return Math.max(NEAR,Math.min(FAR,px/f))/.26};
+const die=makeDie(),die2=makeDie();die2.visible=false;
+const TOP=[0,1,2,3,4,5,6].map(n=>{const i=[1,6,2,5,3,4].indexOf(n),v=[0,0,0];if(i<0)return null;v[i>>1]=i%2?1:-1;return new THREE.Quaternion().setFromUnitVectors(new V(...v),UP)});
+cups.forEach(c=>c.userData={j:0,tx:0,tz:0,vx:0,vz:0,tip:0,goal:0,dx:0,dz:1,lvl:1,water:c.children[1]});
+const drops=Array.from({length:46},()=>{const m=new THREE.Mesh(sph(.05,6),mat('#c4e8f3'));m.visible=false;m.userData={v:[0,0,0],t:0};scene.add(m);return m});let dropI=0;
+function splash(x,y,z,n,up){for(let i=0;i<n;i++){const m=drops[dropI++%drops.length],a=Math.random()*6.28,q=Math.random()*up*.38;m.position.set(x,y,z);m.scale.setScalar(.6+Math.random()*.9);m.userData={v:[Math.cos(a)*q,up*(.55+Math.random()*.6),Math.sin(a)*q],t:1.4};m.visible=true}}
+function knock(h){const u=cups[h.i].userData,c=CUPS[h.i],f=Math.min(1,h.pow/22);u.vx+=h.x*f*7;u.vz+=h.z*f*7;splash(c[0],T+CH,c[1],h.tipped?14:Math.round(f*7),4+f*4);if(h.tipped){u.goal=1;u.dx=h.x;u.dz=h.z}}
+function plunk(i){const u=cups[i].userData,c=CUPS[i];u.j=1;u.lvl=.6;splash(c[0],T+CH,c[1],26,10)}
+function moveCups(dt){cups.forEach((c,i)=>{const u=c.userData,n=Math.max(1,Math.ceil(dt*120)),h=dt/n;
+  for(let k=0;k<n;k++){u.vx+=(-240*u.tx-9*u.vx)*h;u.vz+=(-240*u.tz-9*u.vz)*h;u.tx+=u.vx*h;u.tz+=u.vz*h}
+  u.tip+=(u.goal-u.tip)*(1-Math.exp(-dt*(u.goal?11:6)));if(u.j>0)u.j=Math.max(0,u.j-dt*1.4);
+  const ax=u.tx+u.dx*u.tip*1.5,az=u.tz+u.dz*u.tip*1.5,m=Math.hypot(ax,az);
+  c.quaternion.setFromAxisAngle(m>.0005?new V(az/m,0,-ax/m):new V(1,0,0),Math.min(1.55,m));
+  c.position.set(CUPS[i][0],T+Math.sin(Math.min(1.55,m))*CR*.9+Math.abs(Math.sin(u.j*9))*u.j*.3,CUPS[i][1]);
+  const full=u.lvl*(1-u.tip);u.water.visible=full>.08;u.water.position.y=.1+(CH-.1)*full;u.water.scale.setScalar(.8+.2*full);
+  puddles[i].material.opacity+=((u.goal?.75:0)-puddles[i].material.opacity)*(1-Math.exp(-dt*5));puddles[i].visible=puddles[i].material.opacity>.02;puddles[i].position.set(CUPS[i][0]+u.dx*.75,T+.008,CUPS[i][1]+u.dz*.5)});
+  for(const m of drops)if(m.visible){const u=m.userData;u.t-=dt;u.v[1]-=G*dt;m.position.x+=u.v[0]*dt;m.position.y+=u.v[1]*dt;m.position.z+=u.v[2]*dt;const on=Math.abs(m.position.x)<HX&&Math.abs(m.position.z)<HZ;if(u.t<0||m.position.y<(on?T:0))m.visible=false}}
+const flat=(g,c,o)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);return m};
+const puddles=CUPS.map(()=>flat(new THREE.CircleGeometry(.5,20),0x9fcbd8,0));
+const ringTo=flat(new THREE.RingGeometry(.95,1.3,36),0xffd21a,.95);
+// Lesson only: a bar 10 feet up over the middle of the table, and a glow on the half a toss has to land on.
+const bar=new THREE.Group(),half=flat(new THREE.PlaneGeometry(HX*2,HZ),0xffd21a,.4);scene.add(bar);bar.visible=half.visible=false;half.position.set(0,T+.012,-HZ/2);
+{const y=mat('#ffd21a',{emissive:0x6b5200});for(const x of[-3,3])add(cyl(.07,.07,LIGHTS),y,x,LIGHTS/2,0,bar);const b=add(cyl(.09,.09,6),y,0,LIGHTS,0,bar);b.rotation.z=Math.PI/2}
+const mark=flat(new THREE.RingGeometry(.13,.21,24),0xe0431f,.95),foot=flat(new THREE.RingGeometry(.72,.88,36),0xffffff,.85),dot=flat(new THREE.CircleGeometry(.16,20),0x2b1a12,.5);
+
+/* ---------- game ---------- */
+let vs=null; // the 1v1 match against another phone, or null when playing bots
+let S=null,st='menu',mode='match',me=0,them=0,turn=0,leg=0,wait=0,slow=1,after=null,plan=null,throwAt=null,heldBy=null,tries=0,lock=0,stats={seen:0,got:0,sink:0},tapAt=null,trail=[],swipe=null,joy=null,ctl=us[1],leap=null,keys={},W=1,H=1,D=1;
+// Shoulder camera. side: 1 right, -1 left, 0 picks the shoulder nearer the middle of the table. d distance, h height, f field of view, for aiming, the die in the air, and the die loose after a bounce.
+const CAM={side:0,off:3.1,aim:{d:6.8,h:8.3,f:62},air:{d:8.5,h:8.5,f:64},loose:{d:4.4,h:7,f:53},track:.58,own:.32,trackLoose:.72,turn:9,zoom:3.5};
+// Defending: wide while the die goes up, then in tight behind the shoulder as it falls.
+// track, trackLoose: how much the view follows the die before and after the bounce. lead: how much of that is aimed at the landing spot. follow: how fast the camera moves, far: the same after a mid-play switch, which also keeps the same shoulder so your new player is in view at once. keep: how far your own player may drift from center. when: falling speed that starts the zoom.
+const GD={off:1.5,air:{d:7.2,h:7.8,f:64},drop:{d:4.7,h:7.2,f:62},loose:{d:4.7,h:7.2,f:62},track:.35,trackLoose:.6,lead:0,follow:7,far:12,keep:.32,when:12,zoom:5,
+  // Once one of you has kicked or bobbled it, the same shoulder camera swings around to face the die and the guy it came from, not the table.
+  pass:{d:6.5,h:7.5,f:66,off:1.2,face:1,track:.6,own:.8,swing:6,follow:8,look:14,keep:0,mix:.5}};
+// The far view: high and well behind the team, nearly still. x, z: how much of your own running it follows. see: how far it turns toward the die. edge: how close to the side of the screen you or the die may get, 1 is the very edge. tap: feet, see grab.
+const WIDE={d:19,h:10.5,f:60,x:.55,z:.4,see:.45,follow:4,turn:6,edge:.8,tap:7.5};
+let farView=false;try{farView=localStorage.getItem('die-view')==='far'}catch(e){}
+let co=3.1;
+let sd=-1,want=-1,cd=6.8,ch=8.3,nf=62,pa=0,pb=0; // pa: which way the turned camera faces, pb: how far it has turned, 0 to 1
+function stays(){ // will it come to rest here, or slide off the edge?
+  if(!S||st==='menu'||rp)return false;if(S.done)return S.done==='table'||S.done==='back';
+  if(S.set===null)return false;if(S.stay===undefined){const c=copy(S);for(let i=0;i<900&&!c.done&&c.set!==null;i++)step(c,1/240);S.stay=c.done==='table'}return S.stay}
+const shoulder=()=>st!=='menu';
+// Bot levels. catch: added to their catch odds, cup: how often they aim at a cup, miss: aim error, run: how often they run up, spin: how often they spin it.
+// wide: how often they miss the whole table, save: how often they go for a kick point when you do.
+const BOT=[{wide:.12,save:.15,catch:-.2,cup:.2,miss:1.35,run:.25,spin:.15,kick:.2},{wide:.08,save:.3,catch:0,cup:.38,miss:1,run:.5,spin:.4,kick:.4},{wide:.05,save:.45,catch:.1,cup:.55,miss:.72,run:.85,spin:.65,kick:.6}];
+let level=1;try{const v=localStorage.getItem('die-bots');if(v!==null&&BOT[+v])level=+v}catch(e){}
+const lv=()=>coach?0:level; // the lesson's round is always against easy bots
+const setLevel=v=>{level=v;document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===v));try{localStorage.setItem('die-bots',v)}catch(e){}};setLevel(level);
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{setLevel(+b.dataset.l);showPick()});
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}; // phones that allow it: Android browsers yes, iPhone browsers no
+// Speech bubbles over a player's head.
+let bubs=[];const say=(p,text,t=1.1)=>{bubs=bubs.filter(b=>b.p!==p);bubs.push({p,text,t})};
+// Heat: good plays in a row. From 3 he runs a touch faster, aims better and has a slightly bigger hand. A drop or a bad toss cools him off.
+let heat=0;const hot3=()=>heat>=3;
+const showHeat=()=>{$('heat').className=hot3()?'hot':'';[...$('heat').children].forEach((e,i)=>e.className=i<heat?'on':'')};
+const heatUp=()=>{if(mode==='learn'||coach)return;heat=Math.min(5,heat+1);showHeat();if(heat===3)$('c2').textContent+='. Heating up!';if(heat===5)$('c2').textContent+='. On fire!'};
+const cool=()=>{if(heat){heat=0;showHeat()}};
+// both: you control both teammates. It is off in a 2v2, where your teammate is on another phone.
+let both=true,lead=null;try{localStorage.removeItem('die-ctl')}catch(e){}
+// The lesson. Every step is a card that says why, then the player does it with the real controls until it works.
+// need: how many good ones to move on. hint: what stays on screen while trying. The last step is one real round against easy bots.
+const LESSON=[
+ {k:'watch',t:'How a point works',p:'It is two against two. Toss the die so it bounces off their end of the table.\nIf it hits the grass, you score. If they catch it, you get nothing.',b:'Show me',need:2},
+ {k:'run',t:'Run',p:'Put your left thumb anywhere on the left side and drag. Your player runs that way.',b:'Try it',need:2,hint:'Drag your left thumb to run to the yellow ring'},
+ {k:'toss',t:'Toss',p:'Swipe up on the right side.\nA faster swipe goes higher. A longer swipe goes farther.\nGet it over the yellow bar and onto the yellow half.',b:'Try it',need:2,hint:'Swipe up on the right side'},
+ {k:'runup',t:'Jump toss',p:'Run at the table and swipe while you are still moving. It goes where you aim more often, and it is harder to catch.',b:'Try it',need:1,hint:'Back up with your left thumb, run at the table, then swipe'},
+ {k:'cups',t:'Go for the cups',p:'On the grass: 1 point\nOff a cup, then the grass: 2 points\nStays in a cup: 3 points\nTo aim, swipe toward the cup you want.',b:'Try it',need:1,hint:'Swipe toward one of the blue cups'},
+ {k:'call',t:'Call the number',p:'Sometimes your toss stays on the table. Call the number it will land on before it stops. Guess it and you throw again.',b:'Try it',need:1,hint:'Swipe up. This one will stay on the table'},
+ {k:'catch',t:'Catch',p:'Now they toss. Run to where the die comes off the table and tap the die to grab it.\nCatch it before the grass and they get nothing.',b:'Try it',need:2,hint:'Run to the yellow ring'},
+ {k:'kick',t:'Kick save',p:'Die too low to catch? Swipe up to kick it into the air.\nThen your other player catches it, or kicks it back. Kick as many times as you need.',b:'Try it',need:1,hint:'Run to the yellow ring'},
+ {k:'free',t:'Kick point',p:'If their toss misses the whole table, you can score. Kick it up, then catch it with your other player: 1 point.\nYour second one takes 2 kicks, your third takes 3. Three is the most in a match.',b:'Try it',need:1,hint:'Run to the yellow ring'},
+ {k:'round',t:'Now a real round',p:'You play both of your players. The game picks who you are, and the white ring shows you.\nBoth of yours toss, then both of theirs. A match is first to 11, win by 2.',b:'Play the round'}];
+let step5=0,coach=false,les={};const newStep=()=>{les={n:0,miss:0,kicks:0,f:{},fresh:true,tip:''}};newStep(); // coach: the real round at the end. les.f: what already happened in this toss
+const at=(...k)=>mode==='learn'&&k.includes(LESSON[step5]&&LESSON[step5].k);
+let learned=false;try{learned=localStorage.getItem('die-learned')==='1'}catch(e){}
+let fk=[0,0]; // kick points this match: yours, theirs
+let bid=0,goal=11,sets=1,rp=null,rec=[],clock=0,first=null,shift=new V();
+const over=p=>Math.abs(p[0])<=HX&&Math.abs(p[2])<=HZ;
+const canCall=()=>(mode!=='learn'||at('call'))&&st==='fly'&&S&&!turn&&S.by===ctl&&S.first&&S.ok&&!S.done&&!S.low&&S.p[1]>=T&&over(S.p)&&(S.set!==null||S.hits>1||Math.hypot(S.v[0],S.v[2])<2.6)&&!(S.set>LOCK);
+const callIt=n=>{if(!canCall()||bid)return;bid=n;if(les.hold)letHold();noise.tick();$('padT').textContent='You called '+n;document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n))};
+document.querySelectorAll('[data-n]').forEach(b=>b.onpointerdown=e=>{e.preventDefault();callIt(+b.dataset.n)});
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>callIt(+b.dataset.n));
+addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='6')callIt(+e.key)});
+const past=p=>Math.abs(p[0])>HX||Math.abs(p[2])>HZ;
+/* ---------- sound ---------- */
+// Everything is quiet until the first tap, because phones don't let a page make sound before one.
+// hits.wav holds the short sounds back to back: [start, length] in seconds, a few takes of each so repeats don't sound copied.
+const HITS={table:[[0,.28],[.34,.28],[.68,.28]],cup:[[1.02,.2],[1.28,.2]],sink:[[1.54,.75],[2.35,.75]],catch:[[3.16,.2],[3.42,.2],[3.68,.2]],grass:[[3.94,.16],[4.16,.16]],kick:[[4.38,.3],[4.74,.3]],land:[[5.1,.4],[5.56,.4]],toss:[[6.02,.2],[6.28,.2]]};
+const LOOPS={menu:[26.3196,63.2446,.8],match:[6.5428,66.5468,.3],point:[14.4999,37.3649,.34],yard:[.3,15.3,.1]}; // loop start, loop end, volume
+if(/[?&]music=country/.test(location.search))LOOPS.match=LOOPS.point=Object.assign([15.1308,75.1308,.3],{file:'country'}); // the calmer match track, kept to compare
+let ac=null,out=null;const plays={},last_={},files={},bufs={},on={};
+const saved=k=>{try{return localStorage.getItem(k)!=='0'}catch(e){return true}};let music=saved('die-music'),sfx=saved('die-sfx');
+const file=n=>files[n]=files[n]||fetch('sounds/'+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete files[n];return null});
+const decode=async n=>{if(bufs[n])return bufs[n];const d=await file(n);if(!d||!ac)return bufs[n]||null;try{const b=await new Promise((ok,no)=>ac.decodeAudioData(d.slice(0),ok,no));delete files[n];return bufs[n]=b}catch(e){return null}};
+const voice=(b,v,rate,at,len)=>{const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=v;n.connect(g).connect(out);n.start(0,at,len)};
+// v is loudness, rate is pitch. A sound that has not loaded yet is skipped.
+const play=(n,v=1,rate=1)=>{plays[n]=(plays[n]||0)+1;if(!ac||!sfx||ac.state!=='running')return;const t=HITS[n],b=bufs[t?'hits.wav':n+(plays[n]%2+1)+'.mp3'];if(!b)return;
+  if(!t){voice(b,v,1,0);return}
+  let i=Math.floor(Math.random()*t.length);if(i===last_[n])i=(i+1)%t.length;last_[n]=i;voice(b,v*(.9+Math.random()*.2),rate*(.96+Math.random()*.08),t[i][0],t[i][1])};
+const loopOff=(n,fade)=>{const l=on[n];if(!l)return;delete on[n];const t=ac.currentTime;l.g.gain.cancelScheduledValues(t);l.g.gain.setTargetAtTime(0,t,fade/3);l.n.stop(t+fade*2)};
+const loopOn=async(n,fade)=>{if(on[n])return;const b=await decode((LOOPS[n].file||n)+'.mp3');if(!b||on[n]||!wants(n))return;const[a,z,v]=LOOPS[n],s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=a;s.loopEnd=z;g.gain.value=0;g.gain.setTargetAtTime(v,ac.currentTime,fade/3);s.connect(g).connect(out);s.start();on[n]={n:s,g};if(n==='match'&&!LOOPS.point.file)file('point.mp3')};
+let tune='menu',hush;const playing=()=>tune==='match'||tune==='point';const wants=n=>n==='yard'?sfx&&playing():music&&tune===n;
+const mix=()=>{if(ac)for(const n in LOOPS)wants(n)?loopOn(n,n==='match'?1.2:.4):loopOff(n,.5)};
+const setTune=(n,wait=0)=>{clearTimeout(hush);if(!wait){tune=n;mix();return}tune='';mix();hush=setTimeout(()=>setTune(n),wait)};
+const noise={skid:()=>play('table',.5,1.45),table:()=>play('table',S?Math.min(1,.3+Math.abs(S.v[1])/13):.8),cup:()=>play('cup',.8),sink:()=>{play('sink',1);if(!rp)setTimeout(()=>play('cheer',.75),180)},floor:()=>play('grass',.7),tick:()=>play('cup',.22,1.5)};
+const sound=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createDynamicsCompressor();out.threshold.value=-8;out.ratio.value=8;out.attack.value=.002;out.release.value=.12;out.connect(ac.destination);
+    decode('hits.wav').then(()=>['cheer1.mp3','cheer2.mp3','lick1.mp3','lick2.mp3'].forEach(decode));mix()}
+  if(ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})}catch(e){}};
+['pointerup','click','keydown'].forEach(k=>addEventListener(k,sound,true)); // also wakes the sound again after a phone call
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend().catch(()=>{}):ac.resume().catch(()=>{})});
+addEventListener('load',()=>{file('hits.wav')});
+const switches=()=>{for(const[i,v]of[['musB',music],['sfxB',sfx]]){$(i).setAttribute('aria-pressed',v)}};
+const keep=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}switches();mix()};
+$('musB').onclick=()=>keep('die-music',music=!music);$('sfxB').onclick=()=>{keep('die-sfx',sfx=!sfx);noise.tick()};switches();
+let callT;const call=(a,b='',ms=1500)=>{$('c1').textContent=a;$('c2').textContent=b;$('call').classList.add('on');clearTimeout(callT);callT=setTimeout(()=>$('call').classList.remove('on'),ms)};
+const hint=t=>{$('hint').hidden=!t;$('hint').textContent=t||''};
+// Tips show only for the first few tosses this phone makes. After that the text is kept for what you need: whose toss, the breeze, waiting.
+let tips=0;try{tips=+localStorage.getItem('die-tips')||0}catch(e){}const fresh=()=>coach||tips<4;
+const foes=()=>vs?'They':'Bots';
+const paint=()=>{const c=mode==='catch';$('s1').firstChild.textContent=c?'Caught ':'You ';$('s2').firstChild.textContent=c?'Thrown ':vs?'Them ':'Bots ';$('n1').textContent=c?stats.got:me;$('n2').textContent=c?stats.seen:them;$('score').classList.toggle('named',c);$('menuB').hidden=st==='menu';$('viewB').hidden=st==='menu'||mode==='learn'||coach;$('score').style.visibility=mode==='learn'?'hidden':st==='menu'&&!me&&!them&&!stats.seen?'hidden':''};
+function menu(t,m){const taught=coach;coach=paused=false;les.hold=les.card=null;bar.visible=half.visible=false;showCoach();if(playing())setTune('menu');$('resume').hidden=true;$('heat').hidden=true;ringTo.visible=false;bubs=[];rp=null;st='menu';S=null;first=null;pend=null;kq=0;$('pad').hidden=true;$('menu').hidden=false;view(vs?'vsOver':'solo');$('vsTeams').hidden=!four();$('play').textContent=t&&mode==='match'&&!vs&&!taught?'Play again':'Play';head(t,m);hint();[...us,...bots].forEach(p=>idle(p));paint()}
+// The menu is one floating card. view picks what is on it, and 'solo' means whichever of paused, first visit or home fits.
+const VIEWS=['firstV','homeV','botsV','palsV','gearV','qrV','pausedV','room','vsLive','vsOver'],SUBS=['botsV','palsV','gearV','qrV'];let on_='',back='solo';
+const view=v=>{if(v==='solo')v=paused?'pausedV':learned||met||tips?'homeV':'firstV';on_=v;VIEWS.forEach(i=>$(i).hidden=i!==v);const sub=SUBS.includes(v),front=v==='firstV'||v==='homeV',title=!!$('ttl').textContent;
+  $('say').hidden=sub;$('sayH').hidden=!title;$('gearB').hidden=!front||title;$('logo').className=sub?'sub':'';$('logo').hidden=title||!front&&!(sub&&back==='solo'&&!paused);$('learn2').hidden=st!=='menu'||!!vs||back==='room';$('rules').hidden=true;$('rulesB').setAttribute('aria-expanded',false)};
+const head=(t='',m='')=>{$('ttl').textContent=t;$('msg').textContent=m;if(!t&&st==='menu'){me=them=0;stats={seen:0,got:0,sink:0};paint()}view(on_)};
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{back=on_==='homeV'||on_==='firstV'||on_==='pausedV'?'solo':on_;view(b.dataset.open)});document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>view(back));
+// Draws a QR code. from=qr lets the play counts tell who came from the one in settings.
+const drawQR=(el,url)=>{el.hidden=true;try{const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x)){let w=1;while(x+w<n&&q.isDark(y,x+w))w++;d+=`M${x} ${y}h${w}v1h-${w}z`;x+=w}
+  el.innerHTML=`<svg viewBox="-4 -4 ${n+8} ${n+8}" shape-rendering="crispEdges"><path d="${d}"/></svg>`;el.hidden=false}catch(e){}};
+$('qrB').onclick=()=>{drawQR($('siteQ'),'https://divyeshpaladugu.github.io/backyard-die/?from=qr');view('qrV')};$('qrX').onclick=()=>view('gearV'); // back to settings, which still knows where it was opened from
+let met=false;try{met=localStorage.getItem('die-met')==='1'}catch(e){}const meet_=()=>{met=true;try{localStorage.setItem('die-met','1')}catch(e){}}; // has played or skipped the lesson, so Play is the big button from now on
+let len=11;try{if(localStorage.getItem('die-goal')==='7')len=7}catch(e){}
+const showPick=()=>{$('now').textContent=['Easy','Normal','Hard'][level]+' bots, first to '+len;document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===len))};
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{len=+b.dataset.g;try{localStorage.setItem('die-goal',len)}catch(e){}showPick()});
+let home=0; // which team tosses first in a set
+// Anonymous play counts, see track.js.
+const note=(...a)=>window.track&&window.track(...a),BOT_NAMES=['easy','normal','hard'],kind=()=>mode==='learn'?'lesson':mode==='catch'?'catch':four()?'2v2':vs?'1v1':'bots';
+function begin(m,g,t0=0,order,from){coach=m==='round';if(coach)m='match';recast(order);heat=0;showHeat();bubs=[];$('heat').hidden=m==='learn'||coach;paused=false;$('resume').hidden=true;goal=g||11;sets=1;rp=null;rec=[];sound();
+  mode=m;me=them=0;fk=[0,0];turn=home=t0;leg=0;S=null;heldBy=null;stats={seen:0,got:0,sink:0};markOn=false;$('menu').hidden=true;if(m==='catch')ctl.tz=8.4;if(from){({me,them,turn,leg,sets}=from);if(from.fk)fk=[...from.fk]}
+  if(!coach)note(from&&from.again?'back':'start',{kind:kind(),goal:m==='match'?goal:null,bots:m==='match'&&!vs?BOT_NAMES[level]:null,view:farView?'far':'close'});showCoach();next()}
+$('play').onclick=$('play2').onclick=()=>{meet_();begin('match',len)};$('learn').onclick=$('learn2').onclick=()=>{step5=0;newStep();begin('learn')};$('prac').onclick=()=>{meet_();begin('catch')};$('skip').onclick=()=>{meet_();view('solo')};
+$('again').onclick=()=>{if(mode==='learn')$('learn').onclick();else begin(coach?'round':mode,goal)};$('quit').onclick=()=>menu();$('rulesB').onclick=()=>{const v=$('rules').hidden;$('rules').hidden=!v;$('rulesB').setAttribute('aria-expanded',v);if(v&&$('card').getBoundingClientRect().top<$('logo').getBoundingClientRect().bottom)$('logo').hidden=true};$('rules').textContent=HOW;
+// The menu pauses a match, so the camera can be changed without losing the game.
+let paused=false;const pause=v=>{if(vs){view('vsLive');$('menu').hidden=!v;if(v)head('Menu','The match keeps going while this is open.');return}
+  paused=v;$('resume').hidden=!v;$('menu').hidden=!v;joy=swipe=touch=null;keys={};if(v){view('solo');head('Paused')}};
+$('menuB').onclick=()=>{if(st!=='menu')pause($('menu').hidden)};$('resume').onclick=()=>pause(false);showPick();view('solo');
+// Where a finished toss really ended up. The drawn die can be somewhere else, for example halfway through a skipped replay.
+const restSpot=()=>S&&S.done==='sink'?new V(CUPS[S.cup][0],T+.16+(CH-.1)*.6,CUPS[S.cup][1]):S&&S.done?new V(S.p[0],S.done==='floor'?.1:S.p[1],S.p[2]):die.position.clone();
+function next(){
+  if(mode==='catch')turn=1;
+  if(mode==='learn'){leg=0;turn=at('catch','kick','free')?1:0;les.f={}}
+  if(coach&&sets>1){lessonDone();return}
+  const again=S&&S.dir<0&&!turn&&!leg,up=four()?whoTosses():null,got=up?up===ctl&&!leg&&(heldBy&&heldBy[0]===ctl||ctl.hold>=0)?ctl:null:turn||leg||again?null:heldBy&&us.includes(heldBy[0])?heldBy[0]:us.find(p=>p.hold>=0)||null; // your guy already holding a die throws first
+  if(mode==='learn')ctl=lead=us[1];else if(!turn&&!up){if(!leg&&!again)lead=got||us[1];ctl=leg?partner(lead):lead}
+  const kept=got&&got===ctl?heldBy&&heldBy[0]===got?heldBy[1]:got.hold:-1,was=restSpot(),was2=die2.position.clone();
+  if(!leg){first=null;for(const p of[...us,...bots])p.hold=-1}
+  [partner(ctl),...bots,...((both||up)&&turn&&!joy&&!ctl.dv?[ctl]:[])].forEach(p=>idle(p,turn===1));ctl.grab=null;ctl.crT=0;if(kept<0)rest(ctl);S=null;bid=0;hold=null;pend=null;kq=0;for(const c of cups){c.userData.goal=0;if(!c.userData.j)c.userData.lvl=1}heldBy=null;swipe=null;plan=null;tries=0;lock=0;leap=null;
+  if(mode==='match'&&turn===home&&!leg&&Math.max(me,them)>=goal&&Math.abs(me-them)>=2){const w=me>them;note('finish',{won:w,us:me,them,caught:stats.got,thrown:stats.seen});if(vs)vs.over=true;play('lick',.8);if(w)play('cheer',.8);setTune('menu',1700);menu(w?'You win '+me+'–'+them:foes()+' win '+them+'–'+me,`${sets-1} sets each. You caught ${stats.got} of ${stats.seen} throws on your side and sank ${stats.sink}.${w||vs?'':' Try Just catch to warm up.'}`);if(vs)vsReport();return}
+  if(mode==='match'&&Math.max(me,them)>=goal-3&&tune==='match'&&!LOOPS.point.file)setTune('point'); // a sink could win it from here: the music picks up and stays up
+  // Both teammates toss before the other side goes: you, your teammate, then each of them.
+  const you=up?up===ctl:!turn&&(both||!leg),p=up||(turn?bots[leg]:you?ctl:partner(ctl));yours=you;heldBy=[p,!leg&&you&&kept>=0?kept:p.hold>=0?p.hold:p.x>0?0:1];
+  // Two dice: the partner holds the second one, and after the first toss it stays wherever it ended up.
+  if(!leg){const q=turn?bots[1]:partner(p);q.hold=q.x>0?0:1;first={p:q,arm:q.hold};rest(q);shift.copy(was).sub(palm(...heldBy))}
+  else if(swapDice){die2.position.copy(was);die2.quaternion.copy(die.quaternion);die2.scale.copy(die.scale);shift.copy(was2).sub(palm(...heldBy));p.hold=-1;
+    if(first&&first.pick){ // it died on the table: the side that just defended picks it up
+      const q=up?turn?us[1]:foe(1):turn?partner(ctl):near(bots,die2.position.toArray());q.hold=q.x>0?0:1;first={p:q,arm:q.hold,fly:.55};rest(q)}}
+  swapDice=false;
+  if(vs)seq++;wind=vs&&!you||coach||mode==='learn'?0:Math.random()<.22?(Math.random()<.5?-1:1)*(.4+.6*Math.random()):0;
+  const gust=wind?`Breeze ${Math.round(Math.abs(wind)*9)} mph ${wind>0?'to the right →':'← to the left'}`:'';
+  if(!you){st='wind';const j=!vs&&Math.random()<(turn?BOT[lv()].run:.5);leap=j?{bot:true}:null;wait=j?1.95:1;if(mode==='learn'){leap=null;wait=1.4}hint([turn?mode==='catch'?'':(me>=goal&&me-them>=2?(leg?'Last toss to stay alive':'They get their last two'):up?nameOf(up)+' is tossing':!fresh()?'':leg?'Second toss, stay ready':'Their first toss'):up?nameOf(up)+' is tossing':'Your teammate throws',gust].filter(Boolean).join('. ')||(stats.seen<2?'Tap the die to catch it. Too far? Swipe up to kick.':''))}
+  else{st='aim';if(!p.dv&&(p.z<4.6||Math.abs(p.x)>4.6)){p.drv=false;p.tz=Math.max(4.7,p.z);p.tx=Math.max(-4.6,Math.min(4.6,p.x))}if(up)buzz(20);hint(up?['Your toss',gust||(fresh()?'Swipe up. Run first for a jump toss':'')].filter(Boolean).join('. '):gust||(fresh()?leg?'Now toss with your other player':'Swipe up. Run first for a jump toss':''))}
+  ringTo.visible=false;if(mode==='learn')lessonNext();
+  paint();if(vs)vsNext();
+}
+let swapDice=false,markOn=false,clock2=0;
+const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/.75;
+function handPos(){return palm(...heldBy).toArray()}
+function launch(land,h,jump,eng=0,rq=0){const p=heldBy[0],a=p.arms[heldBy[1]],f=palm(p,heldBy[1]).toArray();
+  S=toss(f,land,Math.max(h,f[1]+.6),turn?1:-1);S.by=p;S.wind=wind;S.jump=!!jump;if(0){eng=mode!=='learn'&&Math.random()<(turn?BOT[lv()].spin:.4)?(Math.random()<.5?-1:1)*(.4+.6*Math.random()):0}
+  S.need=mode==='match'?fk[turn?0:1]<MOSTK?fk[turn?0:1]+1:0:at('free')?1:0;
+  S.eng=eng;S.rq=rq;S.kick=.16+.2*rq;S.spin=[9-4*Math.abs(eng),eng*30,4];
+  // The spin bends the path but still lands on the aimed spot. Bots also allow for the breeze.
+  {const t=Math.sqrt(2*(S.h-f[1])/G)+Math.sqrt(2*(S.h-T-R)/G);S.v[0]-=(eng*CURL+(p!==ctl?wind:0))*t/2}
+  STAGE.aim(S);heldBy=null;leap=null;st='fly';plan=null;if(mode==='learn'){les.s=S;S.tame=true;S.kick=0;S.dead=at('call')}
+  if(!turn&&fresh()&&mode==='match')hint(leg?'Drop back to defend':both?'Your other player is up next':'Your teammate is up next');if(turn&&both)pickDefender();play('toss',.4)}
+// A run-up at the table is the best toss: tighter aim and a harder bounce. Standing still is the loosest.
+function myToss(land,h,eng){if(mode==='match'&&!coach&&fresh())try{localStorage.setItem('die-tips',++tips)}catch(e){}const p=heldBy[0],j=p.rt>0,rx=j?p.rx:0,rz=j?p.rz:0,rq=Math.max(0,Math.min(1,(-rz+Math.abs(rx)*.45)/10.5));let sc=lerp(.42,.13,rq)+.05*Math.abs(eng);if(hot3())sc*=.75;if(mode==='learn')sc*=.3;if(at('call')){land=[.1,-2.2];h=Math.max(h,11.5)} // the lesson's tosses go where they are aimed
+  land=[land[0]+gauss()*sc+rx*.035,land[1]+gauss()*sc];
+  const tell=eng?`Spin to the ${eng>0?'right →':'← left'}`:'';
+  const T=j?REL:.2;p.toss={t:0,T,arm:heldBy[1],jump:j};leap={t:T,land,h:j?h+.8:h,eng,rq,tell,jump:j};st='leap';hint();
+  if(j){p.air=AIR;p.cr=.3;p.jx=rx*.75;p.jz=rz<0?-Math.min(-rz*.75,Math.max(1.4,(p.z-4)/AIR)):rz*.75;play('toss',.3,.8)}
+  if(vs)send({k:'swing',seq,i:us.indexOf(p),arm:heldBy[1],T,jump:j,x:p.x,z:p.z,jx:p.jx,jz:p.jz})}
+function botThrow(){let l;if(Math.random()<(turn?BOT[lv()].cup:.38)){const c=CUPS[Math.random()<.5?0:1],e=.62*(turn?BOT[lv()].miss:1);l=[c[0]+gauss()*e,c[1]+gauss()*e]}else l=[gauss()*1.1,2.6+gauss()*.9];if(mode==='catch')l[0]=(Math.random()*2-1)*1.7;
+  if(mode==='learn'){launch(at('free')?[2.7+Math.random()*.5,4.2]:[.9+Math.random()*.6,2.7],12,false);S.tame=true;S.eng=0;S.kick=0;return}
+  if(!turn)l[1]=Math.abs(l[1]);
+  if(mode==='match'&&!coach&&turn&&Math.random()<BOT[lv()].wide){launch(Math.random()<.5?[(Math.random()<.5?-1:1)*(2.3+Math.random()*1.2),2+Math.random()*2.3]:[Math.random()*4-2,4.3+Math.random()*1.2],10.8+Math.random()*2.6,!!leap);return}
+  const slip=mode==='match'&&Math.random()<.02;if(slip)l=[(Math.random()<.5?-1:1)*1.62+gauss()*.3,3.6+gauss()*.3];
+  launch([Math.max(-1.9,Math.min(1.9,l[0])),Math.max(.5,Math.min(3.9,l[1]))*(turn?1:-1)*(slip?-1:1)],Math.random()<.04?9.2:10.6+Math.random()*3,!!leap)}
+function score(n,a,b){if(mode==='match'){turn?them+=n:me+=n}paint();call(a,b);finish(1.7)}
+function finish(t){open4=false;st='rest';wait=vs?Math.min(t,1.3):t;hint();after=()=>{if(mode==='learn'){grade();return}if(leg){leg=0;turn=1-turn;if(turn===home)sets++}else{leg=1;swapDice=true}next()}}
+function caught(p,byMe){let S0='';if(vs&&byMe)send({k:'got',seq,t:S.t,i:us.indexOf(p),arm:p.grab?p.grab.arm:0});
+  for(const q of[...us,...bots])if(q!==p&&!q.grab)rest(q);
+  const w=[...S.p],G=p.grab,dove=!!p.dv,arm=G?G.arm:nearer(p,new V(...w)),K=S.kicked,kp=S.wide&&!!K;freeHand(p,arm);heldBy=[p,arm];p.got=dove?null:{arm,t:0,at:new V(...w),how:G&&G.how||'scoop'};shift.copy(p.got?p.got.at:palm(p,arm)).sub(palm(p,arm));p.grab=null;p.crT=0;
+  if(!leg){p.hold=arm;first={p,arm}}
+  p.arms[arm].to.set(p.arms[arm].s*(dove?.4:.5),dove?5.6:3.75,p.face*(dove?.1:1.15));S=null;play('catch',.85);
+  if(vs&&vs.four){vs.got[leg]=turn?us.indexOf(p):1-bots.indexOf(p)}
+  if(kp&&mode==='match'){turn?me++:them++;fk[turn?0:1]++;if(vs)vs.kp=seq}
+  if(K){const mineK=K===ctl||byMe;if(four()&&turn)S0=`${byMe?nameOf(partner(ctl)):'You'} kicked it, ${byMe?'you':nameOf(p)} caught it`;if(both&&turn)S0='Kicked it with one, caught it with the other';if(turn&&mineK){stats.seen++;stats.got++}paint();if(kp){const n=fk[turn?0:1];call(turn?'Kick point!':foes()+' got a kick point',mode!=='match'?'They missed the table, so it is yours':n<MOSTK?`1 point. ${turn?'Your':'Their'} next one takes ${n+1} kicks`:`1 point. That is all ${MOSTK} for this match`)}else call(turn?'Kick save!':foes()+' kick-saved it',turn?S0||(byMe?'He kicked it, you caught it':'You kicked it, he caught it'):'One kicked, the other caught');finish(turn&&byMe?1.1:1.6);open4=byMe&&four();if(turn&&mineK){heatUp();buzz([25,40,45])}if(byMe)les.got='kick';return}
+  if(byMe){stats.seen++;stats.got++;paint();call('Caught!',dove?'Full-out dive':tries?'Off the bobble':'Clean one-hander');heatUp();buzz(35);les.got='catch';finish(dove?1.25:.85);open4=four();return}
+  else if(turn)call(four()?nameOf(p)+' got it':'Teammate got it',dove?'Laid out for it':four()?'':'He had that side');
+  else call(foes()+' caught it',dove?'With a dive':'Try a corner, or hit a cup');finish(1.6)}
+// A tap sends your player's real hand to where the die will be. The catch only counts if the hand gets there.
+let pend=null,kq=0,touch=null;
+function grab(x,y,sure){
+  if(!sure){const q=S&&played(S)&&!S.done?scr(S.p):null;if(st==='fly'&&!(q&&fair(S)&&!short(S)&&S.kicked!==ctl&&past(S.p)&&Math.hypot(q.x-x,q.y-y)<120)){pend={x,y,t:.09};return}}
+  tapAt={x,y,t:.3};
+  if(st!=='fly'||!turn||!S||S.done||lock>0||ctl.grab)return;
+  if(!played(S)){ // a tap while it is still in the air is a call, so your teammate stays off it
+    if(both&&mode!=='learn'){switchTo(partner(ctl),'tap');return}
+    if(four()){if(!S.called){S.called=true;say(ctl,'Mine!');send({k:'mine'});noise.tick();buzz(15)}return}
+    if(mode==='match'&&!S.called){S.called=true;S.claim='you';say(ctl,'Mine!');const m=partner(ctl);if(m!==S.by){m.tx=m.hx;m.tz=7.4;say(m,'Yours!',.9)}noise.tick();buzz(15)}
+    else if(mode==='learn')call('Too early','Wait for it to bounce',800);return}
+  if(!fair(S))return;
+  if(short(S)){call('Kick it first',S.need>1?`${short(S)} more ${short(S)>1?'kicks':'kick'}, then the catch`:'Swipe up. Then the catch is worth a point',800);return}
+  if(S.kicked===ctl){lock=.15;call('Not yours',four()?'You kicked it, they have to get it':'You kicked it, he has to get it',700);return}
+  if(!past(S.p)){lock=.25;call('Over the table','You can only grab it past the edge',700);return}
+  const p=ctl,ahead=w=>{const q=p.g.quaternion,f=new V(0,0,p.face).applyQuaternion(q);return p.dv?1:(w[0]-p.x)*f.x+(w[2]-p.z)*f.z};
+  if(ahead(S.p)<-.4){lock=.2;call('Behind you','Get back behind it',800);return}
+  // Aim error, forgiving the few hundredths of a second a finger trails a moving die.
+  let ex=1e9,ey=0;for(const t of[-.03,0,.03,.06,.09]){const q=scr([0,1,2].map(i=>S.p[i]-S.v[i]*t)),a=x-q.x,b=y-q.y;if(Math.hypot(a,b)<Math.hypot(ex,ey)){ex=a;ey=b}}
+  if(Math.hypot(ex,ey)>130){lock=.12;S.why=aimed(ex,ey);call('Missed',S.why,700);return}
+  // The far view shrinks everything, so there a finger's miss counts as if the die were as near as in the close view.
+  const real=cam.position.distanceTo(new V(...S.p)),dep=farView?Math.min(real,WIDE.tap):real,k=2*dep*Math.tan(cam.fov*Math.PI/360)/H,
+    help=les.f.aim&&mode==='learn'?.25:1,off=new V(1,0,0).applyQuaternion(cam.quaternion).multiplyScalar(ex*k*help).add(new V(0,1,0).applyQuaternion(cam.quaternion).multiplyScalar(-ey*k*help));
+  const c=copy(S),sh=p.dv?p.g.localToWorld(new V(0,3.98,0)):null;let hit=null;
+  for(let t=1/120;t<.75;t+=1/120){step(c,1/120);if(c.done)break;if(t<.07||c.p[1]<.2||!past(c.p)||ahead(c.p)<-.4)continue;
+    const cr=p.dv?0:Math.max(0,Math.min(1.1,3.3-c.p[1])),D=Math.hypot(c.p[0]-p.x,c.p[2]-p.z);
+    const far=sh?sh.distanceTo(new V(...c.p)):Math.hypot(D,c.p[1]-3.98+cr);
+    if(far<ARM+.1&&(!hit||t<.4)){hit={t,w:[...c.p],cr,dive:false};break}
+    if(!hit&&!p.dv&&D<DIVE&&t>.18&&D-ARM*.9<10*t)hit={t,w:[...c.p],cr:0,dive:true}}
+  if(!sure&&(!hit||hit.dive)){pend={x,y,t:.09};return}
+  const none=!hit;if(none){const e=copy(S);for(let i=0;i<60&&!e.done;i++)step(e,1/240);hit={t:.25,w:[...e.p],cr:.4,dive:!p.dv}}
+  const to=new V(...hit.w).add(off),arm=nearer(p,to);freeHand(p,arm);
+  p.grab={arm,t:0,T:hit.t,from:p.g.localToWorld(new V(p.arms[arm].s*.68,2.45,p.face*.35)),to,far:none,last:9,ex,ey,y0:S.p[1]};p.crT=hit.cr;if(vs)send({k:'grab',i:us.indexOf(p),arm,T:hit.t,to:to.toArray(),cr:hit.cr});if(hit.dive)dive(p,hit.w,hit.t);
+}
+// Kick save: the foot has to meet the die, and then only the other teammate may catch it.
+// Control moves to your other player on its own as they toss, and once more if the die comes off the table far from you but near him (see cross).
+// gap: he must have this many more seconds to spare than you. easy: with this much time to spare you keep it anyway. lead: how far ahead, in seconds, your own running counts.
+const SW={n:0,far:0,gap:.2,easy:.7,lead:.2};
+function switchTo(p,why){if(p===ctl)return;const o=ctl;if(!o.dv){o.tx=o.x;o.tz=o.z;if(turn&&!o.grab){o.sp=9.5;o.tx=o.hx;o.tz=7.4}}o.crT=0;if(!o.grab&&!o.kick)rest(o);
+  p.ux=o.ux*.5;p.uz=o.uz*.5;p.drv=false;p.tx=p.x;p.tz=p.z;ctl=p;pend=null;SW.n++;if(why!=='far')want=p.x>0?-1:1;say(p,'You',.8);noise.tick();buzz(10)}
+function pickDefender(){ // whoever is closer to where the toss should come off the table
+  const v=S.v[1],t=(v+Math.sqrt(v*v+2*G*Math.max(0,S.p[1]-T)))/G+.4,x=S.p[0]+(S.v[0]+(S.wind+S.eng*CURL)*t/2)*t,z=Math.max(5,S.p[2]+S.v[2]*t),o=partner(ctl),d=p=>Math.hypot(p.x-x,p.z-z);
+  if(d(o)+.4<d(ctl))switchTo(o,'toss')}
+// The die just came off the table or a cup. Seconds each defender has to spare for a standing catch if he runs flat out from now on.
+function cross(){
+  if(!both||!turn||mode==='learn'||!S.ok||S.done||S.touch||S.far||ctl.dv||ctl.grab||ctl.kick)return;
+  const a=ctl,b=partner(a),c=copy(S);if(b.dv)return;let mine=-9,his=-9,at=null;
+  for(let i=0;i<720&&!c.done;i++){step(c,1/240);
+    if(c.ev==='table'||c.ev==='cup')return; // it touches down again first, so wait for that bounce
+    if(c.done||!past(c.p)||c.p[1]>5.2||c.p[1]<.6)continue;
+    const left=p=>c.t-S.t-Math.max(0,Math.hypot(c.p[0]-p.x-p.vx*SW.lead,c.p[2]-p.z-p.vz*SW.lead)-1.9)/12.5,h=left(b);mine=Math.max(mine,left(a));if(h>his){his=h;at=[...c.p]}}
+  if(!at||mine>=SW.easy||his<=mine+SW.gap)return;
+  S.far=true;SW.far++;switchTo(b,'far');
+  b.tx=at[0]+(b.x>at[0]?.9:-.9);b.tz=Math.max(4.7,at[2]+.5)} // he is already on his way until your thumb takes over
+const partner=p=>us.includes(p)?us[0]===p?us[1]:us[0]:bots[0]===p?bots[1]:bots[0];
+const swing=(p,w,T)=>{const c=p.g.worldToLocal(new V(...w));p.kick={t:0,T,leg:c.x>0?1:0,to:new V(...w)}};
+function boot(p,miss){S.from=[p.x,p.z];const mineBoot=both&&p===ctl;if(mineBoot)switchTo(partner(p),'kick'); // miss: how far from the middle of the foot, a poor kick flies wide
+  const o=partner(p),h=Math.max(8,S.p[1]+6),e=.35+miss*1.3,tx=o.x+gauss()*e,tz=o.z+(p.face<0?-.5:.5)+gauss()*e,vy=Math.sqrt(2*G*(h-S.p[1])),t=vy/G+Math.sqrt(2*(h-3.2)/G);
+  S.v=[(tx-S.p[0])/t,vy,(tz-S.p[2])/t];S.kicked=S.touch=p;S.kicks=(S.kicks||0)+1;S.aim=undefined;S.bod=9;S.skid=false;S.spin=[14,9,-11];tries=0;plan=null;play('kick',.9);if(p===ctl||mineBoot){buzz(20);les.kicks++}
+  if(vs)bump('kick');
+  const left=short(S);
+  if(o===ctl){S.mine=true;left?call(`Kick ${S.kicks} of ${S.need}`,'Kick it again with your other player',1100):call(mineBoot?'Good kick!':'Kicked to you!',S.wide?'Catch it for a point':mineBoot?'Now catch it with your other player':'Only you can catch it',1100)}
+  else{if(p===ctl){S.mine=true;left?call(`Kick ${S.kicks} of ${S.need}`,'Your teammate has to kick it too',900):call('Good kick!',S.wide?'Your teammate can catch it for a point':'Your teammate has to catch it',900)}
+    if(vs)return; // a real person on another phone goes for it
+    const m=meet(S);if(!m.done){const d=Math.hypot(o.x-m.p[0],o.z-m.p[2]);plan={who:o,t:m.t,at:[...m.p],get:!left&&d<8&&Math.random()<.76-.07*d};if(!plan.get&&Math.random()<(left?.75:S.wide?0:BOT[lv()].kick*.5))plan.kick=true;o.sp=11;o.tx=m.p[0]+(o.x>m.p[0]?.9:-.9);o.tz=m.p[2]+(o.face<0?.6:-.6)}}}
+const KICK=3.7; // feet: how far a lunging kick reaches
+function wantKick(){pend=null;if(les.hold){if(les.hold.k!=='kick')return;letHold()}if(st!=='fly'||!turn||!S||S.done||ctl.dv||ctl.kick)return;
+  if(S.kicked===ctl){call('Not yours','Your other player has to get it',600);return}
+  if(ctl.grab){ctl.grab=null;ctl.crT=0;rest(ctl)}lock=0;kq=.32;tryKick(0)}
+function tryKick(dt){ // keep the swipe alive for a moment, so a slightly early one still works
+  if(kq<=0)return;const p=ctl;if(st!=='fly'||!S||S.done||S.kicked===p||p.dv){kq=0;return}
+  kq-=dt;let w=null,T=0;
+  if(fair(S)){const c=copy(S);for(let t=1/120;t<.3;t+=1/120){step(c,1/120);if(c.done)break;const D=Math.hypot(c.p[0]-p.x,c.p[2]-p.z);
+    if(t>.06&&past(c.p)&&c.p[1]<2.3&&c.p[1]>.12&&D<KICK&&D-1.9<13*t){w=[...c.p];T=t;break}}}
+  if(!w){if(kq>0)return;
+    if(!played(S)||!past(S.p)){call(played(S)?'Over the table':'Too early',played(S)?'Kick it past the edge':'It has to bounce first',600);return}
+    if(!fair(S))return;w=[p.x+(S.p[0]>p.x?.8:-.8),.9,p.z-1.6];T=.14}
+  kq=0;swing(p,w,T);p.kick.live=true;
+  const x=w[0]-p.x,z=w[2]-p.z,D=Math.hypot(x,z)||1,go=Math.max(0,Math.min(D-1.7,KICK-1.7))/T;p.kick.vx=x/D*go;p.kick.vz=z/D*go;if(vs)send({k:'swingleg',i:us.indexOf(p),x:p.x,z:p.z,w,T,vx:p.kick.vx,vz:p.kick.vz})}
+addEventListener('keydown',e=>{if(e.key==='k'||e.key===' '){if(st==='fly')e.preventDefault();wantKick()}});
+function boots(){ // did a foot reach the die this frame?
+  const K=ctl.kick;if(K&&K.live&&S&&!S.done&&st==='fly'&&K.t>=K.T*.75){
+    const l=ctl.legs[K.leg],foot=l.localToWorld(new V(0,-2.15,0)),knee=l.localToWorld(new V(0,-1.1,0)),d=new THREE.Line3(knee,foot).closestPointToPoint(new V(...S.p),true,new V()).distanceTo(new V(...S.p));
+    if(d<.8&&S.kicked!==ctl&&fair(S)){K.live=false;boot(ctl,d)}else if(K.t>K.T+.1){K.live=false;call('Missed the kick','',500)}}
+  if(plan&&plan.kick&&S&&!S.done&&S.kicked!==plan.who&&past(S.p)&&S.v[1]<0){const p=plan.who,D=Math.hypot(S.p[0]-p.x,S.p[2]-p.z);
+    if(!p.kick&&!p.dv&&D<3.2){const c=copy(S);for(let i=0;i<16&&!c.done;i++)step(c,1/120);if(!c.done&&c.p[1]<1.7)swing(p,c.p,.13)} // start the swing early enough to see it
+    if(S.p[1]<1.7&&D<2.7){if(!p.kick)swing(p,S.p,.02);boot(p,.35)}}}
+const aimed=(x,y)=>Math.abs(x)>Math.abs(y)?`Tapped too far ${x<0?'left':'right'}`:`Tapped too ${y<0?'high':'low'}`;
+const whyOf=G=>G.far?'Too far away, get closer first':Math.hypot(G.ex,G.ey)>24?aimed(G.ex,G.ey):G.y0<1.1?'Too late, it was almost down':'So close, just off your fingers';
+function feel(dt,was){ // is the hand on the die?
+  const p=ctl,G=p.grab;if(!G)return;
+  if(S&&!S.done&&st==='fly'&&turn&&was&&G.t>G.T*.45&&past(S.p)){
+    const h=p.g.localToWorld(handAt(p,G)),a=new V(...was),b=new V(...S.p),d=new THREE.Line3(a,b).closestPointToPoint(h,true,new V()).distanceTo(h);
+    if(d<HANDR*(hot3()?1.15:1)){caught(p,true);return}
+    if(d>G.last&&G.last<GRAZE&&!tries){tries++;plan=null;S.touch=p;S.v[1]=8+Math.random()*3;S.v[0]=S.v[0]*.25+(Math.random()-.5)*4;S.v[2]=S.v[2]*.2+(Math.random()-.5)*2;p.grab=null;p.crT=0;rest(p);if(vs)bump('bobble');play('catch',.45,1.3);call('Bobbled!','Still alive',600);return}
+    G.last=d}
+  if(G.t>G.T+.16){p.grab=null;p.crT=0;rest(p);lock=.08;if(S&&!S.done&&st==='fly'){S.why=whyOf(G);call(G.far?'Too far':'Missed',S.why,800)}}
+}
+// The die bounces off a body like it would in the yard, and it stays alive.
+function bodies(){for(const p of us){if(p.dv||S.bod>2||!both&&vs&&p!==ctl)continue;const x=S.p[0]-p.x,z=S.p[2]-p.z,q=Math.hypot(x,z)||.01;
+  if(q<.6&&S.p[1]>.3&&S.p[1]<5&&S.v[0]*x+S.v[2]*z<0){const n=(S.v[0]*x+S.v[2]*z)/q;S.v[0]=(S.v[0]-1.5*n*x/q)*.6;S.v[2]=(S.v[2]-1.5*n*z/q)*.6;S.v[1]=S.v[1]*.35+3.2;S.bod=(S.bod||0)+1;S.touch=p;if(vs)bump('body');play('catch',.5,.7);call('Off the body','Still alive',600);if(plan&&turn)plan=null}}}
+const near=(a,p)=>Math.hypot(a[0].x-p[0],a[0].z-p[2])<Math.hypot(a[1].x-p[0],a[1].z-p[2])?a[0]:a[1];
+function settle(dt){trail.length=0;return STAGE.sunk();if(vs&&!vsSettle(dt))return;if(S.done==='sink')plunk(S.cup);resolve()}
+function resolve(){
+  if(!leg)first=S.done==='table'||S.done==='back'?{pick:1}:{at:1};
+  const n=worth(S),s=S,them_=turn,tm=!turn&&s.by!==ctl?'Your teammate. ':'';
+  if(them_&&s.ok&&(s.done==='floor'||s.done==='back')&&s.mine){stats.seen++}
+  const own=!s.touch&&s.done==='sink'&&CUPS[s.cup][1]*s.dir<0;
+  if(s.wide&&s.kicks)score(0,them_?'So close':'They missed it',(short(s)?`It needed ${s.need} kicks and a catch`:'Kicked up, but not caught')+'. No points');
+  else if(own){ // sank your own cup: a point for the other team
+    if(mode==='match'){if(turn)me++;else them++}paint();call('Own cup!',turn?'1 point for you':(s.by===ctl?'':'Your teammate. ')+'1 point for them');finish(1.7)}
+  else if(s.touch&&(s.done==='back'||s.done==='sink'))score(n,them_?'Back on the table':'Point!',(them_?'It came off you, so their ':'It came off them, so your ')+(n>1?n+' points':'point'));
+  else if(s.done==='sink'&&s.ok){if(s.by===ctl)stats.sink++;score(3,them_?'They sank it':'Sink!',tm+'3 points')}
+  else if(n===2)score(2,them_?vs?'They dinked it':'Dink for the bots':'Dink!',tm+'Off the cup, 2 points');
+  else if(n===1)score(1,them_?'Dropped':'Point!',them_&&s.mine?(s.why||(s.near>4.5?`You were ${Math.round(s.near)} feet away`:'You never reached for it'))+'. 1 point':tm+(s.skid?'It skidded off fast, 1 point':s.shot?'Shot off sideways, 1 point':'Hit the floor, 1 point'));
+  else if(!s.first)score(0,'Missed the table','No points');
+  else if(!s.ok)score(0,'Short','It has to land on the far half');
+  else{
+    const who=s.by===ctl?'You':us.includes(s.by)?'Your teammate':'They',hit=bid&&bid===s.face;
+    score(0,hit?(s.by===ctl?'Called it!':who+' called it'):'It stayed on a '+s.face,hit?`It is a ${s.face}. ${s.by===ctl?'Throw again':'Another throw'}`:bid?who+' called '+bid+', no rethrow':'No call, no points');
+    if(hit){if(mode!=='learn')after=next;if(vs)vs.again=true;play('lick',.5)}
+  }
+  if(s.by===ctl){if(n>0){heatUp();buzz(n===3?[60,50,120]:30)}else if(!s.ok||own)cool()}
+  if(turn&&s.mine&&(n===1||n===2)){cool();buzz(12)}
+  if(s.done==='sink'&&!s.touch){wait=1.15;const go=after;after=()=>startReplay(go,s.cup)}
+  for(const p of[...us,...bots])if(!p.grab)rest(p);
+}
+
+/* ---------- lesson ---------- */
+const showCoach=(n='',t='',p='',b='')=>{const c=$('coach');c.hidden=!b;if(b){[n,t,hand(p),b].forEach((v,i)=>c.children[i].textContent=v)}
+  const on=st!=='menu'&&(mode==='learn'||coach);$('steps').hidden=!on||coach;$('skipS').hidden=!(on&&mode==='learn'&&les.miss>2&&!les.card);
+  if(on)$('steps').innerHTML=LESSON.map((_,i)=>`<i class="${i<step5?'on':i===step5?'now':''}"></i>`).join('')};
+$('coach').lastChild.onclick=()=>{const f=les.card;if(!f)return;les.card=null;showCoach();f()};
+// Stops time. 'next' waits for the button, 'grab', 'kick' and 'call' wait for that move.
+const hold_=(k,text,then)=>{if(k==='next'){les.card=then||(()=>{});showCoach('','',text,'Next');return}les.hold={k};hint(text);buzz(15)};
+const letHold=()=>{les.hold=null;hint()};
+const advance=()=>{step5++;note('lesson_step',{step:step5,v:2});newStep();play('cheer',.5);buzz([25,40,45]);next()};
+$('skipS').onclick=()=>{if(mode==='learn'&&!les.card&&step5<LESSON.length-1){step5++;newStep();next()}};
+function lessonNext(){ // a new try is set up. The first one of a step opens its card
+  const L=LESSON[step5];les.got='';les.s=null;les.wait=0;bar.visible=at('watch','toss','runup');half.visible=at('watch','toss','runup');
+  if(at('catch','kick','free')){ctl.drv=false;ctl.tx=4.3;ctl.tz=8.3}
+  if(at('run'))setRing();
+  const say=()=>hint(les.tip||hand(L.hint||''));say();
+  if(les.fresh){les.fresh=markOn=false;hint();$('call').classList.remove('on');joy=swipe=touch=null;les.card=()=>{if(at('round')){step5=LESSON.length-1;begin('round',11)}else say()};showCoach(`${step5+1} of ${LESSON.length}`,L.t,L.p,L.b)}
+  else showCoach()}
+const setRing=()=>{ringTo.visible=true;ringTo.position.set(les.n?3.2:-2.4,.06,les.n?7.4:6.6)};
+function grade(){ // the toss is over: did it work, and if not, what to change
+  const L=LESSON[step5],s=les.s;let good=false,tip='';
+  if(at('watch')){les.n++;hold_('next',les.n<2?'It hit the grass, so that is 1 point.\nWatch the same toss when they get to it.':'Caught. No point.\nThen it is their turn to toss, and you do the catching.',les.n<2?next:advance);return}
+  if(!s){next();return}
+  if(!turn){const legal=s.ok&&!s.low;
+    tip=s.low?'Too low. Swipe faster':!legal?s.first?'Too short. Make the swipe longer':Math.abs(s.p[0])>HX&&s.p[2]>-HZ-1?'Off the side. Swipe straighter':'Too far. Make the swipe shorter':'';
+    if(at('toss'))good=legal;
+    else if(at('runup')){good=legal&&s.rq>.25;if(legal&&!good)tip='Good toss. Now swipe while you are still running'}
+    else if(at('cups')){if(legal)les.close=(les.close||0)+1;good=legal&&s.cup>=0||les.close>3;if(legal&&!good)tip='On the table. Now aim at a cup'} // cups are hard: four good tosses are enough
+    else if(at('call')){good=!!bid;if(!good)tip='Tap a number before the die stops'}}
+  else if(at('catch')){good=!!les.got;tip=s.near>4?'Too late. Head for the yellow ring as soon as they toss':s.why||'Tap the die once it is past the edge'}
+  else{good=les.got==='kick'||les.kicks>1;tip=les.got?'Nice catch. This time let it drop, then swipe up':les.kicks?'Good kick. Now tap it with your other player':'Get to the ring, let it drop, then swipe up'}
+  if(good){les.miss=0;if(++les.n>=L.need){advance();return}tip=turn?'Nice. One more, a bit faster':'Nice. One more'}else les.miss++;
+  les.tip=tip;next()}
+const lessonPace=()=>mode!=='learn'?1:at('watch')?.8:!turn||!S||S.done?1:at('catch')&&les.n?.8:played(S)?.55:.8;
+// Can he get a hand, or a foot, on the die a moment from now?
+function inReach(foot){const p=ctl,c=copy(S);if(p.dv||p.grab||p.kick||!past(S.p)||!foot&&S.v[1]>0)return false;const q=scr(S.p);if(q.x<20||q.x>W-20||q.y<70||q.y>H-30)return false;
+  for(let t=1/120;t<(foot?.18:.3);t+=1/120){step(c,1/120);if(c.done)return false;if(t<.09||!past(c.p))continue;const D=Math.hypot(c.p[0]-p.x,c.p[2]-p.z);
+    if(foot?c.p[1]<2.2&&c.p[1]>.5&&D<KICK-.4&&D-1.9<13*t:c.p[2]<p.z-.1&&Math.hypot(D,c.p[1]-3.98+clamp(3.3-c.p[1],0,1.1))<ARM-.15)return true}return false}
+function lessonTick(dt){const f=les.f;
+  if(st==='aim'&&!at('watch')&&(les.idle=(les.idle||0)+dt)>20&&les.miss<3){les.miss=3;showCoach()} // stuck: offer the way past
+  if(at('run')){if(ringTo.visible&&Math.hypot(ctl.x-ringTo.position.x,ctl.z-ringTo.position.z)<1.3){buzz(20);if(++les.n>1){knowsJoy=true;setFlag('die-joy',true);advance()}else{noise.tick();setRing();hint('Nice. Now the other one')}}return}
+  if(at('watch')&&st==='aim'&&(les.wait+=dt)>.6){myToss([.3,-2.7],12.5,0);return}
+  if(st!=='fly'||!S||S.done)return;
+  if(at('watch')&&!les.n){
+    if(!f.top&&S.v[1]<=0){f.top=true;hold_('next','Every toss has to go over 10 feet. That is the yellow bar.')}
+    else if(!f.land&&S.first){f.land=true;hold_('next','It has to land on their half of the table.')}
+    return}
+  if(at('call')){if(!f.call&&!bid&&S.set>.12&&canCall()){f.call=true;hold_('call','Which number will it land on? Tap one')}return}
+  if(!turn)return;
+  if(!f.ring&&(S.wide||!at('free'))){f.ring=true;const m=meet(S);if(!m.done){ringTo.visible=true;ringTo.position.set(m.p[0],.06,Math.max(5.2,m.p[2]+.9))}hint(hand(LESSON[step5].hint))}
+  if(at('free')&&!S.wide)return;
+  if(S.kicked){ringTo.visible=false;if(!f.after&&S.kicked!==ctl&&inReach()){f.after=true;hold_('grab','Now tap the die to catch it')}return}
+  if(at('catch')){if(!les.n&&!f.grab&&inReach()){f.grab=true;hold_('grab','Now! Tap the die')}else if(S.first&&past(S.p)&&!f.grab){f.grab=true;hint('Tap the die')}}
+  else if(!f.kick&&inReach(true)){f.kick=true;hold_('kick','Now! Swipe up to kick it')}}
+function lessonDone(){const first_=!learned&&!met&&!tips,a=me,b=them;learned=true;try{localStorage.setItem('die-learned','1')}catch(e){}note('finish');if(first_){setLevel(0);showPick()}
+  menu('You are ready',`You ${a}, bots ${b} in that round. ${first_?'Your first match is set to easy bots. ':''}One more trick: curve your swipe to put spin on the die.`)}
+function lessonDraw(){ // a thumb that shows the move, and what each spot is worth
+  if(les.card)return;const u=clock2*.75%1,m=v=>lefty?W-v:v,text=(s,x,y)=>{c2.font='700 16px Karla,system-ui,sans-serif';c2.textAlign='center';c2.textBaseline='middle';c2.lineWidth=5;c2.lineJoin='round';c2.strokeStyle='#2b1a12';c2.fillStyle='#fff';const w=c2.measureText(s).width/2+6;x=clamp(x,w,W-w);c2.strokeText(s,x,y);c2.fillText(s,x,y)};
+  const thumb=(x,y0,y1)=>{const e=Math.min(1,u*1.5),k=e*e*(3-2*e),y=lerp(y0,y1,k);c2.globalAlpha=u>.75?(1-u)*4:.9;c2.strokeStyle='#ffd21a';c2.lineWidth=8;c2.lineCap='round';c2.beginPath();c2.moveTo(x,y0);c2.lineTo(x,y);c2.stroke();c2.fillStyle='#fff8ea';c2.strokeStyle='#2b1a12';c2.lineWidth=3;c2.beginPath();c2.arc(x,y,19,0,7);c2.fill();c2.stroke();c2.globalAlpha=1};
+  if(les.hold&&S){const q=scr(S.p);if(les.hold.k==='grab'){c2.strokeStyle='#ffd21a';c2.lineWidth=5;c2.beginPath();c2.arc(q.x,q.y,30+10*Math.sin(clock2*7),0,7);c2.stroke()}else if(les.hold.k==='kick'){const y=Math.min(H-110,Math.max(q.y+40,H*.6));thumb(m(W*.76),y,y-H*.2)}return}
+  if(bar.visible&&!turn){const q=scr([0,LIGHTS+.35,0]);if(q.y>70)text('10 feet',q.x,q.y)}
+  if(st!=='aim')return;
+  if(at('cups'))for(const[x,z]of CUPS)if(z<0){const q=scr([x,T+CH+.5,z]);text('2 or 3',q.x,q.y)}
+  if(at('toss','cups','call','runup')&&!swipe&&(!joy||at('runup')))thumb(m(W*.76),H*.8,H*.5)}
+
+/* ---------- input ---------- */
+const fx=$('fx'),c2=fx.getContext('2d');
+const flag=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}},setFlag=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
+let lefty=flag('die-lefty'),knowsJoy=flag('die-joy'); // knowsJoy: has run with the joystick before, so it only shows under the thumb from now on
+const setLefty=v=>{lefty=v;joy=null;document.body.classList.toggle('lefty',v);$('leftB').setAttribute('aria-pressed',v)};setLefty(lefty);$('leftB').onclick=()=>{setLefty(!lefty);setFlag('die-lefty',lefty)};
+const hand=t=>lefty?t.replace(/\b(left|right)\b/g,w=>w==='left'?'right':'left'):t; // the lesson's words, for whichever hand
+const teachJoy=()=>at('run');
+const stick=()=>({x:lefty?W-Math.min(84,W*.21):Math.min(84,W*.21),y:H-112,r:54});
+// The joystick starts wherever the running thumb lands: left, or right for a lefty. near: a touch this close to a loose die is always a catch, even on the joystick side.
+const CTL={near:70};
+const base=()=>joy?{x:joy.cx,y:joy.cy,r:54}:stick();
+const loose=()=>turn&&st==='fly'&&S&&played(S)&&fair(S)&&!S.done;
+const letGo=e=>{const j=joy;joy=null;if(loose()&&e&&e.timeStamp-j.t<240&&j.sy-e.clientY>45&&j.sy-e.clientY>Math.abs(e.clientX-j.sx))wantKick()}; // a quick flick up with the left thumb kicks too
+const steer=(x,y)=>{const c=base(),dx=(x-c.x)/c.r,dy=(y-c.y)/c.r,q=Math.max(1,Math.hypot(dx,dy));joy.x=dx/q;joy.y=dy/q;if(!knowsJoy&&q>=1&&!teachJoy()){knowsJoy=true;setFlag('die-joy',true)}};
+fx.onpointerdown=e=>{e.preventDefault();if(st==='menu'||paused||les.card||at('watch')||vs&&!$('menu').hidden)return;if(rp){if(rp.hold||rp.i>8)endReplay();return}try{fx.setPointerCapture(e.pointerId)}catch(_){}
+  const x=e.clientX,y=e.clientY,c=stick(),die_=turn&&S&&played(S)&&fair(S)&&!short(S)?scr(S.p):null,onDie=die_&&!S.done&&Math.hypot(die_.x-x,die_.y-y)<CTL.near,zone=(lefty?x>W*.5:x<W*.5)&&y>H*.28;
+  if(les.hold){ // time is stopped until the right move is made
+    if(les.hold.k==='grab'){if(die_&&Math.hypot(die_.x-x,die_.y-y)<120){letHold();les.f.aim=true;touch={id:e.pointerId,x,y,t:e.timeStamp};grab(x,y,true)}else hint('Tap the die itself')}
+    else if(les.hold.k==='kick')touch={id:e.pointerId,x,y,t:e.timeStamp};
+    return}
+  if(!joy&&!onDie&&zone){joy={id:e.pointerId,x:0,y:0,cx:x,cy:y,sx:x,sy:y,t:e.timeStamp};steer(x,y);return}
+  if(turn){if(touch)return;touch={id:e.pointerId,x,y,t:e.timeStamp};grab(x,y);return}
+  if(!swipe&&st==='aim'){const q={x,y,t:e.timeStamp};swipe={id:e.pointerId,a:q,pts:[q]}}};
+fx.onpointermove=e=>{if(joy&&e.pointerId===joy.id){steer(e.clientX,e.clientY);return}
+  if(touch&&e.pointerId===touch.id){const up=touch.y-e.clientY;if(!touch.used&&up>30&&up>Math.abs(e.clientX-touch.x)*.8&&(les.hold||e.timeStamp-touch.t<320)){touch.used=true;wantKick()}return}
+  if(!swipe||e.pointerId!==swipe.id)return;swipe.pts.push({x:e.clientX,y:e.clientY,t:e.timeStamp});if(swipe.pts.length>60)swipe.pts.splice(1,1)};
+fx.onpointerup=e=>{if(joy&&e.pointerId===joy.id){letGo(e);return}
+  if(touch&&e.pointerId===touch.id){touch=null;if(pend){const q=pend;pend=null;grab(q.x,q.y,true)}return}
+  if(!swipe||e.pointerId!==swipe.id)return;const s=swipe,q={x:e.clientX,y:e.clientY,t:e.timeStamp};swipe=null;
+  if(st!=='aim')return;
+  if(at('run')){hint(hand('First, drag your left thumb to run to the yellow ring'));return}
+  const dy=s.a.y-q.y,dx=q.x-s.a.x;if(dy<Math.max(40,H*.07)){hint('Swipe up, a bit longer');return}
+  if(ctl.dv||ctl.z<4.4){hint(ctl.dv?'Get up first':'Get behind the table first');return}
+  const o=s.pts.find(p=>q.t-p.t<170)||s.a,sp=Math.max(0,(o.y-q.y)/H)/Math.max(.03,(q.t-o.t)/1000);
+  hint();
+  // Spin comes from how far the swipe bows away from a straight line. A thumb's natural arc is ignored.
+  const len=Math.hypot(dx,dy);let bow=0;for(const m of s.pts){const b=((m.x-s.a.x)*-dy-(m.y-s.a.y)*dx)/len/len;if(Math.abs(b)>Math.abs(bow))bow=b}
+  const eng=Math.abs(bow)<.07?0:-Math.sign(bow)*Math.min(1,(Math.abs(bow)-.07)/.13),far=dy/H; // bowing left breaks right
+  const land=[dx/dy*AX,far<.14?Math.min(3.9,-.86+(.14-far)*60):-(.3+(far-.1)*AZ)],h=Math.max(7.5,Math.min(16,7.2+sp*2.6));
+  if(vs&&foeSet<seq){hold=()=>myToss(land,h,eng);hint('Waiting for them to get set');return} // tosses as soon as they are ready
+  myToss(land,h,eng)};
+const KEY={ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]};
+addEventListener('keydown',e=>{if(KEY[e.key]){keys[e.key]=1;if(st!=='menu')e.preventDefault()}});addEventListener('keyup',e=>{delete keys[e.key]});addEventListener('blur',()=>{keys={}});
+function control(dt){return;
+  let x=joy?joy.x:0,z=joy?joy.y:0;for(const k in keys){x+=KEY[k][0];z+=KEY[k][1]}
+  const q=Math.hypot(x,z);if(q>1){x/=q;z/=q}if(q<.14)x=z=0;
+  if(shoulder()){const a=look.x-eye.x,b=look.z-eye.z,n=Math.hypot(a,b)||1,X=-b/n*x-a/n*z;z=a/n*x-b/n*z;x=X}
+  const p=ctl;if(p.dv||p.air||st==='leap'){p.ux=p.uz=0;return}
+  const a=1-Math.exp(-dt*(q>.14?11:16));const top=hot3()?13.7:13;p.ux+=(x*top-p.ux)*a;p.uz+=(z*top-p.uz)*a;
+  if(q<.14&&Math.hypot(p.ux,p.uz)<.5){if(p.drv){p.drv=false;p.tx=p.x;p.tz=p.z}
+    if(st==='aim'&&p.z<4.55){p.sp=9.5;p.tz=4.8;p.tx=Math.max(-4.6,Math.min(4.6,p.x))}return}
+  p.drv=true;p.sp=14;let nx=Math.max(st==='aim'?-4.6:-8,Math.min(st==='aim'?4.6:8,p.x+p.ux*dt)),nz=Math.max(st==='aim'?4.6:.6,Math.min(10,p.z+p.uz*dt));
+  if(Math.abs(nx)<2.55&&nz<4.6){if(p.z>=4.59)nz=4.6;else nx=Math.sign(p.x||1)*2.55}
+  p.tx=nx;p.tz=nz}
+fx.onpointercancel=e=>{if(joy&&joy.id===e.pointerId)joy=null;else{swipe=null;touch=null;pend=null}};
+
+/* ---------- 1v1 against another phone ---------- */
+// Each phone runs its own team. The thrower's phone sends the toss once, then both work out the same flight.
+// The defender's phone decides what happened to the die, so lag can never take a catch away.
+// The thrower's phone plays the flight slightly slower, just enough for that verdict to arrive in time to be shown.
+// Everything sent is seen from the sender's side of the table, so the receiver turns it around.
+const Q=new URLSearchParams(location.search),LAG=Math.min(1000,+Q.get('lag')||0); // ?lag=80 adds 80 ms each way, to feel a worse connection
+let club=null,yours=false,open4=false; // club: the 2v2 room. yours: this toss is thrown on this phone. open4: you caught it here, and the host has not confirmed it yet
+const four=()=>!!(vs&&vs.four),ours=m=>!!club&&m.f>>1===club.seat>>1;
+let peer=null,conn=null,fast=null,role='',code='',seq=0,foeSet=0,foeBid=null,foeAim=null,evq=[],hold=null,log=[],pings=[],all=[],heard=0,sentAt=0,since=0,told=false,mN=0,mSeen=0,route='',foeSum=null,beat=0,retry=0,due=0,joining=null;
+const rtt=()=>pings.length?[...pings].sort((a,b)=>a-b)[pings.length>>1]:60,worst=()=>pings.length?Math.max(...pings):60;
+const later=f=>{if(!LAG){f();return}const now=performance.now();due=Math.max(due,now+LAG*(.85+Math.random()*.4));setTimeout(f,due-now)};
+const send=m=>club&&club.host?hostIn(club.seat,m):later(()=>{if(conn&&conn.open)conn.send(m)});
+const quick=m=>club&&club.host?hostIn(club.seat,m):later(()=>{if(fast&&fast.readyState==='open')fast.send(JSON.stringify(m))});
+const foe=i=>bots[1-i];
+const SENT=['p','v','dir','h','wind','eng','rq','tip','kick','spin','seed','first','ok','cup','done','t','hits','set','face','skid','shot','jump','wide','kicks','need'];
+function pack(){const c=copy(S),o={touch:S.touch?1+Math.max(0,us.indexOf(S.touch)):0,kicked:S.kicked?1+Math.max(0,us.indexOf(S.kicked)):0};if(c.mir)flip(c);for(const f of SENT)if(c[f]!==undefined)o[f]=c[f];return o}
+const unpack=o=>{const by=n=>n?turn?us[n-1]:foe(n-1):null;Object.assign(S,o,{touch:by(o.touch),kicked:by(o.kicked),stay:undefined,hit:null});if(S.mir)flip(S)}; // touch, kicked: which defender, counted from 1
+const bump=how=>{const was=S.ver||'';if(four())S.ver=club.seat+':'+ ++club.n;send({k:'bump',seq,t:S.t,how,s:pack(),base:was,ver:S.ver})};
+function vsNext(){ // both phones just moved on to the same toss
+  since=0;told=false;evq=[];
+  if(yours){send({k:'aim',seq,turn,leg,sets,me,them,i:us.indexOf(ctl),arm:heldBy[1],wind,fk});return}
+  if(foeAim&&foeAim.seq===seq)takeAim()}
+function takeAim(){const a=foeAim,m8=ours(a),side=m8?us:bots,p=m8?us[a.i]:foe(a.i),arm=m8?a.arm:1-a.arm,old=palm(...heldBy);foeAim=null;if(m8)[a.me,a.them]=[a.them,a.me];fk=m8?[...a.fk]:[a.fk[1],a.fk[0]];
+  if(a.me!==them||a.them!==me||a.leg!==leg){log.push({seq,off:[me,them,leg,a.them,a.me,a.leg]});me=a.them;them=a.me;leg=a.leg;paint()} // should never happen
+  for(const b of side)b.hold=-1;heldBy=[p,arm];shift.add(old.sub(palm(p,arm)));wind=m8?a.wind:-a.wind;
+  if(!leg){const q=partner(p);q.hold=q.x>0?0:1;first={p:q,arm:q.hold};rest(q)}
+  if(wind)hint(`${four()?nameOf(p)+' is tossing. ':''}Breeze ${Math.round(Math.abs(wind)*9)} mph ${wind>0?'to the right →':'← to the left'}`)}
+function vsToss(){const f=S.p[1],t=(Math.sqrt(2*(S.h-f)/G)+Math.sqrt(2*(S.h-T-R)/G));S.rate=t/(t+Math.min(four()?.6:.45,four()?wayBack():(rtt()+worst())/2000+.035));send({k:'toss',seq,i:us.indexOf(heldBy[0]),s:pack(),rate:S.rate})}
+function hear(done){ // the defender's phone said what happened to the die: show it when our die gets to that moment
+  while(evq.length&&S&&st==='fly'&&(done||evq[0].t<=S.t+1e-6)){const e=evq.shift();
+    if(e.k==='bump'){unpack(e.s);if(!S.done)done=false;e.how==='kick'?play('kick',.9):play('catch',.5,e.how==='bobble'?1.3:.7);
+      call(e.how==='kick'?'They kicked it up':e.how==='bobble'?'They bobbled it':'Off their body',e.how==='kick'?short(S)?`They need ${short(S)} more`:S.wide?'A catch gets them a point':'Their partner has to catch it':'Still alive',800);continue}
+    log.push({seq,r:e.k==='got'?'got':S&&e.s.done,wait:S.late||0});
+    if(e.k==='got'){const p=foe(e.i);p.grab={arm:1-e.arm};caught(p,false);return true}
+    unpack(e.s);bid=e.bid;if(S.done==='sink')plunk(S.cup);resolve();return true}
+  return false}
+function vsSettle(dt){ // true: this phone may score it now
+  if(!turn){S.late=(S.late||0)+dt;hear(true);return false}
+  if(four()){S.late=(S.late||0)+dt;const b=foeBid&&foeBid.seq===seq?foeBid.n:0; // the host scores it once both defenders have missed
+    if(!S.sent&&!(S.done==='table'&&S.ok&&!S.touch&&!(foeBid&&foeBid.seq===seq)&&S.late<2)){S.sent=true;send({k:'miss',seq,t:S.t,ver:S.ver||'',s:pack(),bid:b})}return false}
+  if(S.done==='table'&&S.ok&&!S.touch){ // did the thrower call the number?
+    if(!(foeBid&&foeBid.seq===seq)&&(S.late=(S.late||0)+dt)<2)return false;bid=foeBid&&foeBid.seq===seq?foeBid.n:0}
+  log.push({seq,r:S.done});send({k:'res',seq,t:S.t,s:pack(),bid});return true}
+function vsTick(dt){since+=dt;
+  if(!yours&&st==='wind'&&!told&&since>.5&&!ctl.dv){told=true;send({k:'set',seq})}
+  if(hold&&st==='aim'&&foeSet>=seq){const f=hold;hold=null;hint();if(!ctl.dv&&ctl.z>=4.4)f()}
+  if(yours&&S&&S.set>LOCK&&!S.asked){S.asked=true;send({k:'bid',seq,n:bid})}
+  for(const p of four()?[...bots,partner(ctl)]:bots){const n=p.net;if(p.grab&&p.grab.T&&(p.grab.t+=dt)>p.grab.T+.16){p.grab=null;p.crT=0;rest(p)}
+    if(!n||p.air||p.dv||p.kick)continue;const x=n[0]+n[2]*.05,z=n[1]+n[3]*.05,d=Math.hypot(x-p.x,z-p.z);if(d>4){p.x=x;p.z=z}p.tx=x;p.tz=z;p.sp=Math.max(1.5,d*14)}
+  const away=four()&&club.off.length?club.off.map(i=>club.names[i]).join(' and '):performance.now()-heard>3000&&!(club&&club.host)?four()?'the host':'the other phone':'';if(away){vs.quiet=true;hint('Waiting for '+away)}else if(vs.quiet){vs.quiet=false;hint()}}
+function vsSend(dt){sentAt+=dt;if(sentAt<.033||st==='menu')return;sentAt=0;quick({k:'m',n:++mN,a:(both?us:[ctl]).map(p=>[p.x,p.z,p.vx,p.vz].map(v=>Math.round(v*100)/100))})}
+function onMsg(m){if(!m||!conn&&!club)return;heard=performance.now();
+  if(m.k==='p'){if(club&&m.lag){club.lag=m.lag;club.off=m.off}send({k:'q',t:m.t});return}
+  if(m.k==='q'){const v=performance.now()-m.t;pings.push(v);all.push(v);if(pings.length>9)pings.shift();$('ping').textContent='Connection: '+Math.round(rtt())+' ms';return}
+  if(m.k==='hi'){if(m.v!==2)drop('The two phones have different versions','Refresh the page on both, then try again.');else if(role==='host'&&!vs)vsStart(0);return}
+  if(club&&clubMsg(m))return;
+  if(m.k==='start'){vsBegin(m.home,m.cast);return}
+  if(m.k==='bye'){drop('They left','The other player left the match.');return}
+  if(m.k==='old'){drop('The phones have different versions','Refresh the page, then join again.');return}
+  if(m.k==='full'){drop('That match is full','Two people are already playing with that code.');return}
+  if(!vs)return;
+  if(m.k==='again'){if(role==='host'&&vs.over)vsStart(1-home);return}
+  if(m.k==='sum'){foeSum=m;vsReport(true);return}
+  if(m.k==='chat'){chatHear(m.c,club?seated(m.f):null);return}
+  if(m.k==='set'){if(club){club.set[m.f]=m.seq;foeSet=Math.min(...club.set.filter((_,i)=>i!==club.seat));return}foeSet=Math.max(foeSet,m.seq);return}
+  if(m.k==='bid'){foeBid=m;return}
+  if(m.k==='aim'){foeAim=m;if(m.seq===seq&&st==='wind')takeAim();return}
+  if(m.k==='m'&&club){if(m.n>(club.seen[m.f]||0)){club.seen[m.f]=m.n;seated(m.f).net=ours(m)?m.a[0]:m.a[0].map(v=>-v)}return}
+  if(m.k==='m'){if(m.n>mSeen){mSeen=m.n;m.a.forEach((a,i)=>foe(i).net=a.map(v=>-v))}return}
+  if(m.k==='bump'||m.k==='got'||m.k==='res'){if(m.seq===seq){if(turn&&four())ruled(m);else evq.push(m)}return}
+  const m8=ours(m),p=m8?us[m.i]:foe(m.i),A=a=>m8?a:1-a,F=m8?1:-1,turned=w=>[F*w[0],w[1],F*w[2]]; // a teammate sees the table from the same side as you
+  if(m.k==='mine'){say(seated(m.f),'Mine!');return}
+  if(m.k==='swing'){if(m.seq!==seq||st!=='wind')return;p.toss={t:0,T:m.T,arm:A(m.arm),jump:m.jump};if(m.jump){p.x=F*m.x;p.z=F*m.z;p.air=AIR;p.cr=.3;p.jx=F*m.jx;p.jz=F*m.jz;play('toss',.3,.8)}return}
+  if(m.k==='toss'){if(m.seq!==seq||st!=='wind')return;
+    S={...m.s,ev:null,hit:null,mir:!m8,by:p,touch:null,kicked:null};if(m8)S.rate=m.rate;else flip(S);heldBy=null;leap=null;plan=null;st='fly';if(both)pickDefender();play('toss',.4);return}
+  if(m.k==='grab'){const arm=A(m.arm);freeHand(p,arm);p.grab={arm,t:0,T:m.T,from:palm(p,arm),to:new V(...turned(m.to)),last:9};p.crT=m.cr;return}
+  if(m.k==='dive'){p.x=F*m.x;p.z=F*m.z;dive(p,turned(m.w),m.t);return}
+  if(m.k==='swingleg'){p.x=F*m.x;p.z=F*m.z;swing(p,turned(m.w),m.T);p.kick.vx=F*m.vx;p.kick.vz=F*m.vz}}
+const vsStart=h=>{const cast=shuffle();send({k:'start',home:1-h,cast:[...cast].reverse()});vsBegin(h,cast)}; // the other phone sees the table turned around
+function vsBegin(h,cast){meet_();vs={over:false};seq=foeSet=mSeen=0;foeBid=foeAim=foeSum=null;evq=[];log=[];all=[];told=false;for(const p of bots){p.net=null;p.x=p.hx;p.z=p.hz}
+  awake();$('ping').hidden=false;if(document.activeElement)document.activeElement.blur();begin('match',11,h,cast)}
+const awake=()=>{if(vs&&!document.hidden&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})};document.addEventListener('visibilitychange',awake); // the screen stays on through a match
+function vsReport(got){ // what the test is for: did lag cost anyone catches?
+  if(!got)send({k:'sum',got:stats.got,seen:stats.seen});if(!vs.over||st!=='menu')return;
+  if(four()){$('msg').textContent=[`You caught ${stats.got} of ${stats.seen}`,...club.sums.map((s,i)=>s&&i!==club.seat?`${club.names[i]} ${s.got} of ${s.seen}`:'')].filter(Boolean).join(', ')+`. Lag was ${Math.round(Math.max(...club.lag))} ms at its worst.`;return}
+  const s=[...all].sort((a,b)=>a-b),q=f=>Math.round(s[Math.min(s.length-1,Math.floor(s.length*f))]||0);
+  $('msg').textContent=`You caught ${stats.got} of ${stats.seen}`+(foeSum?`, they caught ${foeSum.got} of ${foeSum.seen}`:'')+`. Lag was ${q(.5)} ms, ${q(.95)} ms at its worst${route?', '+route:''}.`}
+function drop(t,m){const was=vs,c=conn,p=peer;vs=null;if(club){clearInterval(club.beat);club=null}both=true;open4=false;for(const q of us)q.net=null;conn=fast=peer=null;role='';clearInterval(beat);clearTimeout(retry);$('ping').hidden=true;try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}
+  hold=null;if(was)menu(t,m);else{view('solo');head(t,m)}}
+const leave=()=>{byeAll();const c=conn,p=peer;conn=peer=null;drop();setTimeout(()=>{try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}},300)};
+const roomSay=t=>$('roomMsg').textContent=t;
+const joinLink=()=>{const u=new URL(location.href);u.searchParams.set('join',code);u.hash='';return u.href},showCode=()=>{$('code').textContent=code;$('code').hidden=$('share').hidden=false;drawQR($('roomQ'),joinLink())};
+function room(t){head(t);view('room');$('roomQ').hidden=$('code').hidden=$('share').hidden=$('joinF').hidden=$('lobby').hidden=true;$('room').classList.remove('four')}
+const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+const PRE='backyard-die-1v1-',PRE4='backyard-die-2v2-',is4=c=>c[0]==='2', // a 2v2 code always starts with a 2, so one Join button does both
+  // ICE: how the phones find a way to each other. The first two only look up addresses for a direct link; RELAY passes the messages on when a network blocks that.
+  RELAY=[{urls:['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:80?transport=tcp','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'],username:'0c430d4831b0ca9240cfac68',credential:'g4U6SD9kQjoG4yLP'}], // Metered, free plan. Visible to anyone by design: it only passes messages on, and can be replaced at dashboard.metered.ca
+  OPT={token:Math.random().toString(36).slice(2),config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},...RELAY],iceTransportPolicy:Q.has('relay')?'relay':'all'},...window.DIE_PEER}; // ?relay uses only the relay, to test it. The token lets this phone take its own code back
+const lost=(t,m)=>{const k=code,back=club?!club.host:role==='join'&&!vs;
+  if(role==='host'&&!club&&!vs){const c=conn;conn=fast=null;clearInterval(beat);try{c.close()}catch(e){}watch();return} // gone before the match began: the code still stands
+  drop(t,m);if(back)tryJoin(k)}; // in a 2v2 your seat is kept, so get back in right away
+function link(c){ // the two phones are connected
+  note('room_joined',{kind:is4(code)?'2v2':'1v1',host:role==='host'});
+  if(is4(code))club=newClub(false);chatReset();conn=c;heard=performance.now();c.on('data',onMsg);c.on('close',()=>{if(conn===c)lost('Connection lost','The two phones stopped hearing each other.')});
+  try{fast=c.peerConnection.createDataChannel('fast',{negotiated:true,id:900,ordered:false,maxRetransmits:0});fast.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(_){}}}catch(e){fast=null}
+  pings=[];clearTimeout(retry);clearInterval(beat);beat=setInterval(()=>{send({k:'p',t:performance.now()});if(performance.now()-heard>25000)lost('Connection lost','The other phone went quiet for too long.')},500);
+  setTimeout(async()=>{try{const s=await c.peerConnection.getStats();let id;s.forEach(x=>{if(x.type==='transport')id=x.selectedCandidatePairId});s.forEach(x=>{if(x.type==='candidate-pair'&&(x.id===id||!id&&x.selected)){const l=s.get(x.localCandidateId),r=s.get(x.remoteCandidateId);route=[l,r].some(y=>y&&y.candidateType==='relay')?'through a relay':'phone to phone';note('room_route',{relay:route==='through a relay'})}})}catch(e){}},2500);
+  send(club?{k:'hi4',v:2,id:myId,name:myName()}:{k:'hi',v:2})}
+const newCode=()=>{const c=n=>Array.from({length:n},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');if(club)return'2'+c(3);let k=c(4);while(is4(k))k=c(4);return k};
+const NOLINE='Could not reach the matchmaking service. Check your connection and try again.';
+async function host(){sound();role='host';room('Host a match');roomSay('Getting a code…');
+  try{await lib()}catch(e){roomSay(NOLINE);return}if(role!=='host')return;code=newCode();openHost()}
+function openHost(){if(role!=='host'||conn)return;const p=peer=signIn((club?PRE4:PRE)+code);
+  p.on('open',()=>{if(peer!==p)return;if($('code').hidden)note('room_open',{kind:club?'2v2':'1v1'});if(club){if(!vs)lobby();return}showCode();roomSay('Your friend scans this, opens the link you send, or taps Play friends and types the code. The match starts by itself.')});
+  p.on('connection',c=>c.on('open',()=>{if(club&&peer===p){greet(c);return}if(vs||peer!==p){c.send({k:'full'});setTimeout(()=>c.close(),1500);return}
+    const old=conn;conn=null;if(old)try{old.close()}catch(e){}link(c)})); // a second try from the same friend replaces the first
+  p.on('error',e=>{if(peer!==p||conn)return;if(e.type==='unavailable-id'&&$('code').hidden)code=newCode();else if($('code').hidden)roomSay(NOLINE)});
+  watch()}
+// A phone that slept, changed networks or has a weak signal can look signed in to the matchmaking service when it is not, and nothing says so.
+// So a waiting host signs in again every 20 seconds, less often when signing in is slow, and never while a friend is mid-join.
+let patience=15000;
+function signIn(id){const p=new Peer(id,OPT);p.born=p.up=performance.now();p.took=0;p.on('open',()=>{p.up=performance.now();p.took=p.up-p.born;patience=15000});p.socket.on('message',()=>{p.up=performance.now()});return p}
+function signAgain(p){p.born=p.up=performance.now();try{p.disconnect();p.reconnect()}catch(e){}}
+function keepLine(p,slept,again){const now=performance.now();
+  if(p.destroyed){again();return}
+  if(p.disconnected||slept&&p.open){signAgain(p);return}
+  if(!p.open){if(now-p.born>patience){patience=Math.min(40000,patience*1.5);p.destroy();again()}return}
+  if(role==='host'&&now-p.up>Math.max(20000,p.took*6))signAgain(p)}
+// Switching to Messages to send the code puts the page to sleep, so the host signs back in on return.
+function watch(){clearTimeout(retry);const t=Date.now();retry=setTimeout(()=>{if(role!=='host'||conn)return;const p=peer;keepLine(p,Date.now()-t>5000,openHost);
+  if(!vs&&!$('code').hidden&&peer===p&&!p.open&&performance.now()-p.born>4000)roomSay('Weak connection. Getting your code back online…');if(peer===p)watch()},2000)}
+function joinRoom(){sound();role='join';room('Join a match');$('joinF').hidden=false;roomSay('Type the 4-letter code from your friend’s phone.');$('codeIn').value='';$('codeIn').focus()}
+async function tryJoin(c){code=c.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==4){roomSay('The code has 4 letters or numbers.');return}
+  sound();role='join';room('Joining '+code);roomSay('Looking for the match. Your friend needs to have the game open.');
+  const run=joining={},mine=()=>joining===run&&role==='join'&&!conn;
+  for(let i=0;;i++)try{await lib();break}catch(e){if(!mine())return;if(i>3){roomSay(NOLINE);return}await new Promise(r=>setTimeout(r,1500))}if(!mine())return;
+  let c1=null,t0=Date.now(),last=t0,kept=t0,next=0,tries=0,met=false,gone=false,signed=false;
+  const start=()=>{const p=peer=signIn('backyard-die-guest-'+Math.random().toString(36).slice(2));c1=null;p.on('open',()=>{signed=true});p.on('error',e=>{if(peer===p&&e.type==='peer-unavailable'){gone=true;hangUp(2000)}})};
+  const hangUp=ms=>{const c=c1;c1=null;next=Date.now()+ms;if(c)try{c.close()}catch(e){}};
+  const dial=()=>{const c=c1=peer.connect((is4(code)?PRE4:PRE)+code,{reliable:true,serialization:'json'});tries++;c.at=Date.now();
+    c.on('open',()=>{if(!mine()||c1!==c)return;c1=null;note('join_took',{secs:Math.round((Date.now()-t0)/1000),tries});link(c)});c.on('error',()=>{c.bad=true});c.on('close',()=>{c.bad=true})};
+  const fail=(why,t)=>{const p=peer;note('join_failed',{why,tries});joining=peer=null;clearTimeout(retry);p.destroy();room('Join a match');$('joinF').hidden=false;$('codeIn').value=code;roomSay(t)};
+  const tick=()=>{if(!mine())return;const now=Date.now(),slept=now-last>5000;if(slept){t0+=now-last;hangUp(0)}last=now;
+    if(slept||now-kept>=2000){kept=now;keepLine(peer,slept,start)}
+    if(c1){const pc=c1.peerConnection;if(!c1.met&&pc&&pc.currentRemoteDescription){c1.met=now;met=true;roomSay('Found your friend. Connecting the two phones…')}
+      if(c1.bad||c1.met&&now-c1.met>20000)hangUp(500);else if(!c1.met&&now-c1.at>4000+tries*8000+peer.took*3){hangUp(500);if(peer.open)signAgain(peer)}} // answered: 20 seconds to link up. No answer: sign in and ask again, waiting longer each time
+    else if(peer.open&&now>=next)dial();
+    const s=(now-t0)/1000;
+    if(s>75&&!(c1&&c1.met&&now-c1.met<10000)||s>30&&gone&&!met){
+      if(met)fail('no connection','Found your friend, but the two phones could not link up. Tap Join to try again, or put both phones on the same Wi-Fi or one phone’s hotspot.');
+      else if(gone)fail('no such code','No match with the code '+code+'. Check it, and make sure your friend’s screen still shows it.');
+      else if(signed)fail('no answer','Your friend’s phone is not answering. One of you may have a weak connection. Tap Join to try again.');
+      else fail('no matchmaking',NOLINE);return}
+    retry=setTimeout(tick,400)};
+  start();tick()}
+$('hostB').onclick=host;$('joinB').onclick=joinRoom;$('joinF').onsubmit=e=>{e.preventDefault();tryJoin($('codeIn').value)};$('roomX').onclick=()=>drop();
+$('share').onclick=async()=>{const url=joinLink();
+  try{if(navigator.share)await navigator.share({title:'Backyard die',text:'Play me in backyard die. Code '+code,url});else{await navigator.clipboard.writeText(url);roomSay('Link copied. Send it to your friend.')}}catch(e){if(e.name!=='AbortError')roomSay('Could not share it. Read them the code instead.')}};
+$('vsKeep').onclick=()=>pause(false);$('vsQuit').onclick=$('vsDone').onclick=leave;
+$('vsAgain').onclick=()=>{if(club){$('msg').textContent=club.off.length?'Waiting for '+club.off.map(i=>club.names[i]).join(' and '):'Starting the rematch…';send({k:'again'});return}if(role==='host')vsStart(1-home);else{send({k:'again'});$('msg').textContent='Starting the rematch…'}};
+addEventListener('pagehide',e=>{if(!e.persisted)byeAll()});
+if(/^[A-Za-z0-9]{4}$/.test(Q.get('join')||'')){joinRoom();$('codeIn').value=Q.get('join').toUpperCase();roomSay('Tap Join to play your friend.')}
+
+/* ---------- 2v2: four phones, one player each ---------- */
+// Seats 0 and 1 are one team, 2 and 3 the other. Odd or even says which of the two players it is, seen from that team's own side.
+// Every message goes through the host's phone, so all four get them in the same order. The host adds f, the seat it came from.
+// Each defender's phone still decides its own catches. The host settles the crossings: a catch always counts, and a point needs a miss from both defenders.
+let myId='';try{myId=sessionStorage.getItem('die-id')||''}catch(e){}if(!myId){myId=Math.random().toString(36).slice(2);try{sessionStorage.setItem('die-id',myId)}catch(e){}}
+const tidy=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,10),myName=()=>tidy($('nameIn').value);
+try{$('nameIn').value=localStorage.getItem('die-name')||''}catch(e){}
+const newClub=host=>({host,seat:host?0:-1,seats:[null,null,null,null],links:[null,null,null,null],names:[],lag:[0,0,0,0],off:[],set:[0,0,0,0],seen:[],sums:[],n:0,ref:null,beat:0});
+const seated=i=>i>>1===club.seat>>1?us[i&1]:foe(i&1),nameOf=p=>{const t=club.seat>>1,i=us.indexOf(p);return club.names[i>=0?t*2+i:(1-t)*2+1-bots.indexOf(p)]||'Player'};
+const wayBack=()=>{const L=club.lag,t=1-(club.seat>>1);return(L[club.seat]+Math.max(L[t*2],L[t*2+1]))/1000+.06}; // seconds for a toss to reach the slower defender and the verdict to come back
+// Whoever caught last tosses first. Every phone works this out from the same catches.
+function whoTosses(){ctl=us[vs.me];if(!leg&&!vs.again){vs.lead=vs.got[1]??vs.got[0]??1;vs.got=[]}vs.again=false;const i=leg?1-vs.lead:vs.lead;return turn?foe(i):us[i]}
+function byeAll(){const m={k:'bye'};for(const c of club&&club.host?club.links.map(l=>l&&l.c):[conn])try{c&&c.open&&c.send(m)}catch(e){}}
+/* the room */
+function drawLobby(){const seats=club.seats,full=seats.every(Boolean);$('room').classList.add('four');$('lobby').hidden=false;showCode();
+  document.querySelectorAll('[data-s]').forEach(b=>{const i=+b.dataset.s,s=seats[i];b.textContent=s?s.name||i===club.seat&&'You'||'Player '+(i+1):'Open';b.className=i===club.seat?'me':s?'':'free'});
+  $('go4').hidden=!club.host;$('go4').disabled=!full;roomSay(full?club.host?'Everyone is in. Tap a spot to change teams.':'Everyone is in. The host starts it.':'Friends scan this or type the code. Tap a spot to change teams.')}
+function lobby(){ // host: tell everyone who sits where
+  club.seats=club.seats.map(s=>s&&s.on?s:null);const seats=club.seats.map(s=>s&&{name:s.name});club.links.forEach((l,i)=>l&&post(l,{k:'room',seats,you:i}));showRoom()}
+function showRoom(){if(vs){vs=null;both=true;$('ping').hidden=true;chatOpen(false);menu()}if($('lobby').hidden||$('room').hidden)room('2v2 match');drawLobby()}
+async function host4(){sound();role='host';club=newClub(true);club.seats[0]={id:myId,name:myName(),on:true};room('2v2 match');roomSay('Getting a code…');chatReset();const mine=club;
+  try{await lib()}catch(e){roomSay(NOLINE);return}if(club!==mine)return;code=newCode();openHost();club.beat=setInterval(tend,250)}
+const post=(l,m)=>later(()=>{if(l.c.open)try{l.c.send(m)}catch(e){}}),postFast=(l,m)=>later(()=>{if(l.fast&&l.fast.readyState==='open')l.fast.send(JSON.stringify(m))});
+function greet(c){const l={c,fast:null,heard:performance.now(),pings:[],seat:-1};
+  try{l.fast=c.peerConnection.createDataChannel('fast',{negotiated:true,id:900,ordered:false,maxRetransmits:0});l.fast.onmessage=e=>{try{hostHear(l,JSON.parse(e.data))}catch(_){}}}catch(e){}
+  c.on('data',m=>hostHear(l,m));c.on('close',()=>gone(l))}
+function hostHear(l,m){if(!m||!club||!club.host||l.dead)return;l.heard=performance.now();
+  if(m.k==='p'){post(l,{k:'q',t:m.t});return}
+  if(m.k==='q'){l.pings.push(l.heard-m.t);if(l.pings.length>9)l.pings.shift();return}
+  if(m.k==='hi4'){if(m.v!==2){post(l,{k:'old'});return}sit(l,m);return}
+  if(l.seat<0)return;if(m.k==='bye'){gone(l);return}hostIn(l.seat,m)}
+function sit(l,m){const s=club.seats;let i=s.findIndex(q=>q&&q.id===m.id);if(i<0)i=s.findIndex(q=>!q||!q.on); // your own seat back, or any open one
+  if(i<0||i===club.seat){post(l,{k:'full'});setTimeout(()=>l.c.close(),1500);return}
+  const old=club.links[i];if(old&&old!==l){old.dead=true;try{old.c.close()}catch(e){}}
+  l.seat=i;club.links[i]=l;s[i]={id:m.id,name:tidy(m.name),on:true};if(vs&&!vs.over)vs.redo=true;else lobby();buzz(20);noise.tick()}
+function gone(l){if(l.dead||!club)return;l.dead=true;const i=l.seat;try{l.c.close()}catch(e){}if(i<0||club.links[i]!==l)return;club.links[i]=null;
+  if(vs)club.seats[i].on=false;else{club.seats[i]=null;lobby()}}
+let beats=0;function tend(){ // host, four times a second
+  const now=performance.now(),mid=l=>{const a=[...l.pings].sort((x,y)=>x-y);return a.length?(a[a.length>>1]+a[a.length-1])/2:60};
+  for(const l of club.links)if(l&&now-l.heard>12000)gone(l);
+  club.lag=club.links.map(l=>l?mid(l):0);club.off=vs?club.links.flatMap((l,i)=>i!==club.seat&&(!l||now-l.heard>3000)?[i]:[]):[];
+  if(++beats%2)for(const l of club.links)if(l)post(l,{k:'p',t:now,lag:club.lag.map(Math.round),off:club.off});
+  if(vs)$('ping').textContent='Connection: '+Math.round(Math.max(...club.lag))+' ms';judge();
+  if(vs&&vs.redo){if(vs.over)lobby();else if(!(club.ref&&club.ref.shut&&(st==='fly'||open4))&&(open4||st==='wind'||st==='aim'||st==='leap'||st==='fly'))deal()}} // someone is back: play this toss again, but never one that was already settled
+/* the host passes messages on */
+function tell(m,skip=-1){club.links.forEach((l,i)=>{if(l&&i!==skip)(m.k==='m'?postFast:post)(l,m)});if(skip!==club.seat){const c=club;queueMicrotask(()=>{if(club===c)onMsg(m)})}}
+function hostIn(f,m){if(!club)return;m={...m,f};const r=club.ref;
+  if(m.k==='q'||m.k==='p')return;
+  if(m.k==='seat'){const i=m.i,s=club.seats;if(vs||!(i>=0&&i<4)||i===f)return;[s[i],s[f]]=[s[f],s[i]];const L=club.links;[L[i],L[f]]=[L[f],L[i]];for(const j of[i,f])if(L[j])L[j].seat=j;if(club.seat===f)club.seat=i;else if(club.seat===i)club.seat=f;lobby();return}
+  if(m.k==='name'){if(club.seats[f])club.seats[f].name=tidy(m.name);if(!vs)lobby();return}
+  if(m.k==='again'){if(vs&&vs.over&&club.links.filter(Boolean).length===3)deal(1-home);return}
+  if(m.k==='teams'){if(vs&&vs.over)lobby();return}
+  if(m.k==='toss')club.ref={seq:m.seq,ver:'',team:1-(f>>1),miss:{},by:0,shut:false};
+  if(m.k==='got'||m.k==='bump'||m.k==='miss'){if(!r||r.shut||m.seq!==r.seq)return;
+    if(m.k==='got'){r.shut=true;tell(m)}
+    else if(m.k==='bump'){if(m.base===r.ver){r.ver=m.ver;r.miss={};r.by=0;tell(m)}}
+    else if(m.ver===r.ver){r.miss[f]=m;r.by=r.by||performance.now()+1500;judge()}
+    return}
+  tell(m,f)}
+function judge(){const r=club.ref;if(!r||r.shut||!r.by)return;const M=Object.values(r.miss);
+  if([0,1].every(i=>{const s=r.team*2+i;return r.miss[s]||s!==club.seat&&!club.links[s]})||performance.now()>r.by){r.shut=true;tell({...M.find(m=>m.bid)||M[0],k:'res'})}}
+// Start a match, or put all four phones back on the same toss after someone rejoins.
+function deal(first){const again=first===undefined,names=club.seats.map((s,i)=>s&&s.name||'Player '+(i+1)),d=again?{me,them,fk,turn,home,leg,sets,lead:vs.lead,cast:vs.cast}:{me:0,them:0,turn:first,home:first,leg:0,sets:1,lead:1,cast:shuffle()};
+  Object.assign(d,{k:'go',seq:seq+10,names,again});club.ref=null;
+  club.links.forEach((l,i)=>{if(l)post(l,i>>1===club.seat>>1?{...d,seat:i}:{...d,seat:i,me:d.them,them:d.me,fk:d.fk&&[d.fk[1],d.fk[0]],turn:1-d.turn,home:1-d.home,cast:[...d.cast].reverse()})});begin4({...d,seat:club.seat})}
+function begin4(d){const was=d.again&&vs?stats:null;club.seat=d.seat;club.names=d.names;club.set=[0,0,0,0];club.sums=[];
+  meet_();vs={over:false,four:true,me:d.seat&1,lead:d.lead,got:[],again:true,cast:d.cast};both=false;open4=false;ctl=us[vs.me];seq=foeSet=d.seq;foeBid=foeAim=null;evq=[];hold=null;first=null;swapDice=false;heldBy=null;
+  for(const p of[...us,...bots]){p.net=null;p.hold=-1;p.grab=null;if(p!==ctl||!d.again){p.x=p.hx;p.z=p.hz}}
+  awake();$('ping').hidden=false;if(document.activeElement)document.activeElement.blur();begin('match',11,d.home,d.cast,d);if(was)stats=was;if(d.again)call('Back on','That toss is played again',1300)}
+function clubMsg(m){ // true: dealt with
+  if(m.k==='room'){club.seats=m.seats;club.seat=m.you;showRoom();return true}
+  if(m.k==='go'){begin4(m);return true}
+  if(m.k==='bye'){drop('The host left','The match needs the phone that made the code.');return true}
+  if(m.k==='full'){drop('That match is full','Four people are already playing with that code.');return true}
+  if(m.k==='sum'){club.sums[m.f]=m;if(vs)vsReport(true);return true}
+  return false}
+// Defenders: what the host decided about the die on our side.
+function ruled(e){const p=seated(e.f),me_=e.f===club.seat;
+  if(e.k==='got'){log.push({seq,r:'got'});if(me_){open4=false;return}
+    if(open4){open4=false;heldBy=[p,e.arm];vs.got[leg]=e.i;if(!leg){ctl.hold=-1;p.hold=e.arm;first={p,arm:e.arm}}rest(ctl);return} // you both got a hand on it, and they were first
+    if(S&&st==='fly'){p.grab={arm:e.arm};caught(p,false)}return}
+  if(e.k==='bump'){if(me_||open4||!S||st!=='fly')return;
+    const now=S.t+(S.late||0);unpack(e.s);Object.assign(S,{ver:e.ver,late:0,sent:false,acc:0,from:undefined,aim:undefined});tries=0;kq=0;
+    if(e.how==='kick'){S.bod=9;S.from=[p.x,p.z];S.mine=true;play('kick',.9);call('Kicked to you!',short(S)?'Kick it up again':S.wide?'Catch it for a point':'Only you can catch it',1100);buzz(20)}else{play('catch',.5,e.how==='bobble'?1.3:.7);call(e.how==='bobble'?nameOf(p)+' bobbled it':'Off the body','Still alive',800)}
+    while(!S.done&&S.t<now)step(S,1/240);return} // catch up with the time it took to get here
+  log.push({seq,r:e.s.done});
+  if(open4){stats.got=Math.max(0,stats.got-1);stats.seen=Math.max(0,stats.seen-1);open4=false;if(vs.kp===seq){me--;fk[0]--;vs.kp=0;paint()}heldBy=null;vs.got[leg]=undefined;ctl.hold=-1;S={mir:true,by:foe(leg?1-vs.lead:vs.lead)}} // your catch came in far too late to count
+  if(!S)return;unpack(e.s);bid=e.bid;st='fly';if(S.done==='sink')plunk(S.cup);resolve()}
+$('host4B').onclick=host4;$('go4').onclick=()=>{if(club&&club.host&&!vs&&club.links.filter(Boolean).length===3)deal(Math.random()<.5?0:1)};$('vsTeams').onclick=()=>send({k:'teams'});
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(club&&+b.dataset.s!==club.seat)send({k:'seat',i:+b.dataset.s})});
+$('nameIn').onchange=()=>{const name=myName();try{localStorage.setItem('die-name',name)}catch(e){}if(club)send({k:'name',name})};$('nameIn').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+
+
+/* ---------- quick chat, only against people ---------- */
+// Only these lines can be said, so there is nothing to moderate. The short name is what gets sent, so a line can be reworded freely.
+const LINES={toss:'Nice toss',lucky:'Lucky!',grab:'Nice catch',easy:'Too easy',close:'So close',butter:'Butterfingers',gg:'Good game',again:'Run it back'};
+let muted=false,sentLines=[],mineT=0,talk=null; // talk is the line on its way to, or in, their speech bubble
+const guarding=()=>!!turn&&st==='fly'&&!!S&&!S.done; // a die is coming at you, so nothing may cover it or take your taps
+const chatOpen=v=>{$('chat').hidden=!v};
+const mute=v=>{muted=v;$('chatB').classList.toggle('muted',v);$('muteB').textContent=v?'Unmute them':'Mute them';if(v)talk=null};
+const tooSoon=()=>{const now=performance.now();sentLines=sentLines.filter(t=>now-t<8000);return sentLines.length>2||sentLines.length>0&&now-sentLines[sentLines.length-1]<1000};
+function chatSay(c){if(!vs||tooSoon())return;const now=performance.now();sentLines.push(now);send({k:'chat',c});$('mine').textContent=LINES[c];mineT=now+1600;chatOpen(false);buzz(10)}
+function chatHear(c,who=null){if(!muted&&typeof c==='string'&&Object.prototype.hasOwnProperty.call(LINES,c))talk={c,at:performance.now(),until:0,who}}
+function chatReset(){mute(false);talk=null;sentLines=[];mineT=0;chatOpen(false)}
+function chatDraw(){const now=performance.now(),on=!!vs&&(st!=='menu'||vs.over),busy=guarding(),t=$('theirs');document.body.classList.toggle('vs',!!vs);
+  $('chatB').hidden=!on;$('chatB').classList.toggle('off',busy);if(!on||busy)chatOpen(false);$('chat').classList.toggle('wait',tooSoon());$('mine').hidden=!on||busy||now>mineT;
+  if(talk&&(!on||now>(talk.until||talk.at+7000)))talk=null; // too old to make sense any more
+  if(!talk||busy){t.hidden=true;return}
+  const at=p=>new V(p.x,5.75+p.y,p.z).project(cam),off=v=>v.z>1?9:Math.abs(v.x);
+  if(!talk.until){talk.until=now+2400;talk.who=talk.who||(off(at(bots[0]))<=off(at(bots[1]))?bots[0]:bots[1]);t.textContent=LINES[talk.c];noise.tick()}
+  t.hidden=false;const v=at(talk.who),w=t.offsetWidth/2,free=rp||st==='menu'||v.z>1;t.classList.toggle('free',free); // no player to hang it on: top middle
+  const x=free?W/2:(v.x+1)/2*W,y=free?H*.21+64:(1-v.y)/2*H-48,X=Math.max(w+8,Math.min(W-w-8,x));t.style.setProperty('--tip',Math.max(14,Math.min(w*2-16,x-X+w))+'px');t.style.transform=`translate(${Math.round(X-w)}px,${Math.round(Math.max(136,Math.min(H*.6,y)))}px)`}
+$('chat').innerHTML=Object.keys(LINES).map(c=>`<button data-c="${c}">${LINES[c]}</button>`).join('')+'<button id="muteB" class="low"></button><button id="chatX" class="low">Close</button>';
+// Acts on touch down, because a phone sends no click while the other thumb is on the joystick. Clicks count only from a keyboard.
+const press=(b,f)=>{b.onpointerdown=e=>{e.preventDefault();f()};b.onclick=e=>{if(!e.detail)f()};b.addEventListener('touchend',e=>e.preventDefault())};
+press($('chatB'),()=>{if(!guarding())chatOpen(true)});press($('chatX'),()=>chatOpen(false));press($('muteB'),()=>mute(!muted));
+document.querySelectorAll('[data-c]').forEach(b=>press(b,()=>chatSay(b.dataset.c)));
+fx.addEventListener('pointerdown',e=>{if(lefty?e.clientX<W/2:e.clientX>W/2)chatOpen(false)});$('menuB').addEventListener('click',()=>chatOpen(false));
+chatReset();
+let viewT=0;press($('viewB'),()=>{farView=!farView;try{localStorage.setItem('die-view',farView?'far':'close')}catch(e){}
+  $('viewT').textContent=farView?'Far view':'Close view';$('viewT').classList.add('on');clearTimeout(viewT);viewT=setTimeout(()=>$('viewT').classList.remove('on'),1400);note('view',{to:farView?'far':'close'})});
+
+/* ---------- drawing ---------- */
+const scr=p=>{const v=new V(p[0],p[1],p[2]).project(cam);return{x:(v.x+1)/2*W,y:(1-v.y)/2*H}};
+let camZ=17;
+function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);ren.setPixelRatio(D);ren.setSize(W,H,false);fx.width=W*D;fx.height=H*D;cam.aspect=W/H;
+  cam.updateProjectionMatrix();camZ=4.7+Math.max(8,Math.min(15,3.5/(Math.tan(28*Math.PI/180)*cam.aspect)))}
+addEventListener('resize',size);size();
+const look=new V(0,3,0),eye=new V(0,10,camZ);
+function overlay(){chatDraw();
+  c2.setTransform(D,0,0,D,0,0);c2.clearRect(0,0,W,H);if(mode==='learn'&&st!=='menu'&&!paused)lessonDraw();
+  if((S||rp)&&trail.length>1){c2.lineCap='round';for(let i=1;i<trail.length;i++){if(rp&&cam.position.distanceTo(new V(...trail[i]))<4.5)continue;const a=scr(trail[i-1]),b=scr(trail[i]);c2.strokeStyle=`rgba(255,255,255,${i/trail.length*.75})`;c2.lineWidth=1+i/trail.length*5;c2.beginPath();c2.moveTo(a.x,a.y);c2.lineTo(b.x,b.y);c2.stroke()}}
+  for(const b of bubs){const v=new V(b.p.x,6+b.p.y,b.p.z).project(cam),beh=v.z>1;let x=(beh?-v.x:v.x)*W/2+W/2,y=beh?H*.55:(1-v.y)/2*H;c2.font='700 17px Karla,system-ui,sans-serif';const w=c2.measureText(b.text).width+22,q=Math.min(1,b.t*5);
+    x=Math.max(w/2+8,Math.min(W-w/2-8,x));y=Math.max(150,Math.min(H-150,y-12));c2.globalAlpha=q;c2.fillStyle=b.p===ctl?'#d8321f':'#fff8ea';c2.strokeStyle='#2b1a12';c2.lineWidth=2.5;c2.beginPath();
+    const X=x-w/2,Y=y-32,R=10;c2.moveTo(X+R,Y);c2.arcTo(X+w,Y,X+w,Y+32,R);c2.arcTo(X+w,Y+32,X,Y+32,R);c2.lineTo(x+7,Y+32);c2.lineTo(x,Y+41);c2.lineTo(x-7,Y+32);c2.arcTo(X,Y+32,X,Y,R);c2.arcTo(X,Y,X+w,Y,R);c2.closePath();c2.fill();c2.stroke();
+    c2.fillStyle=b.p===ctl?'#fff':'#2b1a12';c2.textAlign='center';c2.textBaseline='middle';c2.fillText(b.text,x,Y+17);c2.globalAlpha=1}
+  if(S&&S.set>LOCK&&S.face&&!rp&&st!=='menu'){ // the number it landed on, floating over the die
+    const q=scr([S.p[0],S.p[1]+.25,S.p[2]]),z=Math.min(1,(S.set-LOCK)*6),h=17*z,x=Math.max(24,Math.min(W-24,q.x)),y=Math.max(130,q.y-30);c2.fillStyle='#2b1a12';c2.beginPath();c2.arc(x,y,h+2,0,7);c2.moveTo(x-7*z,y+h-1);c2.lineTo(x,y+h+10*z);c2.lineTo(x+7*z,y+h-1);c2.fill();
+    c2.fillStyle='#fff';c2.font=`700 ${Math.round(23*z)}px Karla,system-ui,sans-serif`;c2.textAlign='center';c2.textBaseline='middle';c2.fillText(S.face,x,y+1)}
+  if(st==='aim'&&mark.visible){const q=scr([mark.position.x,T,mark.position.z]);c2.font='700 14px Karla,system-ui,sans-serif';c2.textAlign='center';c2.textBaseline='bottom';c2.lineWidth=4;c2.lineJoin='round';c2.strokeStyle='#2b1a12';c2.fillStyle='#fff';c2.strokeText('Your last toss',q.x,q.y-9);c2.fillText('Your last toss',q.x,q.y-9)}
+  if(st==='aim'&&swipe){c2.strokeStyle='#fff';c2.lineWidth=7;c2.lineCap=c2.lineJoin='round';c2.beginPath();swipe.pts.forEach((p,i)=>i?c2.lineTo(p.x,p.y):c2.moveTo(p.x,p.y));c2.stroke()}
+  if(tapAt){const u=1-tapAt.t/.3;c2.strokeStyle=`rgba(255,255,255,${1-u})`;c2.lineWidth=3;c2.beginPath();c2.arc(tapAt.x,tapAt.y,8+u*22,0,7);c2.stroke()}
+  if(0&&(joy||!knowsJoy||teachJoy())&&!at('watch')&&!les.card){const c=base(),x=joy?joy.x:0,y=joy?joy.y:0;c2.globalAlpha=joy?1:.5;c2.fillStyle='rgba(43,26,18,.38)';c2.strokeStyle='rgba(255,248,234,.85)';c2.lineWidth=3;c2.beginPath();c2.arc(c.x,c.y,c.r,0,7);c2.fill();c2.stroke();
+    c2.fillStyle=joy?'#d8321f':'#fff8ea';c2.beginPath();c2.arc(c.x+x*c.r*.62,c.y+y*c.r*.62,25,0,7);c2.fill();c2.stroke();c2.globalAlpha=1;
+    if(!joy&&teachJoy()){const u=clock2*.9%1;c2.globalAlpha=1-u;c2.beginPath();c2.arc(c.x,c.y,c.r+u*22,0,7);c2.stroke();c2.globalAlpha=1;c2.font='700 17px Karla,system-ui,sans-serif';c2.textAlign='center';c2.textBaseline='bottom';c2.lineWidth=4;c2.lineJoin='round';c2.strokeStyle='#2b1a12';c2.fillStyle='#fff';const X=Math.max(66,Math.min(W-66,c.x));c2.strokeText('Put thumb here',X,c.y-c.r-26);c2.fillText('Put thumb here',X,c.y-c.r-26)}}
+}
+function tick(dt){clock2+=dt;if(les.card||les.hold)return;
+  if(rp){playReplay(dt);return}
+  if(lock>0)lock-=dt;if(tapAt&&(tapAt.t-=dt)<=0)tapAt=null;const was=S&&[...S.p];
+  if(st!=='menu')control(dt);if(vs)vsTick(dt);
+  if(pend&&(pend.t-=dt)<=0){const q=pend;pend=null;grab(q.x,q.y,true)}
+  tryKick(dt);
+  if(st==='wind'&&vs){const[p,a]=heldBy,arm=p.arms[a];if(!p.toss)arm.to.set(arm.s*.45,3.1,p.face*.95)}
+  else if(st==='wind'){wait-=dt;const[p,a]=heldBy,arm=p.arms[a],Z=-p.face;if(!p.toss)arm.to.set(arm.s*.45,3.1,p.face*.95);
+    if(leap){ // jog back, then run up, plant and go off one foot, still moving forward
+      const plant=6.1;p.sp=6.5;if(!leap.go){p.tz=9.4*Z;p.tx=p.hx*1.05;if(wait<REL+.08+Math.max(0,Math.abs(p.z)-plant)/9)leap.go=true}
+      if(leap.go&&!leap.up){p.sp=11;p.tz=plant*Z;p.tx=p.hx*.85}
+      if(wait<=REL&&!leap.up){leap.up=true;p.air=AIR;p.cr=.3;p.jx=-Math.sign(p.x)*.8;p.jz=-Z*Math.min(4.6,Math.max(1.5,(Math.abs(p.z)-4.6)/AIR*.95));p.toss={t:0,T:REL,arm:a,jump:true}}}
+    else if(wait<=.24&&!p.toss)p.toss={t:0,T:.24,arm:a,jump:false};
+    if(wait<=0)botThrow()}
+  else if(st==='leap'){const l=leap;l.t-=dt;if(l.t<=0){launch(l.land,l.h,l.jump,l.eng,l.rq);if(l.tell)hint(l.tell)}}
+  else if(st==='aim'){const[p,a]=heldBy;p.arms[a].to.set(p.arms[a].s*.4,swipe?2.4:3.1,p.face*(swipe?-.2:1))}
+  else if(st==='rest'){wait-=dt;if(heldBy&&!heldBy[0].dv&&wait<.35){const[p,a]=heldBy;p.arms[a].to.set(p.arms[a].s*.5,3,p.face*.9)}if(wait<=0&&!open4){const f=after;after=null;f&&f()}}
+  if(S&&!S.done){
+    if(mode==='match'&&!S.first&&!S.quiet&&!wind&&(turn||!yours)){S.quiet=true;hint()} // it is in the air: nothing left to read
+    let left=vs?(S.acc||0)+dt*(S.first||S.kicks?1:S.rate||1):dt; // in a 1v1 every step is the same length, so both phones agree on every bounce
+    while((vs?left>=1/240:left>0)&&S&&!S.done){if(vs&&hear())break;const d=Math.min(1/240,left),vy=S.v[1];left-=d;S.acc=left;step(S,d);
+      if(S.hit){knock(S.hit);S.hit=null}
+      if(turn&&S.first&&S.ok&&!S.done)bodies();
+      if(S.ev&&noise[S.ev])noise[S.ev==='table'&&S.skid?'skid':S.ev]();
+      if(vy>0&&S.v[1]<=0&&!S.first&&S.h<LIGHTS&&st==='fly'){score(0,'Too low',S.h.toFixed(1)+' ft, it has to clear 10');if(S.by===ctl)cool();S.low=true;break}
+      if(S.need&&!played(S)&&!S.done&&!S.looked&&S.v[1]<=0&&!S.low){S.looked=true; // on its way down: will it miss everything?
+        if(misses(S)){S.wide=true;hint();if(turn)call(S.need>1?`Wide! ${S.need} kicks`:'Wide! Kick it',S.need>1?'Then a catch is worth a point':'Then catch it for a point',1300);defend()}}
+      if(S.first&&!S.seen){S.seen=true;hint();if(S.land&&S.by===ctl){mark.position.set(S.land[0],T+.012,S.land[1]);markOn=true}
+        if(S.ok&&!S.low&&!S.done)defend()}
+      if(S.ev==='cup'&&S.ok&&!S.low&&!S.done)defend();
+      if((S.ev==='table'||S.ev==='cup')&&!S.low)cross();
+      if(plan&&!plan.dove&&!plan.kick&&S.t>plan.t-.27&&!plan.who.dv){const q=plan.who,D=Math.hypot(q.x-plan.at[0],q.z-plan.at[2]);if(D>2.5&&D<8){plan.dove=true;dive(q,plan.at,.27)}}
+      if(plan&&!plan.kick&&!plan.hand&&S.t>plan.t-.3){plan.hand=true;const q=plan.who,at=new V(...plan.at);if(!plan.get)at.add(new V((Math.random()<.5?-1:1)*.6,-.25,0)); // a miss is a hand in the wrong place
+        const arm=nearer(q,at);freeHand(q,arm);q.grab={auto:true,arm,t:0,T:Math.max(.05,plan.t-S.t),from:palm(q,arm),to:at,miss:!plan.get};q.crT=q.dv?0:clamp(3.3-at.y,0,1.1)}
+      if(plan&&plan.get&&S.t>=plan.t){caught(plan.who,false);break}
+    }
+    if(S&&S.done&&!S.low&&st==='fly')settle(dt);
+    if(S){trail.push([...S.p]);if(trail.length>16)trail.shift()}
+  }else if(S&&!S.low&&st==='fly')settle(dt);else if(!S)trail.length=0;
+  if(turn&&!both&&!vs&&mode==='match'&&S&&!S.done&&!S.first&&!S.claim&&S.t>.3&&st==='fly'){ // your bot teammate reads the toss and calls it
+    const v=S.v[1],t=(v+Math.sqrt(v*v+2*G*Math.max(0,S.p[1]-T)))/G+.45,x=S.p[0]+S.v[0]*t,z=Math.max(5,S.p[2]+S.v[2]*t),m=partner(ctl);
+    S.claim=Math.hypot(m.x-x,m.z-z)<Math.hypot(ctl.x-x,ctl.z-z)?'mate':'you';say(m,S.claim==='mate'?'Mine!':'Yours!');if(S.claim==='mate'){m.sp=10;m.tx=x;m.tz=Math.max(5.4,z+.9)}}
+  for(const b of bubs)b.t-=dt;bubs=bubs.filter(b=>b.t>0);
+  if(turn&&S&&played(S)&&past(S.p))S.near=Math.min(S.near??99,Math.hypot(S.p[0]-ctl.x,S.p[2]-ctl.z));
+  if(S&&S.by&&S.t>.35&&!S.down&&!S.by.toss){S.down=true;if(!S.by.grab)rest(S.by)}
+  if(ctl.grab)ctl.grab.t+=dt;
+  for(const p of[...us,...bots])if(p.grab&&p.grab.auto&&(p.grab.t+=dt)>p.grab.T+.16){p.grab=null;p.crT=0;rest(p)}
+  // Teammate and bots shout a guess too.
+  if(!vs&&S&&S.set!==null&&!bid&&S.by!==ctl&&!S.shout&&S.set>.35&&mode==='match'){S.shout=true;if(Math.random()<.75){bid=1+Math.floor(Math.random()*6);call((us.includes(S.by)?'Teammate':'Bot')+' calls '+bid,'',900)}}
+  $('pad').hidden=!(canCall()||(bid&&S&&S.by===ctl&&S.set!==null&&!S.done));
+  if($('pad').hidden&&!bid&&$('padT').textContent!=='Staying? Call it'){$('padT').textContent='Staying? Call it';document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',false))}
+  [...us,...bots].forEach(p=>limb(p,dt));feel(dt,was);boots();
+  if(mode==='learn'&&st!=='menu')lessonTick(dt);
+  if(st==='wind'||st==='aim'||st==='leap'||st==='fly')record(dt);
+}
+// Every tick of a toss is recorded, so a sink can be shown again in slow motion from beside the cup.
+const parts=p=>p.parts||(p.parts=[p.g,...p.legs,...p.legs.map(l=>l.knee),...p.arms.flatMap(a=>[a.a,a.f,a.e,a.sl,a.h])]);
+function record(dt){clock+=dt;const P=[];for(const p of[...us,...bots])for(const o of parts(p))P.push(o.position.toArray(),o.quaternion.toArray(),o.scale.toArray());
+  rec.push({t:clock,P,die:S?[...S.p]:handPos(),d2:die2.position.toArray(),q:die.quaternion.toArray(),tip:cups.map(c=>[c.userData.tx,c.userData.tz,c.userData.tip]),B:[...us,...bots].map(p=>[{...p.pose},p.arms.map(m=>[m.pn.toArray(),m.pf.toArray(),m.pw])])});while(rec.length&&clock-rec[0].t>3)rec.shift()}
+function startReplay(go,cup){
+  if(rec.length<20){go();return}
+  rp={go,cup,die:rec[0].die,i:0,at:Math.max(rec[0].t,clock-.95),end:clock,hold:0,rate:.5,hit:false,eye:eye.clone(),look:look.clone(),fov:cam.fov};
+  const u=cups[cup].userData;u.lvl=1;u.j=0;st='replay';trail.length=0;joy=null;$('pad').hidden=true;hint('Replay. Tap to skip');$('call').classList.remove('on')}
+function endReplay(){const x=rp;rp=null;if(!x)return;eye.copy(x.eye);look.copy(x.look);cam.fov=x.fov;cam.updateProjectionMatrix();rec=[];trail.length=0;st='rest';hint();x.go()}
+function playReplay(dt){
+  rp.at+=dt*rp.rate;while(rp.i<rec.length-1&&rec[rp.i].t<rp.at)rp.i++;const f=rec[rp.i];let k=0;
+  for(const p of[...us,...bots])for(const o of parts(p)){o.position.fromArray(f.P[k++]);o.quaternion.fromArray(f.P[k++]);o.scale.fromArray(f.P[k++])}
+  [...us,...bots].forEach((p,i)=>{const[a,b]=f.B[i];Object.assign(p.pose,a);b.forEach(([n,d,w],j)=>{const m=p.arms[j];m.pn.fromArray(n);m.pf.fromArray(d);m.pw=w})});
+  rp.die=f.die;rp.d2=f.d2;die.quaternion.fromArray(f.q);trail.push([...f.die]);if(trail.length>26)trail.shift();
+  if(rp.at>=rp.end){if(!rp.hit){rp.hit=true;plunk(rp.cup);noise.sink();trail.length=0}rp.hold+=dt;if(rp.hold>.9)endReplay()}}
+function defend(){
+  if(vs&&!turn)return; // the other phone plays its own defense
+  const m=meet(S);if(m.done){plan=null;return}
+  const gap=p=>Math.hypot(p.x-m.p[0],p.z-m.p[2]);let p,odds;
+  if(turn){ // your teammate only plays what is closer to him
+    if(both){S.mine=true;plan=null;return}
+    if(vs){S.mine=S.kicked?S.kicked!==ctl:gap(ctl)<=gap(partner(ctl));plan=null;return}
+    const mate=us[0]===ctl?us[1]:us[0];const a=gap(ctl),b=gap(mate);S.mine=mode!=='match'||(S.called||(S.claim==='mate'?b>a+3:S.claim==='you'?a<=b+2:a<=b));
+    if(!S.mine&&S.claim!=='mate')say(mate,'I got it!');if(S.mine&&S.claim==='mate')say(mate,'Yours!');if(S.mine){plan=null;return}p=mate;odds=.6}
+  else{p=near(bots,m.p);odds=.83+BOT[lv()].catch-.12*S.rq-.05*Math.abs(S.eng)}
+  const go=()=>{p.sp=11;p.tx=m.p[0]+s*.9;p.tz=turn?Math.max(4.7,m.p[2]+.6):Math.min(-4.7,m.p[2]-.6)};
+  const d=gap(p),time=m.t-S.t,s=p.x>m.p[0]?1:-1;odds-=.045*(S.h-10)+.09*d+(S.cup>=0?.3:0);
+  plan={who:p,t:m.t,at:[...m.p],get:time*11>d-3.5&&Math.random()<odds};
+  if(S.wide){plan.get=false;plan.kick=mode==='match'&&time*11>d-3&&Math.random()<BOT[lv()].save;if(plan.kick)go();else plan=null;return}
+  if(mode==='learn'){plan.get=at('watch')&&les.n>0;return go()}
+  if(!plan.get&&Math.random()<(turn?.4:BOT[lv()].kick))plan.kick=true;
+  go();
+}
+function draw(dt){
+  const w=rp?rp.die:S?S.p:heldBy?handPos():[0,T+.13,.6];die.position.set(...w);if(heldBy&&!S&&!rp){die.position.add(shift);shift.multiplyScalar(Math.exp(-dt*11))}
+  die2.visible=st!=='menu'&&!!first;
+  if(rp){if(rp.d2)die2.position.fromArray(rp.d2)}else if(first&&first.p){const h=palm(first.p,first.arm);if(leg||st!=='rest')die2.position.lerp(h,1-Math.exp(-dt*(first.fly>0?9:leg?60:14)));die2.scale.setScalar(dieScale(die2.position,8));if(first.fly>0)first.fly-=dt}
+  if(S&&!S.done&&!rp&&!(S.set>LOCK)){const q=S.set===null?1:.55*(1-S.set/SETTLE);die.rotation.x+=S.spin[0]*dt*q;die.rotation.y+=S.spin[1]*dt*q;die.rotation.z+=S.spin[2]*dt*q}
+  if(S&&S.set>LOCK)die.quaternion.slerp(TOP[S.face],1-Math.exp(-dt*9));
+  if(!(S&&S.done==='sink'&&(!rp||rp.hit)))die.scale.setScalar(dieScale(die.position,S&&S.set!==null?20:11));
+  if(S&&S.done==='sink'&&(!rp||rp.hit)){const c=cups[S.cup].position,b=cups[S.cup].userData;die.scale.setScalar(NEAR/.26);die.position.set(c.x,c.y+.16+(CH-.1)*b.lvl+.03*Math.sin(performance.now()/160),c.z)} // it floats
+  const over=S&&!S.done&&Math.abs(w[0])<HX&&Math.abs(w[2])<HZ;dot.visible=!!S&&!S.done;dot.position.set(w[0],over?T+.016:.03,w[2]);
+  foot.visible=st!=='menu'&&!rp;foot.position.set(ctl.x,.05,ctl.z);foot.scale.setScalar(turn?ARM/.88:1);foot.material.opacity=turn?.45:.85;
+  // See through your own players once the die is loose, so the catch is never hidden.
+  const loose1=shoulder()&&S&&(turn&&played(S)&&!S.done||stays())&&!rp,hides=q=>{ // is his body between the camera and the die?
+    if(!loose1)return false;const ax=S.p[0]-eye.x,az=S.p[2]-eye.z,t=((q.x-eye.x)*ax+(q.z-eye.z)*az)/(ax*ax+az*az||1);return t>0&&t<.97&&Math.hypot(eye.x+ax*t-q.x,eye.z+az*t-q.z)<.75&&eye.y+(S.p[1]-eye.y)*t<5.5};
+  for(const p of us){const f=turn&&S&&S.first&&!S.done&&!shoulder()?.6:(farView||p===ctl)&&hides(p)?.18:shoulder()&&!farView&&p!==ctl&&Math.hypot(p.x-eye.x,p.z-eye.z)<Math.hypot(ctl.x-eye.x,ctl.z-eye.z)+1.5?.25:1;if(p.fade!==f){p.fade+=(f-p.fade)*Math.min(1,dt*16);if(Math.abs(p.fade-f)<.02)p.fade=f;p.ms.forEach(m=>{m.transparent=p.fade<1;m.opacity=p.fade})}}
+  mark.visible=markOn&&!rp&&(st==='aim'||st==='leap');
+  moveCups(dt);STAGE.fx.update(dt);
+  const rests=stays(),k=S&&(!S.done||rests),def=turn&&st!=='menu',loose=k&&turn&&played(S),wide=st==='aim'||st==='leap'||(def&&!loose&&st!=='rest')?Math.sign(ctl.x)*Math.max(0,Math.abs(ctl.x)-2.3):0,tx=loose?w[0]*.55:wide+(k?w[0]*.18:0),ty=k?2.6+Math.max(-1.2,(w[1]-3)*.4):2.6,tz=k&&S.first&&turn?2:def?.6:-.4;
+  const mine=st==='aim'||st==='leap'||st==='rest'&&heldBy&&heldBy[0]===ctl&&leg&&mode==='match',Q=GD,guard=turn&&!mine,falling=k&&S.v[1]<-Q.when,phase=mine?CAM.aim:guard?loose?(S.kicked||S.touch)&&Q.pass.face?Q.pass:Q.loose:falling?Q.drop:Q.air:CAM.air,E=n=>1-Math.exp(-dt*n);
+  const fov=!shoulder()?56:farView?WIDE.f:phase.f;if(!rp)nf+=(fov-nf)*E(guard?Q.zoom:CAM.zoom);
+  if(rp){const c=CUPS[rp.cup],a=Math.sign(c[0]),b=Math.sign(c[1]);
+const q=Math.max(0,Math.min(1,1-(rp.end-rp.at)/.6)),e=q*q*(3-2*q); // wide from the side, pushing in as the die drops
+    cam.fov=64-e*18;cam.updateProjectionMatrix();
+    eye.set(c[0]-a*(9-e*4.2),5.4-e*.3,c[1]-b*(3.4-e*.9));look.set(c[0],T+CH,c[1]).lerp(new V(rp.die[0],Math.min(rp.die[1],11.5),rp.die[2]),rp.hit?0:.46)}
+  else if(shoulder()&&farView){
+    const Q=WIDE,go=new V(ctl.x*Q.x,Q.h,Q.d+(ctl.z-7)*Q.z),at=new V(ctl.x*.3,2.7,-.6);
+    if(k)at.lerp(new V(w[0],Math.max(.8,w[1]),w[2]),Q.see);
+    eye.lerp(go,E(Q.follow));look.lerp(at,E(Q.turn));
+    // Turn just enough to keep you in the shot, then the die. When both cannot fit, the die wins.
+    const up=Math.tan(cam.fov*Math.PI/360)*Q.edge,U=Math.atan(up),A=Math.atan(up*cam.aspect),R=Math.hypot(look.x-eye.x,look.z-eye.z),yaw=v=>Math.atan2(v.x-eye.x,eye.z-v.z);
+    let y=yaw(look),t=Math.atan2(look.y-eye.y,R);y=clamp(y,yaw(ctl)-A,yaw(ctl)+A);
+    if(k){const d=new V(...w),b=yaw(d),e=Math.atan2(d.y-eye.y,Math.hypot(d.x-eye.x,d.z-eye.z));y=clamp(y,b-A,b+A);t=clamp(t,e-U,e+U)}
+    look.set(eye.x+Math.sin(y)*R,eye.y+Math.tan(t)*R,eye.z-Math.cos(y)*R)}
+  else if(shoulder()){
+    // Swap shoulders only between plays, and only once he is clearly across the middle.
+    if(CAM.side)want=CAM.side;else if(st!=='fly'&&st!=='leap'&&Math.abs(ctl.x)>.9)want=ctl.x>0?-1:1;
+    sd+=(want-sd)*E(4);const z=guard?Q.zoom:CAM.zoom;cd+=(phase.d-cd)*E(z);ch+=(phase.h-ch)*E(z);co+=((phase.off||(guard?Q.off:CAM.off))-co)*E(z);
+    let ax=ctl.x,az=ctl.z+1,n=Math.hypot(ax,az)||1;ax/=n;az/=n;
+    const P=Q.pass,passed=guard&&loose&&!S.done&&(S.kicked||S.touch)&&P.face>0;pb+=((passed?1:0)-pb)*E(passed?P.swing:3);
+    if(passed&&!S.from)pa=Math.atan2(ax,az);else if(passed&&S.aim===undefined){const m=meet(S),w=P.mix,x=m.p[0]*w+ctl.x*(1-w)-S.from[0],z=m.p[2]*w+ctl.z*(1-w)-S.from[1];S.aim=pa=Math.hypot(x,z)>1?Math.atan2(x,z):Math.atan2(ax,az)} // picked once, so the view turns one time and then holds still
+    if(pb>.01){const a=Math.atan2(ax,az),b=a+Math.atan2(Math.sin(pa-a),Math.cos(pa-a))*pb*P.face;ax=Math.sin(b);az=Math.cos(b)}
+    const o=co*sd,go=new V(ctl.x+ax*cd+az*o,ch,ctl.z+az*cd-ax*o),f=k?(loose?Q.trackLoose:turn?Q.track:CAM.own):0,at=new V(0,2.7,-.6);
+    if(k){const see=new V(w[0],Math.max(.8,w[1]),w[2]);
+      if(guard&&!loose&&Q.lead&&S.v[1]<0){const v=S.v[1],t=(v+Math.sqrt(v*v+2*G*Math.max(0,w[1]-T-R)))/G;see.lerp(new V(w[0]+S.v[0]*t,T,w[2]+S.v[2]*t),Q.lead)}
+      at.lerp(see,f);if(passed){const g=S.from?new V(S.from[0],3,S.from[1]):new V(0,2.7,-.6);at.lerp(g.lerp(see,S.from?P.track:P.own),pb)}}
+    eye.lerp(go,E(passed?P.follow:guard?loose&&S.far?Q.far:Q.follow:6));look.lerp(at,E(passed?P.look:k?CAM.turn:7));
+    const keep=passed&&S.from?P.keep:Q.keep;if(guard&&keep){ // never let the view swing so far that your own player leaves the shot
+      const yaw=v=>Math.atan2(v.x-eye.x,-(v.z-eye.z)),me=yaw(ctl),now=yaw(look),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),off=wrap(now-me);
+      if(Math.abs(off)>keep){const y=me+Math.sign(off)*keep,R=Math.hypot(look.x-eye.x,look.z-eye.z);look.x=eye.x+Math.sin(y)*R;look.z=eye.z-Math.cos(y)*R}}
+  }else{
+  const L=1-Math.exp(-dt*(loose||wide?9:5));eye.x+=((loose?w[0]*.5:wide)-eye.x)*L;look.x+=(tx-look.x)*L;look.y+=(ty-look.y)*L;look.z+=(tz-look.z)*L;
+  eye.y+=((def?11:9.6)-eye.y)*L*.5;eye.z+=(camZ+(def?2.2:st==='aim'||st==='leap'?.8:0)-eye.z)*L*.5}
+  cam.position.copy(eye);cam.lookAt(st==='menu'?new V(0,2.2,0):look);
+  if(!rp&&Math.abs(cam.fov-nf)>.01){cam.fov=nf;cam.updateProjectionMatrix()}
+  cam.updateMatrixWorld();
+  for(const p of[...us,...bots])wear(p,dt);
+  ren.render(scene,cam);overlay();
+}
+let last=0;const loop=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;STAGE.frame(dt);if(vs)vsSend(dt);requestAnimationFrame(loop)};
+const start=d=>{STAGE.boot(yard);requestAnimationFrame(loop);return;if(d&&d.mode&&d.mode!=='learn'&&d.st!=='menu'){mode=d.mode;leg=d.leg||0;goal=d.goal||11;sets=d.sets||1;me=d.me;them=d.them;turn=d.turn;stats=d.stats;$('menu').hidden=true;next()}else paint();requestAnimationFrame(loop)};
+window.dieGame={get lesson(){return{fk,k:mode==='learn'?LESSON[step5].k:coach?'round':'',n:les.n,miss:les.miss,hold:les.hold&&les.hold.k,card:!!les.card,ring:[ringTo.position.x,ringTo.position.z],pace:lessonPace()}},get ears(){return{heard:plays,on:Object.keys(on),tune,music,sfx,state:ac&&ac.state,bufs:Object.keys(bufs)}},recast:o=>recast(o),get vs(){return vs&&{...vs,seq,foeSet,log,rtt:rtt(),peak:pings.length?Math.max(...pings):0,route}},SW,setLevel,GD,WIDE,CTL,toss,step,copy,meet,past,CAM,cam,us,bots,CUPS,get s(){return{st,turn,leg,me,them,stats,S,W,H,ctl,lock,bid,heldBy,rp,sets,goal,both,heat,bubs,step5,mode,level,cups,first,die2,joy,far:farView}},scr};
+const STAGE=window.STAGE=makeStage({THREE,scene,die,cam,ren,cups,CUPS,T,CH,HX,HZ,G,R,us,bots,noise,play,sound,call,hint,plunk,begin,next,myToss,tick,draw,
+ get st(){return st},set st(v){st=v},get S(){return S},set S(v){S=v},set wait(v){wait=v},set after(v){after=v},set turn(v){turn=v},set leg(v){leg=v},get turn(){return turn},get sfx(){return sfx},set sfx(v){sfx=v;mix()}});
+const hot=null;
+hot&&hot.snapshot&&hot.snapshot(()=>({mode,me,them,turn,leg,goal,sets,stats,st}));
+hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});
+}}
+</script></body></html>

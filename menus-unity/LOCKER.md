@@ -51,6 +51,7 @@ Widths at 390: 53, 43, 59, 66, 57, 46, 57. The words don't fit seven equal width
 - Tapping the cup, or picking one in the tray, shows a white photo frame over the right guy (170, 139, 213, 313; on the small phone 158, 115, 193, 190), turned 2 degrees, with the splash's name on it.
 - It plays **once**, about 2.8 seconds, then rests on a still. Tapping the frame plays it again. It never loops. The Shop's try-on works the same way.
 - With less motion turned on it should start still and play only when tapped.
-- In Unity you could play the real effect on the cup in the yard instead of a clip. Keep it to once.
+- **Since menus-v34 it is the real effect**, on a real table with your own cup, not a film clip.
+- In Unity, play the real effect on the cup. Keep it to once.
 
 Names go through the word filter. Not on a real phone yet.

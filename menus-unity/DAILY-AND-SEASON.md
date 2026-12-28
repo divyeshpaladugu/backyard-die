@@ -2,42 +2,49 @@
 
 **Power-ups are stickers now (approved December 28, 2026).** Read `STICKERS.md` first. Where this file says card or copies, it means sticker or spares, and its power-up card pictures are out of date.
 
-**Not approved.** Divyesh has seen these and hasn't answered on them. The coordinator chose to build them now because they are easy to change once playable. What Divyesh asked for: daily rewards, a $4.99 pass with a free side, filled by playing, with card copies in it. The amounts, the theme and the layout are Claude's.
+**Look approved, amounts not.** Divyesh said the layouts below look good on December 28. The coordinator chose to build them now because they are easy to change once playable. What Divyesh asked for: daily rewards, a $4.99 pass with a free side, filled by playing, with card copies in it. The amounts, the theme and the layout are Claude's.
 
 - Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v15/index.html . Options switches the day's state and whether the pass is bought. Leave Options out.
 - Exact code: "Daily rewards and the season pass" in `menus-v15/app.js`, and `DAILY`, `TIERS` and `SEASON` in `menus-v15/data.js`.
 - Pictures: `screens/season/`, at 390 x 844 points. Positions are left, top, width, height.
-- Same sheet, title, close button and tab row as `HOUSE.md`, but with two tabs, **Daily** and **Season**, each 185 x 56.
 - **"Pool Party" and its items are samples.** Keep the season's name, dates, pictures and rewards in one data file.
+
+**Daily and Season are separate now (asked for by Divyesh, December 28, 1:40 PM New York). Divyesh said the new versions look good at 2:33 PM.** See them: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v34/index.html . Code: `day_`, `dayB`, `nudge`, `passIn`, `ssn` in `menus-v34/app.js`. Pictures: `screens/v34/daily.png`, `season.png`. Older pictures in `screens/season/` are out of date for these two.
 
 ## Way in
 
-- Play page (`play-with-season-button.jpg`): the flamingo with "Season" on white under it, 10, 594, 60, 56, left of the match type. Invite is on the right. It opens Daily until today's reward is collected, then Season.
-- Red dot, 15, when anything is waiting.
-- The pass is also at the top of the Shop.
+- **Season**: the flamingo on the Play page. Its count is only for Season. The pass is also at the top of the Shop.
+- **Daily**: a small calendar at the top right of Play, 334, 110, 46, 46, under the settings gear. A red dot when it's ready.
+- The daily pop-up also **opens by itself once**, 0.7 seconds after the player is back on Play with something to collect. Closing it leaves the dot, and it doesn't open itself again that day.
 
-## Daily
+## Daily: a small pop-up over Play
 
-Seven boxes, four then three, each 84 x 115 with 7 between. Day 7 is twice as wide.
+A white card, 23, 189, 344, 466 (14, 102, 332, 436 at 360 x 640), over a dimmed Play page.
+
+- "Today's reward", then a red cup on a table with the die above it and the amount on white tape. **Tapping the cup or "Drop the die" drops the die in, it splashes, and the reward is paid.** The amount shows before you tap, and it is never random. No wheel: Divyesh asked about one, and a wheel looks like gambling to app store reviewers and parents.
+- Under it, all seven days in one row. Collected ones are faded with a green tick, and today's is yellow.
+- Not played yet: no die, a red "Play a match to get it", and "Miss a day and it waits for you."
+- Collected: "See you tomorrow", what tomorrow gives, and Done.
+- Last line: "13 of 20 matches this week for 15" with the Diamond Dice picture. Paid by itself when it fills.
 
 | Day | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
-| Gives | 50 Coins | 10 copies | 75 Coins | 10 Diamond Dice | 100 Coins | 15 copies | 200 Coins and 15 Diamond Dice |
+| Gives | 50 Coins | 10 spares | 75 Coins | 10 Diamond Dice | 100 Coins | 15 spares | 200 Coins and 15 Diamond Dice |
 
-- One finished online match a day unlocks the next box. **Missing a day never resets it.** After day 7 it starts again at 1.
-- Today's box is yellow. Collected ones fade to a third with a green tick.
-- Under the boxes: "Play today's match" (red, `daily-to-play.jpg`), or "Collect 75 Coins" (yellow, `daily-collect.jpg`), or nothing, with the words changed to "Got today's. Tomorrow: 75 Coins." (`daily-got.jpg`).
-- **This week**: a bar for 20 matches, 15 Diamond Dice, paid by itself when it fills.
+One finished online match a day unlocks the next one. Missing a day never resets it. After day 7 it starts again at 1.
 
-## Season
+## Season: climbing out of a pool
 
-- Title is the season's name with "23 days left" beside it. A picture on top, 358 x 168, scrolls away. "Free" and "Pass" stay at the top.
-- 30 rows, 88 each: free reward (143 x 80), a tape measure with the number (56 wide), pass reward (143 x 80). The tape fills yellow down to where you are, part way through the current row.
-- **60 points a row.** 15 for a win, 10 for a loss, 30 more for the first match of the day. Matches between friends give none.
-- Yellow box: tap to collect. Grey: not reached. Faded with a tick: collected. Small lock: needs the pass.
-- It opens at the picture the first time, then at your row.
-- Row at the bottom, 0, 700, 390, 70: "Collect 2" (yellow, only if something is waiting) and "Get the pass $4.99" (red, until bought).
-- Rows 25 and 29 give 500 Coins each on the pass side. No row is empty on either side.
+- **1 is at the bottom, 30 at the top**, so you scroll up to see what's coming.
+- Pink top with the season's name, "23 days left" and two guys in the season shirt. Then "Free" and "Pass", which stay in place while the list scrolls.
+- The flamingo floats on the waterline at your tier. Tiers you've reached are under water, the rest are in the air. Beside it: "Tier 12 in about 2 matches". Both waves drift slowly sideways.
+- Down the middle, a red and white depth pole with each number in a small box, yellow once reached.
+- Each tier: free on the left, pass on the right (pink), 149 x 80, 88 apart. Tiers with an item (shirt, die, emote, banner, splash) are 148 tall with the picture large.
+- The first time ever, it opens at 30 and slides down to you. After that it opens at you.
+- Yellow: tap to collect. White or pink: not reached. Faded with a tick: collected. Small lock: needs the pass.
+- **60 points a tier.** 15 for a win, 10 for a loss, 30 more for the first match of the day. Matches between friends give none.
+- Row at the bottom: "Collect 2" (yellow, only if something is waiting) and "Get the pass $4.99" (red, until bought).
+- Tiers 25 and 29 give 500 Coins each on the pass side. No tier is empty.
 
 **Buying** (`season-buy-pass.jpg`): everything in it, then "One payment, never renews." If you've already passed some rows it adds "You get the 11 pass rewards you already reached right away." Then Apple's own purchase screen. Show the price the store returns, not a fixed "$4.99". Restore purchases goes in Settings.
 
@@ -55,11 +62,11 @@ Asked for by Divyesh, 12:27 PM New York. Exact code: `see`, `passSay` in `menus-
 
 ## Card copies (`pick-a-card.jpg`)
 
-Copies from daily rewards and the season go on one card the player picks, straight after collecting. Closing it without picking keeps them, with a yellow "Put 10 copies on a card" at the top of the sheet and the red dot on. Never lose them. These copies can't be given to a House.
+Copies from daily rewards and the season go on one card the player picks, straight after collecting. Closing it without picking keeps them, with a yellow "Put 10 spares on a sticker" in the pop-up and the Season page, and the red dot on. Never lose them. These copies can't be given to a House.
 
-## After a match (`match-over.jpg`)
+## After a match
 
-Under the Coins: the season bar with "Season tier 12: 40 / 60" and the points won, then "Today's reward: 75 Coins" in yellow if it is ready. It collects right there.
+See `WIN-SCREEN.md`. Season shows there as one reward. Today's reward isn't there any more.
 
 ## Pictures
 

@@ -25,13 +25,18 @@ Every Coins, Diamond Dice and spares reward shows its number, on every page. On 
 | Green | 1,500 Coins |
 | Stripes, red and white | 2,500 Coins |
 | Picnic check | 100 Diamond Dice |
-| Gold | 100 Diamond Dice |
+| Gold | **300 Diamond Dice** |
+
+**The gold cup is real metal** (asked for by Divyesh, December 28, 2:33 PM: "very metallic gold", worth more, "it almost kind of looks yellow"). 300 is Claude's number.
+- Give it its own material: Metallic 1, Smoothness about 0.85, color #FFBC41. The rim and inside stay plain white plastic, Metallic 0. So it needs a mask, or two materials.
+- Metal only shows what it reflects. A plain sky turns it flat yellow again, so give it a reflection picture with bright windows and dark gaps. Or do what the mock-up does, which costs less on a phone: look up the shine from `pictures/cups/gold-shine.jpg`, a picture of a gold ball, by which way the surface faces the camera (a matcap). Code: `goldMat` in `menus-v34/guys.js`.
+- It must have dark bands beside bright ones. Compare with `screens/v34/cup-gold.png` and `pictures/cups/button-gold.png`.
 
 - Same model, size and bounces. **Only the outside changes**; the rim and inside stay white. Never use a cup brand's name.
 - `pictures/cups/cup-NAME.png` is 1012 x 184 and replaces exactly that part of `props.png`: left 1030, top 1282, right 2042, bottom 1466. `button-NAME.png` are the pictures for buttons.
 - Each player's cups stand on their own side, in every mode, and both players see both sets. In 2v2 each teammate gets one of the pair's two cups, in their own design, so nobody's cup is hidden (the coordinator's pick, easy to change).
 - Big pots and Lids cover the cup as before.
-- Shop: "Cups" between Dice and Banners. Tapping one shows it large and turning, with the player's die in it, and "Both cups on your side of the table".
+- Shop: "Cups" between Dice and Banners. Tapping one shows it **in the yard with a real table and all four corners wearing it**, like in a match, and "Your cups in every match" (asked for by Divyesh, December 28, 1:40 PM). Picture: `screens/v34/cup-gold.png`. Code: `showCup`, `table3`.
 - Locker: a new "Cup" button between Dice and Splash. The row is eight now, so "Swap guy" is just "Swap". Widths at 390: 54, 39, 59, 43, 54, 41, 39, 52. The cup on the grass wears the one you picked. Tapping that cup still plays the splash.
 - The cups on the Play page's table are still red in the mock-up. In Unity they should be the player's.
 

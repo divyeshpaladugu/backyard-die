@@ -77,6 +77,17 @@ Places are in the table above. "10 / 30 people" is a small white tag on the bann
 
 **People** (`house-people.jpg`): you first, then online, in a match, offline. Leader or Officer on the right. Invite people, then Leave this House, which asks once more (`house-leave.jpg`).
 
+### What everyone is wearing (asked for by Divyesh, December 28, 1:29 PM; "these all look good", 2:33 PM)
+
+See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v34/index.html , House. Pictures: `screens/v34/house-people.png`, `house-person.png`. Code: `mface`, `bust`, `profile`, and `MATES` in `data.js`.
+
+- Everywhere a housemate's face shows (chat, online row, people, war), use **their left guy as he is dressed now**, head and shoulders, with his hat and glasses.
+- In the people list, their banner runs behind their name.
+- Tapping a face opens the person: **both their guys standing in 3D**, dressed as in their Locker, over their banner with level and trophies. Then the buttons below. Tapping yourself shows the same, with "Change clothes". Close with the x or a tap outside, no Back button.
+- **The left guy in the Locker is the one people see.** In a match, which side each guy stands on can be random (Divyesh's idea).
+- **The server shares for each housemate**: left guy and right guy (which character, outfit, hat, glasses), banner, level, trophies, and online state. Update it when they leave the Locker. Never what they own or how much they have.
+- Draw the small faces once per look and keep them. Don't run thirty live 3D views.
+
 ## War
 
 | State | Picture |

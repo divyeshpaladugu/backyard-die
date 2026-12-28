@@ -6,8 +6,8 @@
 
 Rules, costs and charging come from `/mnt/project-files/arcade/unity-handoff/NOTES.md`. This file is for how it looks and how you pick.
 
-- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v24/index.html
-- Exact code: `bring`, `keep`, `swaps`, `split`, `sheetIn`, `stk`, `cardSheet`, `versus` and `hud` in `menus-v24/app.js`.
+- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v25/index.html
+- Exact code: `bring`, `keep`, `swaps`, `split`, `sheetIn`, `stk`, `cardSheet`, `versus` and `hud` in `menus-v25/app.js`.
 - Screens: `screens/stickers/`, 390 x 844 points at double size. Ignore `old-two-or-four/`.
 
 ## Words
@@ -57,6 +57,24 @@ Under each sticker: name, 20 (18 on phones 380 wide or less), then a small die s
 
 Locked stickers are gray and faded, with the player level that opens them and no bar.
 
+## Dragging (asked for by Divyesh, December 28, 2026, 5:16 AM)
+
+Pictures: `screens/v25/sticker-drag-same-kind.jpg`, `sticker-drag-other-kind.jpg`. Code: `aim`, `lift`, `follow`, `drop`.
+
+1. **Pick up**: hold a sticker on the sheet for 0.17 seconds without moving. It lifts off, a bit larger, 34 above the finger so you can see it, with a light buzz. A quick swipe still scrolls and a tap still opens it. Locked ones don't lift.
+2. The page scrolls up to the cooler by itself.
+3. **Which one comes off**, checked at the middle of the dragged sticker the whole time:
+   - Over a sticker on the cooler: that one.
+   - Anywhere else on the cooler: one of the same kind, the closest. So with one defense sticker on, a new defense sticker replaces it.
+   - Dropping it on a sticker of the other kind changes which kind gets two.
+   - Never one that would leave three of a kind. With one toss left on, that toss can't be pushed off by a defense sticker, and the closest defense one goes instead.
+4. **Show it before they let go**: the one coming off slides down 54 and tilts 15 degrees, half off the cooler. A white strip over the two buttons says "Big pots comes off", or "Zigzag comes off: 1 toss, 2 defense" when the kinds change, or "Drop it on the cooler" when it's nowhere near.
+5. **Let go**: the new one slaps on (0.26 seconds) and the old one flies back to its place on the sheet (0.38). Off the cooler, it flies back and nothing changes.
+
+Until their first drag, the sheet starts with "Hold a sticker, then drag it onto the cooler." With less motion turned on, skip the flying.
+
+The two buttons and the tap way below both stay.
+
 ## Picking the three
 
 **With the two buttons.** Tapping the other one swaps the extra sticker: the second one of the kind you had two of comes off, and the last one you used of the other kind goes on. If there is no last one, use the first one they own. Tapping back brings the first one back. If they own no other sticker of that kind, leave it as it is and say "Unlock another one first".
@@ -75,7 +93,7 @@ Toss top left, defense top right, sticker only, each 55 x 62. Left side at 26, r
 
 ## Versus screen (`versus-two-toss.jpg`, `versus-two-defense.jpg`)
 
-Three in a row, toss first, each 56 x 63 and 7 apart, with a small "Level 4" tag, red for toss and blue for defense. Theirs start at 10, 14. Yours start at 198, 763 and end 10 from the right.
+**Sizes changed: see `VERSUS.md`.** Three in a row, toss first, each 51 wide and 4 apart, with a small "Level 4" tag, red for toss and blue for defense.
 
 ## In a match (`match-your-toss.jpg`, `match-their-toss-one.jpg`, `match-their-toss-two.jpg`)
 
@@ -95,5 +113,7 @@ The lowest ends 150 above the bottom, plus the safe area, and 8 from the right. 
 - **Charge**: six dots under the score, each 10 wide and 4 apart, centered, 49 from the top. Yellow when filled, dark when not. Shown on both sides' turns, because it is one bar for toss and defense.
 
 ## Checked
+
+Dragging: by finger and mouse at 390 x 844 and 360 x 640, on the same kind, the other kind, the only one of a kind, empty cooler space, off the cooler, and from the bottom of the page.
 
 In a browser at 390 x 844 and 360 x 640: 16 swaps on each, switching which kind gets two and back, and both splits through the versus screen and a match. Not on a real phone.

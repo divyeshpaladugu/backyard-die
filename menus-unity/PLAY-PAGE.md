@@ -4,6 +4,8 @@
 
 **Power-ups are stickers now (approved December 28, 2026).** Read `STICKERS.md` first. Where this file says card or copies, it means sticker or spares, and its power-up card pictures are out of date.
 
+**New: an Invite friends sticker at the top.** See `INVITE-STICKER.md`.
+
 **The background changed.** `PLAY-BACKGROUNDS.md` replaces the tilted photo.
 
 Divyesh picked this one on Dec 28, 2026 ("Let's go with 2"). See `screens/play.png`, `screens/play-small-phone.png` and `screens/pick-a-match.png`. Colours, fonts, tape and the top and bottom bars are in `LOCKER-AND-FRIENDS.md`.

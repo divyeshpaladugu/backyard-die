@@ -2,8 +2,8 @@
 
 **Not approved.** Divyesh asked for House in the bottom bar and maybe power-ups in their own tab. Divyesh has seen this version and hasn't answered on it. The coordinator chose to build it now, on December 28, 2026, because it's easy to change. Keep the tabs in one list, so going back to three (Shop, Play, Locker) is one edit.
 
-- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v24/index.html
-- Exact code: `TAB`, `NAVS`, `tabs`, `go` in `menus-v24/app.js`, and `#tabs` in `style.css`.
+- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v25/index.html
+- Exact code: `TAB`, `NAVS`, `tabs`, `go` in `menus-v25/app.js`, and `#tabs` in `style.css`.
 - Screens: `screens/tabs/`, 390 x 844 points at double size.
 
 This replaces the three-tab bar in `LOCKER-AND-FRIENDS.md` and `PLAY-PAGE.md`.
@@ -15,7 +15,7 @@ This replaces the three-tab bar in `LOCKER-AND-FRIENDS.md` and `PLAY-PAGE.md`.
 | Shop | `t_stall.png` | `SHOP.md` |
 | Stickers | The first toss sticker you bring | `STICKERS.md` |
 | Play | `t_cupdie.png` | `PLAY-PAGE.md`, `PLAY-BACKGROUNDS.md` |
-| Locker | `t_shirt.png` | Guys, and Name & dice |
+| Locker | `t_shirt.png` | `LOCKER.md` |
 | House | `t_house.png` | `HOUSE.md` |
 
 The game always opens on Play.
@@ -40,7 +40,7 @@ Positions are left, top, width, height. Add the safe area under it.
 
 ## Behind each page
 
-From `backgrounds/play/`: `shop.jpg` behind Shop, `room.jpg` behind Stickers, Name & dice and House. Fill the page. Like the Play backgrounds, the look has no yes from Divyesh yet.
+From `backgrounds/play/`: `shop.jpg` behind Shop, `room.jpg` behind Stickers and House. Fill the page. Like the Play backgrounds, the look has no yes from Divyesh yet.
 
 ## Dots and the lock
 
@@ -50,9 +50,10 @@ From `backgrounds/play/`: `shop.jpg` behind Shop, `room.jpg` behind Stickers, Na
 
 ## What moved
 
-- **Locker** has two buttons above the tabs now, not three: **Guys** and **Name & dice**, each 185 x 50. It opens on Guys. Power-ups are in Stickers.
+- **Locker** is one screen with no buttons above the tabs (`LOCKER.md`). Power-ups are in Stickers.
+- **House** has no buttons above the tabs either. War opens from inside it (`HOUSE.md`).
 - **Friends** stays the button at the top right and opens Friends only, no House or War tabs in it (`friends.jpg`). The green number is friends online. House's red dot is on the House tab now, not here.
-- Tapping a sticker on Play opens Stickers. Tapping a guy opens Locker on Guys. Tapping your banner opens Locker on Name & dice.
+- Tapping a sticker on Play opens Stickers. Tapping a guy opens Locker on his clothes. Tapping your banner opens Locker on Banner.
 - The bar hides in a match, on the versus screen and while trying something on.
 
 ## Checked

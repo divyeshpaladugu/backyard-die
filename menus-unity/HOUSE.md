@@ -4,8 +4,8 @@
 
 **Not approved.** Divyesh asked for House in the bottom bar, has seen this version and hasn't answered on it. The coordinator chose to build it now, on December 28, 2026, because it's easy to change. Divyesh did agree to the rules (Houses, 30 people, 300 trophies, House War, donations). The layout is Claude's.
 
-- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v24/index.html . The yellow Options button switches between no House, in a House and before Frat House, the war's days, and "Quick lines only". It is only for the mock-up, so leave it out.
-- Exact code: "Friends, House and War" in `menus-v24/app.js` and `menus-v24/style.css`, branch `claude/project-thread-q1j6gd`.
+- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v25/index.html . The yellow Options button switches between no House, in a House and before Frat House, the war's days, and "Quick lines only". It is only for the mock-up, so leave it out.
+- Exact code: "Friends, House and War" in `menus-v25/app.js` and `menus-v25/style.css`, branch `claude/project-thread-q1j6gd`.
 - Pictures with House as its own tab: `screens/tabs/house.jpg`, `house-lines-open.jpg`, `house-war.jpg`, `house-find.jpg`, `house-locked.jpg`. `screens/house/` has every other state, drawn when House was inside the friends sheet: use those for what's in them, not where the page sits. All positions below are left, top, width, height at 390 x 844.
 - Colours, fonts, buttons and tape: `LOCKER-AND-FRIENDS.md`. House picture: `pictures/t_house.png`. War cup: `pictures/t_cupdie.png`. Banner cloth: `pictures/banners/`.
 - All names, people and scores are made up.
@@ -19,17 +19,30 @@
 
 House is the last tab at the bottom right. See `TABS.md` for the bar. It's a page, so there is no Close button. Friends is separate, behind the button at the top right.
 
-| Part | Place |
-|---|---|
-| White page over `backgrounds/play/room.jpg` (`screens/tabs/house.jpg`) | 9, 68, 372, 636 |
-| Title: House, House War, Join a House or Houses | 25 from the left, 83 from the top, size 31 |
-| Content, scrolls | 9, 125, 372, 579 |
-| House and War row, dark blue | 0, 704, 390, 68 |
-| House | 8, 714, 185, 50 |
-| War | 198, 714, 185, 50 |
-| Bottom tabs | 0, 772, 390, 72 |
+**Changed December 28, 2026, 5:16 AM (Divyesh asked):** no House and War buttons at the bottom. War opens from a button inside the page. Pictures of the new layout: `screens/v25/house.jpg`. The pictures in `screens/tabs/` still show the old row.
 
-The picked one of House and War is yellow with ink words, the other mid blue with white words. It opens on House. With no House yet, or below 300 trophies, that row is hidden and the page runs down to the bottom tabs.
+| Part | 390 x 844 | 360 x 640 |
+|---|---|---|
+| White page over `backgrounds/play/room.jpg`, down to the bottom tabs | 9, 68, 372, 704 | 9, 68, 342, 500 |
+| House banner, opens the people list | 23, 82, 344, 68 | 23, 82, 314, 68 |
+| **House War button** | 23, 159, 344, 56 | 23, 159, 314, 56 |
+| Who is online, scrolls sideways | 9, 215, 372, 85 | 9, 215, 342, 85 |
+| Chat | 9, 300, 372, 402 | 9, 300, 342, 198 |
+| Bottom row | 9, 702, 372, 70 | 9, 498, 342, 70 |
+
+- In a House there is no "House" title. With no House yet, or below 300 trophies, the titles stay: Join a House, Houses.
+- Invite stays pinned at the right end of the online row, so it's always in view.
+
+**The House War button**: dark blue #17387A, war cup on the left, "House War" (23, white), a small line under it, yellow words on the right, then an arrow.
+
+| When | Small line | Right |
+|---|---|---|
+| War on | You're 1st of 4 | 1 left today, or Done today |
+| Sign-up days | Starts Thursday | Sign up with a red dot, then You're in |
+| War over | You came 1st | Collect with a red dot, then nothing |
+| Fewer than 5 people | 5 people needed to play | |
+
+**The War page** takes over the same white page. A back arrow (13, 82, 44, 44) sits left of its title. The arrow, or tapping the House tab again, goes back to the House. Leaving for another tab also resets it, so House always opens on the House.
 
 ## Before 300 trophies (`screens/tabs/house-locked.jpg`)
 
@@ -46,15 +59,7 @@ The House tab shows a small lock and still opens: a photo of Frat House, greyed,
 
 ## In a House (`screens/tabs/house.jpg`)
 
-| Part | Place |
-|---|---|
-| House banner, opens the people list | 23, 125, 344, 68 |
-| "10 / 30 people", on its corner | Right edge of the banner, 173, 96, 22 |
-| Who is online, scrolls sideways, Invite last | 9, 193, 372, 85 |
-| Chat | 9, 278, 372, 356 |
-| Bottom row | 9, 634, 372, 70 |
-| Ask, in the row | 21, 645, 58, 50 |
-| Say something, in the row | 87, 645, 282, 50 |
+Places are in the table above. "10 / 30 people" is a small white tag on the banner's bottom right corner. In the bottom row, Ask is 58 x 50 and Say something is 282 x 50.
 
 - Chat: pale blue #E8EDF8, newest at the bottom. Others are white boxes with their face and name on the left. Yours are blue with white words on the right, no face. Joins and leaves are plain grey words in the middle.
 - **Say something** opens the eight lines above the row: two columns, each about 170 x 46, blue, size 18. The button turns into Close. Tapping a line sends it and closes the panel. The chat gets shorter, it is not covered.

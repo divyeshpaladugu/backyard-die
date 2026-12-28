@@ -10,8 +10,8 @@ What Divyesh asked for, so keep it:
 - It has to be obvious that one purchase works for every guy.
 - Clothes, hats, glasses and emotes show **one guy at a time**, in the clothes he has on now. Swipe, or pick a face, to see another.
 
-- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v24/index.html
-- Exact code: `shop()` and `tryIt()` in `menus-v24/app.js`, and prices in `menus-v24/data.js`.
+- Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v25/index.html
+- Exact code: `shop()` and `tryIt()` in `menus-v25/app.js`, and prices in `menus-v25/data.js`.
 - Pictures: `screens/shop/`, at 390 x 844 points. Positions are left, top, width, height. This replaces the older `screens/shop-top.png` and `shop-money.png`.
 - **Prices are starting points.** Keep them in one data file.
 
@@ -21,14 +21,16 @@ One long scrolling page on the blue boards, 12 from each side. Titles are white,
 
 1. **Season pass** (`shop-1-top.jpg`): white card 368 x 218, turned 0.8 degrees. Opens Season. Says "Open" instead of the price once bought.
 2. **Featured outfit**: white photo card 368 x 216, turned 1 degree the other way, with a piece of tape on top and "Buy once, all your guys get it" on white tape. Gone once you own it.
-3. **Clothes**, with the four faces at the right of the title. Outfits, hats and glasses together.
-4. **Emotes**, two across and larger, each 179 x 223, with the four faces.
-5. **When you sink it**: the cup explosions, as small white-edged photos turned a little left and right.
-6. **Dice**.
-7. **Banners**, one per row, each 366 x 66 with your own name on it, its name and price below.
-8. **Spare stickers**, "10 left today", then your unlocked stickers, 20 Coins each.
+3. **Spare stickers**, "10 left today", then your unlocked stickers, 20 Coins each. Moved up on December 28, because it's the thing to buy every day.
+4. **Clothes**, with the four faces at the right of the title. Outfits, hats and glasses together.
+5. **Emotes**, two across and larger, each 179 x 223, with the four faces.
+6. **Splash effects**: the cup explosions, as small white-edged photos turned a little left and right.
+7. **Dice**.
+8. **Banners**, one per row, each 366 x 66 with your own name on it, its name and price below.
 9. **Diamond Dice**: 100, 500, 1,050 and 2,200 for $0.99, $4.99, $9.99 and $19.99. Show the price the store returns.
-10. **Coins**: 2,000 for 100 Diamond Dice, 10,000 for 500.
+10. **Coins**, last: 2,000 for 100 Diamond Dice, 10,000 for 500. Below Diamond Dice on purpose, because you buy those first and then trade. Trading asks first: "You can't trade Coins back."
+
+Tapping Coins or Diamond Dice in the top bar jumps straight to them. Divyesh asked about the order on December 28; this is Claude's answer.
 
 Clothes, explosions and dice are three to a row: 117 wide, picture, name (18), then the price on a small white tape 25 tall. A section with nothing left to sell disappears. When you own everything in Clothes, say nothing.
 
@@ -40,7 +42,7 @@ Clothes, explosions and dice are three to a row: 117 wide, picture, name (18), t
 | 300 | Watermelon, Roman Candle, Flamingo |
 | 500 | Twister, Lights Out |
 
-Cannonball is free and everyone has it. Small pictures are in `pictures/sinks/`. The effects are in `/mnt/project-files/cup-explosions/unity/` and the emotes in `/mnt/project-files/unity-characters/emotes/`. Locker, Name & dice, gets a "When you sink it" row to pick the one you use.
+Cannonball is free and everyone has it. Small pictures are in `pictures/sinks/`. The effects are in `/mnt/project-files/cup-explosions/unity/` and the emotes in `/mnt/project-files/unity-characters/emotes/`. They pick the one they use under Splash in the Locker (`LOCKER.md`).
 
 ## Trying something on
 
@@ -62,7 +64,7 @@ Full screen. Positions at 390 x 844, then 360 x 640.
 | Outfit, hat | One guy wearing it (`one-guy-clothes.jpg`, `one-guy-hat.jpg`) | Buy once, all four can wear it |
 | Glasses | One guy. Shades isn't offered, because he keeps his own (`one-guy-glasses.jpg`) | Everyone but Shades can wear it |
 | Emote | One guy doing it, looping with a half second rest (`one-guy-sprinkler.jpg`, `one-guy-lawnmower.jpg`) | Buy once, all four can do it |
-| Explosion | It plays on a cup in the yard, looping (`shop-try-sink.jpg`) | Plays every time you sink it |
+| Explosion | It plays once on a cup in the yard, then rests on a still. Tap to see it again (`shop-try-sink.jpg`) | Plays when you sink the die |
 | Die | The die, large. Turn it slowly (`shop-try-dice.jpg`) | Your die in every match |
 | Banner | Your banner with your level, name and trophies (`shop-try-banner.jpg`) | Everyone you play sees it |
 
@@ -75,7 +77,7 @@ Full screen. Positions at 390 x 844, then 360 x 640.
 - Use the real 3D guys. The yard behind is `backgrounds/yard-lawn.jpg`.
 
 - **After buying**, the same screen says "It's yours" (`one-guy-bought.jpg`). Clothes: "All four guys can wear it.", with a red "Put on Mullet" for the guy on screen, only if he's one of your two, and "Back to the Shop". Dice, banners and explosions go on by themselves: "It's on now." Emotes: "It's under the chat button in a match."
-- **Too few** (`shop-too-few.jpg`): "Not enough Diamond Dice", "You need 495 more", and the smallest pack that covers it. For Coins, offer the swap from Diamond Dice.
+- **Too few** (`shop-too-few.jpg`): "Not enough Diamond Dice", "You need 495 more", and the smallest pack that covers it. For Coins, a button closes the try-on and goes to Coins at the bottom.
 - Nothing is charged until the server says yes. Grey the Buy button while waiting.
 
 ## Spare stickers (`shop-copies.jpg`)

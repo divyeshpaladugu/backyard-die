@@ -9,4 +9,4 @@ Table and cups: unchanged. Cup 0.54 wide, 0.62 tall, centers at x 1.62, z 3.6 fr
 
 Levels between are equal steps. Divyesh has not tried these yet, so width and hole must be easy to change separately from height.
 The die bounces off the rim and off a plain straight cylinder at the full width. Handles are looks only.
-No stripe.
+No stripe. No steam, at any level (Divyesh, Dec 28).

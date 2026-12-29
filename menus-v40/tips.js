@@ -1,0 +1,33 @@
+// Tips for the finding a match screen. All the words are here.
+// under: only below that many trophies.
+// new: for new players, shown first and in this order. card: a sticker tip, shown with that sticker's picture and only when stickers are on.
+const TIPS = [
+  { new: 1, t: 'Every toss has to go 10 feet up. That’s how high the string lights are.' },
+  { new: 1, t: 'Off the table and onto the grass is 1 point. Off a cup and onto the grass is 2. In the cup is 3.' },
+  { new: 1, t: 'If they catch it before it hits the grass, you get nothing.' },
+  { new: 1, t: 'On defense, run to where the die comes off the table, then tap it to catch it.' },
+  { new: 1, t: 'Run at the table and swipe while you’re still moving. That’s a jump toss, and it’s harder to catch.' },
+  { new: 1, t: 'Too low to catch? Swipe up to kick it, then catch it with your other guy.' },
+  { new: 1, t: 'First to 11 wins, but you have to win by 2.' },
+  { new: 1, t: 'Did your toss stay on the table? Call the number before it stops. Get it right and you toss again.' },
+  { t: 'If their toss misses the whole table, kick it up and catch it. That’s 1 point for you.' },
+  { t: 'Kick points get harder. The first takes 1 kick, the next takes 2, then 3. You can get 3 a match.' },
+  { t: 'If they run at the table, a jump toss is coming. Back up early.' },
+  { t: 'Make them run. Toss to the side nobody’s covering.' },
+  { t: 'Down by a lot? Go for the cups. A sink is 3 points and nobody can catch it.' },
+  { charge: 1, t: 'A catch or a point fills 1 dot. A sink, a kick save or a kick point fills 2.' },
+  { charge: 1, t: 'Use defense stickers before the die lands. After that it’s too late.' },
+  { card: 'fireball', t: 'See a Fireball? Back up right away. It comes off the table twice as fast.' },
+  { card: 'pots', t: 'Lids shut down Big pots. Nothing sinks with the lids on.' },
+  { card: 'drop', t: 'A Drop shot barely leaves the table, so step in close.' },
+  { card: 'ghost', t: 'You can’t see a Ghost die, but you can still see its shadow. Follow that.' },
+  { card: 'zigzag', t: 'Don’t reach too early on a Zigzag. Wait for the last swerve.' },
+  { card: 'slowmo', t: 'Slow-mo slows the die down, but you run faster. Go get the far ones.' },
+  { card: 'hands', t: 'They used Foam hands? Toss it away from both of their guys.' },
+  { card: 'dive', t: 'With Super dive on, go for the ones you’d normally let drop.' },
+  { card: 'tramp', t: 'Trampoline pops the die back up once. Stay close for the second try.' },
+  { card: 'lids', t: 'Put your Lids on early. Once the die is on its way down, you can’t.' },
+  { ranked: 1, t: 'You keep every place you reach, even if you drop some trophies.' },
+  { ranked: 1, under: 1800, t: 'Win 3 in a row and the third win pays 10 extra trophies. So does every win after that, until you lose.' },
+  { charge: 1, t: 'The stickers you bring get more spares after a match. Bring the ones you want to level up.' },
+];

@@ -1,36 +1,43 @@
 # The climb, for Unity (menus-v27)
 
-## Build this (December 28, 2026, menus-v51)
+## Build this (December 28, 2026, menus-v52)
 
 **Approved by Divyesh, 10:35 PM New York:** "Yeah, I like this design. Just clean it up and put it into the actual game. Make sure like the lights make sense ... there's not too many lights." They also asked if the reward cards should be redone. Claude said yes and took the boxes away. Divyesh, 10:56 PM, after seeing it: "I like the climb a lot better. I think we can add this in." They also asked for the lights in 3D to match the places; that is what v51 adds, and Divyesh hasn't answered on it yet. This section wins over anything below it.
 
-- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v51/index.html , tap Frat House on Play.
-- Pictures: `screens/v51/`. `climb-3d-lights.png` is a before and after with close-ups.
-- Exact code: `TIE` and `climb` in `menus-v51/app.js` (`lay` draws the cord); ".zrw" at the end of `style.css`.
+- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v52/index.html , tap Frat House on Play.
+- Pictures: `screens/v52/` (newest), `screens/v51/climb-3d-lights.png` for the lights up close.
+- Exact code: `TIE` and `climb` in `menus-v52/app.js` (`lay` draws the cord); ".zrw" at the end of `style.css`.
 
 ### Rows
 
 From the bottom, after 40 empty: Backyard 380 tall, Frat House 440, Tailgate 440, Beach 380, Rooftop 500, small rewards 114, emotes 184, your own row 92, then 110 empty at the top. 4,232 in all. "Height" below is from the bottom of that row.
 
+### The places (all five pictures are new in v52, swap them all)
+
+Divyesh found things passing through each other on the phone. Every model was measured for parts that touch and all five were rendered again: `pictures/climb/backyard.png`, `frat-house.png`, `tailgate.png`, `beach.png`, `rooftop.png`.
+
+- **Keep them all at one scale, so the table, cups and die are the same size in every place.** Don't fit each picture to its row. Widths on a 390 page: Backyard 340, Frat House 340, Tailgate 340, Beach 354, Rooftop 343, height to match, centered, bottom edge 112 above the row's bottom (Backyard 90). Frat House and Tailgate stick out of the top of their rows by about 10; that's fine.
+- **Frat House banner:** new art, `banner-frat-house.png`, used everywhere the banner is. As the reward it is a cloth hung on a rope, `banner-frat-house-hung.png`, 158 x 73, no frame.
+
 ### The string
 
-- **One string from each place up to the next**, five places, four strings. It is wound round a real thing on the lower place (now modeled into the place pictures, so **swap in the new `backyard.png`, `frat-house.png`, `tailgate.png` and `beach.png`**) and goes in behind the upper one.
+- **One string from each place up to the next**, five places, four strings. It is wound round a real thing on the lower place (modeled into the place pictures) and goes in behind the upper one.
 
 | From | Tied to | x of the knot | Height in its row |
 |---|---|---:|---:|
-| Backyard | a tall fence post | 235 | 306 |
-| Frat House | the chimney | 225 | 413 |
-| Tailgate | the pole on the tent | 212 | 351 |
-| Beach | the palm's trunk | 304 | 295 |
+| Backyard | a tall fence post | 236 | 317 |
+| Frat House | the chimney | 226 | 422 |
+| Tailgate | the pole on the tent | 213 | 366 |
+| Beach | the lifeguards' flag mast (not the palm any more) | 217 | 331 |
 
 - It ends behind the next place at x 195, height 150.
 - In between it passes the middle of each reward row at x 232 when the reward is on the left, 158 when it's on the right, and x 195 behind your own row. Ease in and out between those points.
 - **The cord is a picture of 3D twisted cord**, `pictures/climb/bulbs/cord.png`: one full twist, repeats top to bottom. In Unity, a line 7.2 wide with this texture tiled every 21.4 along its length.
-- **Order:** cord, bulbs, then the places. Then draw the first 62 of each string again on top of its lower place, so it leaves the knot in front of the chimney, pole or palm leaves.
+- **Order:** cord, bulbs, then the places. Then draw the first 62 of each string again on top of its lower place, so it leaves the knot in front of the chimney, post or pole.
 
 ### The bulbs
 
-- **About 35 on the whole page.** Ten angles, each lit and off: `pictures/climb/bulbs/bulb-on-0.png` to `bulb-off-9.png`. 0 to 4 hang to the left, 5 to 9 to the right, leaning 12, 20, 26, 33 and 40 degrees.
+- **About 32 on the whole page.** Ten angles, each lit and off: `pictures/climb/bulbs/bulb-on-0.png` to `bulb-off-9.png`. 0 to 4 hang to the left, 5 to 9 to the right, leaning 12, 20, 26, 33 and 40 degrees.
 - They were rendered with the same camera angle and sun as the places. **Never rotate or mirror them in the game**, or the light comes from the wrong side; pick another angle instead.
 - Shown 121 x 121, glow included. **The black joint sits on the string:** it is 60.5 from the left and 32.3 from the top.
 - **Small rewards, two each:** one 10 below the row's middle on the reward's side, one 12 below the row's top edge on the side the string moves toward on its way up.

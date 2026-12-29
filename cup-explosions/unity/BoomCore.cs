@@ -82,6 +82,7 @@ namespace CupBooms
             new Info { Id = "watermelon", Name = "Watermelon", Length = 2.3 }, new Info { Id = "roman-candle", Name = "Roman Candle", Length = 2.3 },
             new Info { Id = "dice-storm", Name = "Dice Storm", Length = 2.45 }, new Info { Id = "twister", Name = "Twister", Length = 2.5 },
             new Info { Id = "flamingo", Name = "Flamingo", Length = 2.5 }, new Info { Id = "lights-out", Name = "Lights Out", Length = 2.55 },
+            new Info { Id = "shark", Name = "Shark Attack", Length = 2.6 },
         };
         const double T = 2.5, HX = 2, HZ = 4, CH = .62, G = 32, PI = Math.PI, TAU = PI * 2, Tick = 1 / 60.0;
 
@@ -94,7 +95,7 @@ namespace CupBooms
         {
             Kind = Array.Find(All, k => k.Id == id) ?? throw new ArgumentException(id);
             MR = mouth; TOP = rim; this.seed = Math.Max(1, seed % 2147483647); c = cup; z = near ? .72 : 1.12; this.hop = hop ?? ((a, b) => { });
-            up = id switch { "cannonball" => Cannonball(), "game-day" => GameDay(color1, color2), "watermelon" => Watermelon(), "roman-candle" => RomanCandle(), "dice-storm" => DiceStorm(), "twister" => Twister(), "flamingo" => Flamingo(), _ => LightsOut() };
+            up = id switch { "cannonball" => Cannonball(), "game-day" => GameDay(color1, color2), "watermelon" => Watermelon(), "roman-candle" => RomanCandle(), "dice-storm" => DiceStorm(), "twister" => Twister(), "flamingo" => Flamingo(), "shark" => Shark(), _ => LightsOut() };
         }
         double owed;
         /// Call once a frame with the frame's own time.
@@ -182,22 +183,13 @@ namespace CupBooms
             b.Gone = true; if (!on) return;
             wet.Add(new Bit { P = new V3(b.P.X, T + .012 + R(.01), b.P.Z), S = R(.12, .3), G = 0, Bounce = null, Life = R(.7, 1.1), Out = .6, In = .07, Rot = new V3(0, R(TAU), 0), Held = true });
         }
-        Action<double, double> Cannonball()
+        /// A column of water out of the cup: call it with the time, its height, and how far it has risen and dropped (0 to 1). thick: never thinner than the opening it comes from.
+        Action<double, double, double, double> Spout(out double thick)
         {
-            Bag wet = NewBag("wet", "wet", 70, shadow: false, queue: 10), drop = Drops(); const int RN = 56, HN = 34;
-            var jet = NewDraw("jet", "jet", queue: 20); Hop(1, .35);
-            Action<Bit, bool> splat = (b, on) => Splat(wet, b, on);
-            for (int k = 0; k < 34; k++) { double a = k / 34.0 * TAU + R(.15); drop.Add(new Bit { P = new V3(c.X + Cos(a) * MR * .8, TOP, c.Z + Sin(a) * MR * .8), V = Out(a, R(5, 8.5) * z, R(8, 13) * z), S = R(.04, .085) * z, Size = .05, Along = .12, C = Pick(Water), Life = 1.6, Hit = splat }); }
-            for (int k = 0; k < 90; k++) { double a = R(TAU), e = Math.Sqrt(R()); drop.Add(new Bit { P = new V3(c.X + Cos(a) * e * MR * .8, TOP, c.Z + Sin(a) * e * MR * .8), V = Out(a, e * R(1, 5) * z, R(18, 21.5) * z), S = R(.04, .11) * z, Size = .05, Along = .06, C = Water[R() < .5 ? 0 : R() < .5 ? 1 : 2], Life = R(.8, 1.3), Out = .5, In = .16, Hit = splat }); }
-            for (int k = 0; k < 150; k++) { double a = R(TAU); drop.Add(new Bit { P = new V3(c.X, TOP + .5, c.Z), V = Out(a, R(1, 8) * z, R(14, 23) * z), Drag = .5, G = .8, S = R(.022, .05) * z, Size = .03, Along = .12, C = Water[R() < .6 ? 0 : 1], Wait = R(.1), Life = R(.8, 1.4), Out = .4, Hit = (b, on) => b.Gone = true }); }
-            // foam that rides on the top of the column and boils over its edge
-            var foam = new (Bit b, double a, double e, double w)[110];
-            for (int k = 0; k < 110; k++) { var b = new Bit { P = new V3(c.X, TOP, c.Z), Held = true, S = R(.07, .16) * z, C = Water[k % 5 < 3 ? 0 : 1], Life = .98, In = .12, Out = .3 }; drop.Add(b); foam[k] = (b, k * 2.4, Math.Sqrt((k + .5) / 110), R(TAU)); }
-            double W = Math.Max(z, MR / .36); // how thick the column is; never thinner than the opening it comes from
-            int shed = 0; bool thud = false; var A = new double[(RN + 1) * (HN + 1) * 3];
-            return (t, dt) =>
+            const int RN = 56, HN = 34; double W = thick = Math.Max(z, MR / .36); var jet = NewDraw("jet", "jet", queue: 20); var A = new double[(RN + 1) * (HN + 1) * 3];
+            return (t, H, up, fall) =>
             {
-                double up = Ease(0, .2, t), fall = Ease(.5, 1.02, t), H = 6.3 * z * up * (1 - fall), top = TOP + H; jet.Visible = H > .15;
+                jet.Visible = H > .15;
                 if (jet.Visible)
                 {
                     for (int j = 0, k = 0; j <= HN; j++) for (int i = 0; i <= RN; i++, k += 3)
@@ -209,6 +201,24 @@ namespace CupBooms
                     }
                     jet.MapY = -t * 2.6; Tube(jet, A, RN, HN, true); jet.Put(new V3(c.X, TOP, c.Z), Rot.None, 1);
                 }
+            };
+        }
+        Action<double, double> Cannonball()
+        {
+            Bag wet = NewBag("wet", "wet", 70, shadow: false, queue: 10), drop = Drops();
+            var column = Spout(out double W); Hop(1, .35);
+            Action<Bit, bool> splat = (b, on) => Splat(wet, b, on);
+            for (int k = 0; k < 34; k++) { double a = k / 34.0 * TAU + R(.15); drop.Add(new Bit { P = new V3(c.X + Cos(a) * MR * .8, TOP, c.Z + Sin(a) * MR * .8), V = Out(a, R(5, 8.5) * z, R(8, 13) * z), S = R(.04, .085) * z, Size = .05, Along = .12, C = Pick(Water), Life = 1.6, Hit = splat }); }
+            for (int k = 0; k < 90; k++) { double a = R(TAU), e = Math.Sqrt(R()); drop.Add(new Bit { P = new V3(c.X + Cos(a) * e * MR * .8, TOP, c.Z + Sin(a) * e * MR * .8), V = Out(a, e * R(1, 5) * z, R(18, 21.5) * z), S = R(.04, .11) * z, Size = .05, Along = .06, C = Water[R() < .5 ? 0 : R() < .5 ? 1 : 2], Life = R(.8, 1.3), Out = .5, In = .16, Hit = splat }); }
+            for (int k = 0; k < 150; k++) { double a = R(TAU); drop.Add(new Bit { P = new V3(c.X, TOP + .5, c.Z), V = Out(a, R(1, 8) * z, R(14, 23) * z), Drag = .5, G = .8, S = R(.022, .05) * z, Size = .03, Along = .12, C = Water[R() < .6 ? 0 : 1], Wait = R(.1), Life = R(.8, 1.4), Out = .4, Hit = (b, on) => b.Gone = true }); }
+            // foam that rides on the top of the column and boils over its edge
+            var foam = new (Bit b, double a, double e, double w)[110];
+            for (int k = 0; k < 110; k++) { var b = new Bit { P = new V3(c.X, TOP, c.Z), Held = true, S = R(.07, .16) * z, C = Water[k % 5 < 3 ? 0 : 1], Life = .98, In = .12, Out = .3 }; drop.Add(b); foam[k] = (b, k * 2.4, Math.Sqrt((k + .5) / 110), R(TAU)); }
+            int shed = 0; bool thud = false;
+            return (t, dt) =>
+            {
+                double up = Ease(0, .2, t), fall = Ease(.5, 1.02, t), H = 6.3 * z * up * (1 - fall), top = TOP + H;
+                column(t, H, up, fall);
                 foreach (var f in foam) { double w = Mix(MR * .8, .8 * W, Open(H)) * f.e * (1 - .35 * fall), q = .5 + .5 * Sin(t * 9 + f.w); f.b.P = new V3(c.X + Cos(f.a + t) * w + Sin(4 + t * 5) * .07, Math.Max(TOP, top - (.08 + .6 * f.e * f.e * f.e) * z + .16 * q * z), c.Z + Sin(f.a + t) * w); }
                 while (shed < Math.Min(t, .72) * 420) { shed++; double a = R(TAU), e = shed / 420.0, y = Mix(TOP + .3, top, Math.Sqrt(R())), r = Wide(y - TOP, .3 * W); drop.Add(new Bit { P = new V3(c.X + Cos(a) * r, y, c.Z + Sin(a) * r), V = Out(a, R(1.2, 7) * z, R(-1, 8) * (1 - e * .6) * z), S = R(.025, .075) * z, Size = .05, Along = .11, C = Pick(Water), Life = 1.5, Hit = splat }); }
                 if (t > .98 && !thud) { thud = true; for (int k = 0; k < 44; k++) { double a = R(TAU); drop.Add(new Bit { P = new V3(c.X, TOP, c.Z), V = Out(a, R(2, 6) * z, R(3, 8) * z), S = R(.03, .07) * z, Size = .05, Along = .11, C = Pick(Water), Life = 1.2, Hit = splat }); } }
@@ -438,6 +448,89 @@ namespace CupBooms
                 GlowOn(spk, star, z, z < 1 ? .5 : .75, new Rgb(1, .72, .3));
                 if (t >= HIT && !boom) { boom = true; Hop(1.2); for (int j = 0; j < 64; j++) { double a = j / 64.0 * TAU; star.Add(new Bit { P = new V3(c.X, TOP, c.Z), V = Out(a, (j % 2 != 0 ? 9 : 6) * z, (j % 2 != 0 ? 6 : 12) * z), Drag = 1.6, G = .45, S = .055 * z, Thin = .5, Long = 1.5, Along = .42, C = Pick(gold), Life = R(.7, 1), Out = .5, Bounce = .4, Size = .05 }); } }
                 while (n < (t - HIT) * 330 && t < 1.75) { n++; double a = R(TAU); star.Add(new Bit { P = new V3(c.X, TOP, c.Z), V = Out(a, R(0, 3.4) * z, R(13, 20.5) * z), G = .72, S = R(.028, .06) * z, Thin = .55, Long = 1.5, Along = .3, C = Pick(gold), Life = R(.7, 1.15), Out = .35, Size = .05, Bounce = .35 }); }
+            };
+        }
+
+        /* ---------- 9. Shark Attack, the Pool Party prize ---------- */
+        /// The shark at rest, from the mesh "shark" in meshes.bytes: corners, light directions, and 1 for every corner of the lower jaw. CupBoom.Load fills these in.
+        public static float[] SharkCorners, SharkNormals, SharkJaw;
+        Action<double, double> Shark()
+        {
+            float[] ZP = SharkCorners, ZN = SharkNormals, ZF = SharkJaw; int count = ZF.Length; const double HINGEX = .5, HINGEY = -.1, NOSE = 1.86, TAIL = 2.35;
+            var beach = Cols("#e8322a", "#fff8ea", "#1f6fd6", "#fff8ea", "#ffc51f", "#fff8ea");
+            Draw o = NewDraw("shark", "shark"), toy = NewDraw("beach", "beach"); o.Verts = new float[count * 3]; o.Normals = new float[count * 3];
+            Bag gore = NewBag("gore", "gore", 40, tint: true), wet = NewBag("wet", "wet", 70, shadow: false, queue: 10), drop = Drops(); var column = Spout(out double thick);
+            double dir = c.X > 0 ? -1 : 1, big = .95 * z, HIGH = 4.7 * z, SIDE = 1.4 * z; const double GO = .5, BITE = .98, IN = 1.72, GONE = 2.06;
+            Action<Bit, bool> splat = (b, on) => Splat(wet, b, on);
+            void Splash(int n0, double lo, double hi, double w)
+            {
+                for (int k = 0; k < n0; k++) { double a = R(TAU), e = Math.Sqrt(R()); drop.Add(new Bit { P = new V3(c.X + Cos(a) * e * MR * .8, TOP, c.Z + Sin(a) * e * MR * .8), V = Out(a, (.25 + e) * w * z, R(lo, hi) * z), S = R(.035, .095) * z, Size = .05, Along = .075, C = Water[R() < .45 ? 0 : R() < .5 ? 1 : 2], Life = R(.8, 1.3), Out = .4, Hit = splat }); }
+            }
+            // The way it swims: up out of the cup, over the top and back down into the cup. Measured once, so it moves at a speed we choose.
+            double yaw = .32 * dir, cy = Cos(yaw), sy = Sin(yaw); const int M = 160; var line = new (double x, double y, double d)[M + 1];
+            (double x, double y) Way(double q) { double h = HIGH * Sin(PI * q); return ((SIDE * Sin(TAU * q) + .85 * z * Sin(PI * q)) * Ease(0, 1.9 * (z * .7), h), h); }
+            for (int k = 1; k <= M; k++) { var a = Way((k - 1) / (double)M); var b = Way(k / (double)M); line[k] = (b.x, b.y, line[k - 1].d + Math.Sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y))); }
+            double L = line[M].d;
+            (double x, double y) Heading(int j) { var p = line[Math.Max(0, j - 1)]; var n = line[Math.Min(M, j + 1)]; double x = n.x - p.x, y = n.y - p.y, l = Math.Sqrt(x * x + y * y); return (x / l, y / l); }
+            (double x, double y, double tx, double ty) On(double d)
+            {
+                if (d <= 0) return (0, d, 0, 1); if (d >= L) return (0, L - d, 0, -1);
+                int a = 0, b = M; while (b - a > 1) { int m = (a + b) >> 1; if (line[m].d <= d) a = m; else b = m; }
+                var A = line[a]; var B = line[b]; double k = (d - A.d) / (B.d - A.d); var u = Heading(a); var v = Heading(b); double x = Mix(u.x, v.x, k), y = Mix(u.y, v.y, k), l = Math.Sqrt(x * x + y * y);
+                return (Mix(A.x, B.x, k), Mix(A.y, B.y, k), x / l, y / l);
+            }
+            // where its nose is, in feet along the way: out fast, slow over the top, down fast
+            double LEN = (NOSE + TAIL) * big; (double t, double p, double v)[] key = { (GO, -.2, 14), (BITE, L * .44, 8.2), (1.32, L * .6, 7.5), (IN, L, 15), (GONE, L + LEN + .3, 13) };
+            double Nose(double t) { int k = 0; while (k < key.Length - 2 && t > key[k + 1].t) k++; var A = key[k]; var B = key[k + 1]; double h = B.t - A.t, u = Clamp((t - A.t) / h), v = 1 - u; return (1 + 2 * u) * v * v * A.p + u * v * v * h * A.v * z + u * u * (3 - 2 * u) * B.p - u * u * v * h * B.v * z; }
+            var bite = On(L * .44 - .12 * z);
+            var foam = new (Bit b, double s, double a, double e, double w)[60];
+            for (int k = 0; k < 60; k++) { double s = R(.08, .17) * z; var b = new Bit { P = new V3(c.X, TOP, c.Z), Held = true, S = s, C = Water[k % 5 < 3 ? 0 : 1], Life = 2.55, In = .1, Out = .1 }; drop.Add(b); foam[k] = (b, s, k * 2.4, Math.Sqrt((k + .5) / 60), R(TAU)); }
+            Hop(.9, .5); Splash(70, 8, 15, 4); bool popped = false, burst = false, back = false; int n = 0;
+            return (t, dt) =>
+            {
+                // the ball: up on a squirt of water, then it hangs there a moment too long
+                toy.Visible = t < BITE;
+                if (toy.Visible)
+                {
+                    double q = Clamp(t / (BITE - .06)), e = 1 - Math.Pow(1 - q, 2.4), r = .8 * z * (.12 + .88 * Ease(0, .24, t)), x = dir * bite.x * e * Ease(.05, .8, q), y = TOP + bite.y * e + .12 * Sin(t * 9) * q;
+                    toy.Put(new V3(c.X + x * cy, y, c.Z - x * sy + .05), Rot.Euler(t * 3.1, t * 2.2, .5 + t * 2), Math.Min(r, MR * .9 + Math.Max(0, y - TOP) * .8));
+                }
+                double up1 = Ease(0, .14, t) * (1 - Ease(.2, .5, t)), up2 = Ease(GO - .03, GO + .13, t) * (1 - Ease(GO + .3, GO + .72, t)), up3 = Ease(GONE - .12, GONE + .03, t) * (1 - Ease(GONE + .12, GONE + .46, t)), H = Math.Max(Math.Max(1.5 * up1, 2.7 * up2), 3.5 * up3) * z; column(t, H, .22, 0);
+                foreach (var f in foam)
+                {
+                    double w = Mix(MR * .6, .62 * thick, Open(H)) * f.e; f.b.S = f.s * Ease(.1, .7, H) + 1e-4; // no water, no foam
+                    f.b.P = new V3(c.X + Cos(f.a + t) * w + Sin(4 + t * 5) * .07, TOP + H - (.42 * f.e * f.e * f.e * z - .1 * Sin(t * 9 + f.w) * z) * Ease(0, .8, H), c.Z + Sin(f.a + t) * w);
+                }
+                if (t >= GO && !burst) { burst = true; Hop(1.2, .35); Splash(170, 9, 20, 4.6); }
+                if (t >= GONE - .1 && !back) { back = true; Hop(1.2, .4); Splash(210, 9, 21, 5); }
+                while (n < Math.Min(t - GO, 1.2) * 70)
+                {
+                    n++; if (!o.Visible) { for (int k = 0; k < 6; k++) R(); continue; }
+                    int j = (int)Math.Floor(R() * count) * 3; if (o.Verts[j + 1] <= .4) continue;
+                    drop.Add(new Bit { P = new V3(c.X + o.Verts[j], TOP + o.Verts[j + 1], c.Z + o.Verts[j + 2]), V = new V3(R(-1.5, 1.5), R(-2, 2), R(-1.5, 1.5)), S = R(.03, .07) * z, Size = .04, Along = .07, C = Pick(Water), Life = 1.2, Hit = splat });
+                }
+                if (t >= BITE && !popped)
+                {
+                    popped = true; var p = new V3(c.X + dir * bite.x * cy, TOP + bite.y, c.Z - dir * bite.x * sy);
+                    for (int k = 0; k < 6; k++) { double a = k / 6.0 * TAU + .4; gore.Add(new Bit { P = new V3(p.X + Cos(a) * .3 * z, p.Y + Sin(a) * .3 * z, p.Z + .1), V = new V3(Cos(a) * R(6, 9) * z, Sin(a) * R(5, 8) * z + 3, R(-2, 5) * z), Drag = 1.1, G = .75, S = .74 * z, Spin = new V3(R(-10, 10), R(-10, 10), R(-10, 10)), C = beach[k], Life = R(.9, 1.15), In = .001, Out = .35, Size = .1, Bounce = .3 }); }
+                    for (int k = 0; k < 34; k++) { double a = R(TAU), e = R(4, 12) * z; gore.Add(new Bit { P = p, V = new V3(Cos(a) * e, Sin(a) * e + 2, R(-5, 5) * z), Drag = 2, G = .6, S = R(.08, .19) * z, Spin = new V3(R(-14, 14), R(-14, 14), R(-14, 14)), C = beach[k % 6], Life = R(.6, 1.1), In = .001, Out = .3, Size = .05, Bounce = .3 }); }
+                }
+                // the shark: every corner is carried along the way, and squeezed to fit wherever it passes through the opening
+                double dd = Nose(t); o.Visible = t >= GO && dd < L + LEN; if (!o.Visible) return;
+                double wide = Ease(GO + .02, GO + .2, t), shut = Ease(BITE - .045, BITE, t), chew = t > BITE ? .3 * Math.Exp(-(t - BITE) * 5) * Math.Abs(Sin((t - BITE) * 24)) : 0, grin = .16 * Ease(BITE + .2, BITE + .4, t);
+                double gape = Mix(.12 + .62 * wide, 0, shut) + chew + grin * (1 - Ease(IN - .12, IN, t)), ca = Cos(-gape), sa = Sin(-gape), lift = gape * .32, cl = Cos(lift), sl = Sin(lift), wag = t * 17;
+                for (int k = 0, j = 0; k < count; k++, j += 3)
+                {
+                    double x = ZP[j], y = ZP[j + 1], w = ZP[j + 2], nx = ZN[j], ny = ZN[j + 1], nz = ZN[j + 2];
+                    if (ZF[k] > .5f) { double a0 = x - HINGEX, b0 = y - HINGEY, q = nx; x = HINGEX + a0 * ca - b0 * sa; y = HINGEY + a0 * sa + b0 * ca; nx = q * ca - ny * sa; ny = q * sa + ny * ca; }
+                    else if (x > HINGEX) { double f = Ease(.4, .9, x), cf = Mix(1, cl, f), sf = Mix(0, sl, f), a0 = x - HINGEX, b0 = y - HINGEY, q = nx; x = HINGEX + a0 * cf - b0 * sf; y = HINGEY + a0 * sf + b0 * cf; nx = q * cf - ny * sf; ny = q * sf + ny * cf; }
+                    double bend = Clamp((.2 - x) / 2.2); w += .42 * bend * bend * Sin(wag + x * 1.6); // the tail beats side to side
+                    var P = On(dd - (NOSE - x) * big); double h = P.y, room = h <= 0 ? MR * .8 / (.95 * big) : Mix(MR * .85 / (.95 * big), 1, Ease(0, 1.5 * z, h)), K = Math.Min(1, room) * (h < -.45 ? 0 : 1);
+                    double a = y * big * K, X = P.x + P.ty * a, Y = P.y - P.tx * a, mx = nx * P.tx + ny * P.ty, my = nx * P.ty - ny * P.tx, W = w * big * K;
+                    o.Verts[j] = (float)(dir * X * cy + W * sy); o.Verts[j + 1] = (float)Math.Max(Y, -.45); o.Verts[j + 2] = (float)(-dir * X * sy + W * cy);
+                    o.Normals[j] = (float)(dir * mx * cy + nz * sy); o.Normals[j + 1] = (float)my; o.Normals[j + 2] = (float)(-dir * mx * sy + nz * cy);
+                }
+                o.Put(new V3(c.X, TOP, c.Z), Rot.None, 1);
             };
         }
     }

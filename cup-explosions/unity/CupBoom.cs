@@ -65,14 +65,15 @@ namespace CupBooms
             Graphics.DrawMeshInstanced(mesh, 0, mat, places, n, block, d.Shadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off, false, gameObject.layer);
         }
 
-        // The splash and the funnel change shape every step.
+        // The splash, the funnel and the shark change shape every step.
         readonly Dictionary<int, Mesh> bent = new Dictionary<int, Mesh>();
-        Vector3[] a = new Vector3[0], b = new Vector3[0];
+        readonly Dictionary<int, (Vector3[] a, Vector3[] b)> corners = new Dictionary<int, (Vector3[], Vector3[])>(); // kept per slot, so nothing is thrown away each frame
         Mesh Bent(Draw d, int slot)
         {
             var from = meshes[d.Mesh]; int n = d.Verts.Length / 3;
             if (!bent.TryGetValue(slot, out var m)) { m = new Mesh(); m.MarkDynamic(); bent[slot] = m; }
-            if (a.Length != n) { a = new Vector3[n]; b = new Vector3[n]; }
+            if (!corners.TryGetValue(slot, out var own) || own.a.Length != n) corners[slot] = own = (new Vector3[n], new Vector3[n]);
+            var (a, b) = own;
             for (int i = 0; i < n; i++) { a[i] = new Vector3(d.Verts[i * 3], d.Verts[i * 3 + 1], d.Verts[i * 3 + 2]); b[i] = new Vector3(d.Normals[i * 3], d.Normals[i * 3 + 1], d.Normals[i * 3 + 2]); }
             if (m.vertexCount != n) { m.Clear(); m.vertices = a; m.normals = b; m.uv = from.uv; m.colors = from.colors; m.triangles = from.triangles; } else { m.vertices = a; m.normals = b; }
             m.bounds = Anywhere; return m;
@@ -89,7 +90,9 @@ namespace CupBooms
         public void Load()
         {
             if (meshes != null) return;
-            meshes = Read(Meshes.bytes); looks = new Dictionary<string, Material>();
+            meshes = Read(Meshes.bytes);
+            var shark = meshes["shark"]; Boom.SharkCorners = Flat(shark.vertices); Boom.SharkNormals = Flat(shark.normals); Boom.SharkJaw = Array.ConvertAll(shark.uv, k => k.x);
+            looks = new Dictionary<string, Material>();
             //    name       kind  map     color      shine  gloss      glow       blend (source, target)  writes depth
             Look("puff",     0, null,    "#ffffff",   0, "#000000", "#4a4640", 5, 10, true, .62f);
             Look("drop",     0, null,    "#ffffff",  90, "#99a6aa", "#255a70", gloss2: true);
@@ -105,6 +108,9 @@ namespace CupBooms
             Look("seed",     0, null,    "#1f130e",  70, "#777066", "#000000", gloss2: true);
             Look("dice",     0, Dice,    "#ffffff",  70, "#1e1d1a", "#45413a", gloss2: true);
             Look("vinyl",    6, null,    "#ffffff",  95, "#8a7a7c", "#40121f", gloss2: true);
+            Look("shark",    6, null,    "#ffffff",  95, "#8a7a7c", "#0c2233", gloss2: true);
+            Look("beach",    6, null,    "#ffffff",  95, "#8a7a7c", "#1c1a18", gloss2: true);
+            Look("gore",     0, null,    "#ffffff",  90, "#777777", "#000000", gloss2: true);
             Look("wind",     0, Swirl,   "#ffffff",   0, "#000000", "#4a4132", 5, 10, false);
             Look("bright",   1, null,    "#ffffff",   0, "#000000", "#000000");
             Look("dark",     2, null,    "#ffffff",   0, "#000000", "#000000", 0, 3, false, depthTest: false);
@@ -112,6 +118,7 @@ namespace CupBooms
             Look("beam",     4, null,    "#ffffff",   0, "#000000", "#000000", 1, 1, false);
             Look("glow",     5, Glow,    "#ffffff",   0, "#000000", "#000000", 1, 1, false);
         }
+        static float[] Flat(Vector3[] v) { var a = new float[v.Length * 3]; for (int i = 0; i < v.Length; i++) { a[i * 3] = v[i].x; a[i * 3 + 1] = v[i].y; a[i * 3 + 2] = v[i].z; } return a; }
         // Numbers for the blend are UnityEngine.Rendering.BlendMode: 0 Zero, 1 One, 2 DstColor, 3 SrcColor, 5 SrcAlpha, 10 OneMinusSrcAlpha.
         // gloss2: three.js reads a gloss given as a plain number (0x99a6aa) as linear light, and a painted color as sRGB.
         void Look(string name, int kind, Texture2D map, string color, float shine, string gloss, string glow, int source = 1, int target = 0, bool depth = true, float alpha = 1, bool depthTest = true, bool gloss2 = false)

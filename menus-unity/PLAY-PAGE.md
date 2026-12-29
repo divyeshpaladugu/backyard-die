@@ -1,5 +1,7 @@
 # Play page for Unity
 
+**Hold on this page's look, December 28, 2026, 8:45 PM New York.** The table and cups are becoming sharp, with only the place behind blurred, and the stickers may leave this page (menus-v41, #play3 and #play1). Waiting for Divyesh's pick.
+
 **Five tabs now.** `TABS.md` replaces the bottom bar here. Not approved by Divyesh yet; built at the coordinator's call.
 
 **Power-ups are stickers now (approved December 28, 2026).** Read `STICKERS.md` first. Where this file says card or copies, it means sticker or spares, and its power-up card pictures are out of date.

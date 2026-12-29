@@ -1,5 +1,7 @@
 # Daily rewards and season pass for Unity
 
+**Hold on this page's look, December 28, 2026, 8:45 PM New York.** The Season page's look below is out of date. Divyesh asked for it to be remade in 3D, and the new one (menus-v41, tap the flamingo) is waiting for a yes. Rewards, order, prices and the daily pop-up haven't changed.
+
 **Power-ups are stickers now (approved December 28, 2026).** Read `STICKERS.md` first. Where this file says card or copies, it means sticker or spares, and its power-up card pictures are out of date.
 
 **Look approved, amounts not.** Divyesh said the layouts below look good on December 28. The coordinator chose to build them now because they are easy to change once playable. What Divyesh asked for: daily rewards, a $4.99 pass with a free side, filled by playing, with card copies in it. The amounts, the theme and the layout are Claude's.

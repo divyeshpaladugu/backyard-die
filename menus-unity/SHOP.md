@@ -89,6 +89,8 @@ Full screen. Positions at 390 x 844, then 360 x 640.
 
 ## Spare stickers (`shop-copies.jpg`)
 
+**They match the Stickers page (asked for by Divyesh, December 28, 2026).** Same sticker, same edge for its level, same number at the top right. Under the name: how many spares you have and need, like "31 / 90", then the bar, then the price. Yellow when there are enough to upgrade. A level 8 sticker isn't sold. Picture: `screens/v41/shop-spares.png`. How the edges work: `STICKERS.md`, "How the level shows".
+
 Minus, number, plus, then "Buy 3, 60 Coins". Ten a day in total across all stickers, not each. At zero left the buttons go and it says "You bought all 10 for today. More tomorrow." These spares can't be given to a House.
 
 ## Power-up pictures

@@ -33,7 +33,7 @@ Names: `fireball`, `pots`, `drop`, `ghost`, `zigzag` (toss); `slowmo`, `hands`, 
 
 - Fit each sticker inside its box without stretching. They have different shapes.
 - No card frame or plate behind a sticker. A small soft shadow only: 3 down, 3 blur, #0A183A at 40%.
-- They look the same at every level. No gold or moving edge.
+- The edge changes with the sticker's level. See "How the level shows". The edge doesn't move.
 - All ten are Blender models built by code: `card-art/s3d.py`, `s3bg.py`, `s3card.py`, `cooler.py` on the branch. For a new one, add a model there so the die, light and white edge match. Don't use AI pictures.
 
 ## The Stickers page (`two-toss.jpg`, `two-defense.jpg`)
@@ -44,10 +44,27 @@ Positions are left, top, width, height at 390 x 844. Top to bottom:
 2. **Which kind gets two**: two buttons, 12 and 199, 360, 179 x 48. "2 toss, 1 defense" and "1 toss, 2 defense". The picked one is yellow with ink words, the other mid blue with white.
 3. **Sticker sheet**: near-white #F4F6FC, 12, 422, 366 wide, scrolls. "Toss stickers", then "Defense stickers", 4 across, each 79 x 85. The three you bring aren't repeated here.
 
-**Changed in menus-v34. Divyesh chose this page on December 28, 2:16 PM.** The level is one marker at the sticker's top right, the cost die is at its top left, the name is under it. No bars, no "Level 4" line, no "26 / 40". The places in the table below still hold for the stickers and tags.
+**Page layout from menus-v34, chosen by Divyesh on December 28, 2:16 PM.** The cost die is at the sticker's top left, the name is under it. No "Level 4" line. The places in the table below still hold for the stickers and tags.
 
-- **The marker**: **chosen by Divyesh, December 28, 2026, 3:18 PM New York** (`screens/v34/level-2.png`): a small cup, 38 x 42, with the level on it. It fills with red as spares come in, from empty to full for the next level. Dark behind the red, white rim. At level 8 it is full.
-- **Ready to upgrade**: the cup turns yellow with a small green arrow, and it hops. Divyesh likes the hop. Every 1.6 seconds, up about 5. No hop with less motion on.
+### How the level shows
+
+**Chosen by Divyesh, December 28, 2026, 8:06 PM New York: "I like the edge that changes."** This replaces the small cup that fills up. Pictures: `screens/v41/stickers.png`, `screens/v41/shop-spares.png`.
+
+| Level | Edge | Picture |
+|---|---|---|
+| 1, 2 | White | `pictures/stickers/NAME.png` |
+| 3, 4 | Blue | `pictures/stickers-edge/NAME-blue.png` |
+| 5, 6 | Silver | `NAME-silver.png` |
+| 7 | Gold | `NAME-gold.png` |
+| 8 | Rainbow | `NAME-rainbow.png` |
+
+- The edge goes around the white edge that is already there. The edge pictures are bigger than the plain ones on every side, so draw them at 1.13 times the size to keep the sticker itself the same size.
+- **Number**: the level at the top right, 25 high, white on ink #141C33, about 29 x 31, turned 3 degrees.
+- **Bar under the name**: spares toward the next level, 70% of the sticker's width, 6 high (7 on the cooler). White on dark, or blue on the near-white sheet. Hidden at level 8.
+- **Ready to upgrade**: the number turns yellow with ink digits and a small up arrow, the bar turns yellow, and the number hops every 1.6 seconds, up about 5. Divyesh likes the hop. No hop with less motion on.
+- The versus screen and the match can use the same edges, so both players see them. (Claude's pick, not asked for.)
+- Code: `EDGE`, `artOf`, `sbar`, `stic` in `menus-v41/app.js` with `opt.stk` at 3; `.lvx`, `.sbr`, `.wdr` in `style.css`. See: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v41/index.html#stickers3
+
 - **Tapping a sticker**: the page is red for toss and blue for defense, with the sticker large, one line on what it does, the eight levels as a row of steps with yours marked, spares, and Upgrade.
 - Code: `mark`, `mk2`, `stic`, `cardSheet`, `lad` in `menus-v34/app.js`; `.mk` in `style.css`. See: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v34/index.html
 

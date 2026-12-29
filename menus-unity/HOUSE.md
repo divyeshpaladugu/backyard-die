@@ -1,5 +1,7 @@
 # House screens for Unity
 
+**Hold on this page's look, December 28, 2026, 8:45 PM New York.** The House home page below is out of date. It is becoming a house you scroll up with five people a floor (menus-v41, #house1), waiting for Divyesh's yes. Chat, asking, giving and War haven't changed.
+
 **Power-ups are stickers now (approved December 28, 2026).** Read `STICKERS.md` first. Where this file says card or copies, it means sticker or spares, and its power-up card pictures are out of date.
 
 **Not approved.** Divyesh asked for House in the bottom bar, has seen this version and hasn't answered on it. The coordinator chose to build it now, on December 28, 2026, because it's easy to change. Divyesh did agree to the rules (Houses, 30 people, 300 trophies, House War, donations). The layout is Claude's.

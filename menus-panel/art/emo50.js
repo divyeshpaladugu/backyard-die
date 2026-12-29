@@ -1,0 +1,6 @@
+// the two trophy emotes: on the climb, played in the pop-up at several moments, and in the win screen list. node emo50.js
+const S=require('./serve.js');(async()=>{const{b,pg}=await S.open(null,390,844,1,{hasTouch:true,isMobile:true});pg.on('pageerror',e=>console.log('ERR',e.message));await pg.waitForTimeout(500);await pg.evaluate(()=>{MOCK.me.tro=MOCK.me.best=1100});await pg.click('.ft');await pg.waitForTimeout(2500);await pg.addStyleTag({content:'.wv,#opt{display:none!important}'});
+for(const at of[500,1000]){const e=pg.locator(`[data-ss="csee|${at}"]`).first();if(!await e.count()){console.log('no',at,await pg.evaluate(()=>[...document.querySelectorAll('.zrw')].slice(0,3).map(x=>x.outerHTML.slice(0,200))));continue}
+await e.scrollIntoViewIfNeeded();await pg.waitForTimeout(400);await pg.screenshot({path:`out/e50-${at}.png`});await e.click();for(let i=0;i<5;i++){await pg.waitForTimeout(i?120:700);await pg.screenshot({path:`out/e50-${at}-${i}.png`})}
+console.log(await pg.evaluate(()=>document.querySelector('#try,.tryon,.ov')?.innerText||''));await pg.keyboard.press('Escape');await pg.evaluate(()=>document.querySelector('[data-tryx],[data-x],.x')?.click());await pg.waitForTimeout(400)}
+await b.close()})()

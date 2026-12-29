@@ -1,12 +1,12 @@
 # The climb, for Unity (menus-v27)
 
-## Build this (December 28, 2026, menus-v49)
+## Build this (December 28, 2026, menus-v50)
 
 **Approved by Divyesh, 10:35 PM New York:** "Yeah, I like this design. Just clean it up and put it into the actual game. Make sure like the lights make sense ... there's not too many lights." They also asked if the reward cards should be redone. Claude said yes and took the boxes away; Divyesh hasn't seen that part yet. This section wins over anything below it.
 
-- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v49/index.html , tap Frat House on Play.
-- Pictures: `screens/v49/climb-*.png`. `climb-whole-420.png` is the entire page.
-- Exact code: `TIE` and `climb` in `menus-v49/app.js`; ".zrw" at the end of `style.css`.
+- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v50/index.html , tap Frat House on Play.
+- Pictures: `screens/v49/climb-*.png`. `climb-whole-420.png` is the entire page. They were taken before the real emotes went in, so the two emote pictures there are old.
+- Exact code: `TIE` and `climb` in `menus-v50/app.js`; ".zrw" at the end of `style.css`.
 
 ### Rows
 
@@ -103,6 +103,8 @@ Sizes are for a 390 wide screen. Scale the whole page to the screen's width, up 
 - Shirts: `pictures/climb/GUY-flannel.jpg` and `GUY-tux.jpg`, painted onto the same layout as the other outfits (1024 x 1024). Button pictures: `sh-flannel.png`, `sh-tux.png`.
 - Banner: `banner-frat-house.png`, name plate #7D0F06.
 - Die: body #7FDCC8 with patches of #92E6D3, white spots, slightly frosted. Button picture `die-seaglass.png`.
-- **The two emotes don't exist.** The mock-up plays "Come on" and the bow instead. Both need new animation for all four guys.
+- **The two emotes are made; use the real ones.** Clips `air_guitar` (500) and `backflip` (1,000) are in `/mnt/project-files/unity-characters/emotes/emotes-GUY.json`, one file per guy, fixed on December 28 (`UNITY-NOTES.md` there). menus-v50 plays them.
+  - Look-at pop-up: the backflip rises, so pull the camera back about a third (view 8.6 tall instead of 6.3) with the feet at the same height on screen, or his head leaves the top.
+  - Small reward picture: air guitar at 1.5 s; backflip at 1.0 s, tucked with his face showing. Later moments hide his head.
 
 Checked in a browser at 390 x 844 and 360 x 640, not on a real phone.

@@ -10,6 +10,38 @@ Rules, costs and charging come from `/mnt/project-files/arcade/unity-handoff/NOT
 - Exact code: `bring`, `keep`, `swaps`, `split`, `sheetIn`, `stk`, `cardSheet`, `versus` and `hud` in `menus-v25/app.js`.
 - Screens: `screens/stickers/`, 390 x 844 points at double size. Ignore `old-two-or-four/`.
 
+## Newest page, build this (December 28, 2026, menus-v47)
+
+Divyesh, 10:26 PM New York: "Okay, we can go with 2 for the stickers", and asked for the cooler to be centered. This replaces the places in "The Stickers page" below. Edges, numbers, the hop, dragging, the sticker's own page and the rules haven't changed.
+
+- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v47/index.html , then Stickers. Pictures: `screens/v47/stickers-*.png`. Code: `.ctk`, `.ct2`, `.cst` in `style.css`.
+- **What changed:** the cooler used to float on a wall with too much on its front. Now it stands on the die table in the place you play in, and the names moved off it.
+- **Keep it centered.** On screens wider than 390, make the cooler and everything on it bigger together, from the middle: 1.08 times from 410 wide, 1.2 from 470, .923 at 380 or less.
+
+Left, top, width, height at 390 x 844, everything counted from the middle of the page, 195:
+
+| Part | Two toss | Two defense |
+|---|---|---|
+| Place behind, `backgrounds/play/play-PLACE.jpg`, filled | 0, -92, 390, 560 | same |
+| Table, the same picture as on Play, `backgrounds/play/sharp-table-PLACE.png` | 0, 194, 390, 374 | same |
+| Cooler, `pictures/cooler-new.png` | 0, 64, 390, 259 | same |
+| Red tag, "On your toss" | 36, 165, 209, 21 | 36, 165, 102, 21 |
+| Blue tag, "On defense" | 252, 165, 102, 21 | 145, 165, 209, 21 |
+| Three stickers, centers 87, 195, 303 | top 188, 101 x 96 | same |
+| Cost die, on each sticker's left | top 189, 22 x 22 | same |
+| Level number, on each sticker's right | top 185, 31 high | same |
+| Name strip | 10, 305, 370, 53 | same |
+| Names, one under each sticker, ink | top 312 | same |
+| Bars, #CDD6EA with blue, or #F0A800 when ready | top 342, 71 x 7 | same |
+| The two buttons | 12 and 199, 368, 179 x 46 | same |
+| Sticker sheet | 12, 428, 366 wide | same |
+
+- **One long strip**, not three: white with torn ends, passing in front of the cooler's foot. (Claude's advice when Divyesh asked, not confirmed.)
+- Each tag is exactly as wide as the stickers it belongs to, 7 apart.
+- Stickers tilt so they look stuck on: first 5 degrees left, second 3 right, third 4 right. They sit flat, with only a 1 point shadow.
+- Below the table the page is a flat color: Backyard #464E98, Frat House #473E8D, Tailgate #373981, Beach #474383, Rooftop #1F2A80.
+- The sheet is 3 across. Locked stickers are gray but still easy to see, with "Unlocks at level 6" under the name.
+
 ## Words
 
 | Say | Not |
@@ -25,7 +57,7 @@ Rules, costs and charging come from `/mnt/project-files/arcade/unity-handoff/NOT
 |---|---|
 | `pictures/stickers/NAME.png` | The sticker cut out, clear background, white edge included. Use everywhere except the detail sheet. |
 | `pictures/sticker-scenes/NAME.jpg` | 768 x 900, the sticker in its scene. Only on the detail sheet. |
-| `pictures/cooler.png` | The cooler. |
+| `pictures/cooler-new.png` | The cooler. The old `cooler.png` is out. |
 
 The older `pictures/c-NAME.png` icons are replaced too, including on the Stickers tab, which shows the first toss sticker you bring.
 

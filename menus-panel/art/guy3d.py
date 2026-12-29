@@ -39,4 +39,4 @@ def guy(name,outfit,pose,loc=(0,0,0),yaw=0,size=2.0,hips=(0,.3,0)):
     ob=bpy.data.objects.new(name,me);bpy.context.scene.collection.objects.link(ob);ob.location=loc;ob.rotation_euler=(0,0,yaw);ob.scale=(size,)*3
     return ob,{k:(v[0],-v[2],v[1]) for k,v in X.items()}
 FLOAT_CHILL={'spine':(0,.8,-.6),'chest':(0,.84,-.54),'neck':(0,.9,-.44),'head':(.08,.84,-.54),'thigh':(.42,.42,.8),'shin':(.3,-.45,.85),'foot':(.25,.35,.9),'upperarm':(1,.5,-.35),'forearm':(-.75,.5,-.5),'hand':(-.95,.1,-.3)}
-FLOAT_PHONE={'spine':(0,.78,-.62),'chest':(0,.86,-.5),'neck':(0,.92,-.38),'head':(-.12,.88,-.46),'thigh':(.5,.5,.72),'shin':(.35,-.5,.8),'foot':(.3,.35,.9),'upperarm.L':(.9,-.5,.1),'forearm.L':(.8,-.12,.55),'hand.L':(.7,-.35,.6),'upperarm.R':(-.6,-.6,.5),'forearm.R':(.3,.75,.55),'hand.R':(.25,.8,.5)}
+FLOAT_PHONE={'spine':(0,.78,-.62),'chest':(0,.86,-.5),'neck':(0,.92,-.38),'head':(-.12,.88,-.46),'thigh':(.5,.5,.72),'shin':(.35,-.5,.8),'foot':(.3,.35,.9),'upperarm.L':(.9,-.5,.1),'forearm.L':(.62,-.5,.6),'hand.L':(.45,-.8,.4),'upperarm.R':(-.6,-.6,.5),'forearm.R':(.3,.75,.55),'hand.R':(.25,.8,.5)}

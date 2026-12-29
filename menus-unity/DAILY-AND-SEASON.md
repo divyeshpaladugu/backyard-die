@@ -46,7 +46,7 @@ One finished online match a day unlocks the next one. Missing a day never resets
 - Yellow: tap to collect. White or pink: not reached. Faded with a tick: collected. Small lock: needs the pass.
 - **60 points a tier.** 15 for a win, 10 for a loss, 30 more for the first match of the day. Matches between friends give none.
 - Row at the bottom: "Collect 2" (yellow, only if something is waiting) and "Get the pass $4.99" (red, until bought).
-- Tiers 25 and 29 give 500 Coins each on the pass side. No tier is empty.
+- No tier is empty. The pass reward list, tier by tier, is in `SEASON-POOL.md` (it replaces any earlier list).
 
 **Buying** (`season-buy-pass.jpg`): everything in it, then "One payment, never renews." If you've already passed some rows it adds "You get the 11 pass rewards you already reached right away." Then Apple's own purchase screen. Show the price the store returns, not a fixed "$4.99". Restore purchases goes in Settings.
 
@@ -57,7 +57,7 @@ One finished online match a day unlocks the next one. Missing a day never resets
 Asked for by Divyesh, 12:27 PM New York. Exact code: `see`, `passSay` in `menus-v27/app.js`. Picture: `screens/v26/see1.png`.
 
 - Tapping any item on either side opens the Shop's try-on page, reached or not: outfits on one guy, dice turning in 3D, your banner large, emotes playing. Coins, Dice and spares still just collect.
-- Under it: "Pass reward, tier 6", one line, then Collect if it's ready, or "Get the pass $4.99", and Back. Back returns to the same spot in the list.
+- Under it: "Pass reward, tier 7", one line, then Collect if it's ready, or "Get the pass $4.99", and Back. Back returns to the same spot in the list.
 - **The cup explosion stays a secret.** The page shows only the "?" on red, says "Secret cup explosion", and "It plays when you sink the die. What it looks like stays a secret until you get it." Claude's pick: emotes are shown because people should see what they pay for.
 - The season's two emotes and its explosion aren't made yet. The mock-up plays other moves.
 - Day 7 is 200 Coins and 15 Diamond Dice now, down from 25. That helps pay for the climb.

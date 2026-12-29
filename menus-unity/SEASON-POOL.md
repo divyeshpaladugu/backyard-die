@@ -1,11 +1,13 @@
 # The Season page: the pool, rebuilt
 
-**Build this (December 29, 2026, menus-v55). It replaces every earlier pool.** Divyesh, 12:57 AM New York, about v54: "this looks like amazing... this is like what we should do, like with this overall design. But just make sure every single aspect of it looks the best it can." Four reviewers then nitpicked all of it, and v55 is the result.
+**Build this (December 29, 2026, menus-v56). It replaces every earlier pool.** Divyesh, 12:57 AM New York, about v54: "this looks like amazing... this is like what we should do, like with this overall design. But just make sure every single aspect of it looks the best it can." Four reviewers then nitpicked all of it, and v55 is the result.
 
 **If you already started from v54, this changed:** all 13 `pool-*.png` pictures, `duo`, `rings` and `secret` (each with its `-sh`), the Beach ball die picture (`die-beach.png`), and the lines marked NEW below.
 
-- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v55/index.html#season1
-- Screens: `screens/v55/season-*.png`. Exact code: `S5[1]`, `q5`, `ssn5` in `menus-v55/app.js`, "1 pool" in `style.css`.
+**v56 changes only the pass reward list and two spacing rules** (marked v56). No pictures changed after v55.
+
+- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v56/index.html#season1
+- Screens: `screens/v56/season-*.png`. Exact code: `S5[1]`, `q5`, `ssn5` in `menus-v56/app.js`, "1 pool" in `style.css`.
 - Art: `pictures/season-pool/`. The old art is in its `old-v46` folder; don't use it.
 
 Sizes are for a screen 390 wide. Up and down is measured from the middle of the screen. Everything was drawn by one camera, 40 degrees down, so don't mix in pictures from another angle.
@@ -23,7 +25,28 @@ Sizes are for a screen 390 wide. Up and down is measured from the middle of the 
 | 16 to 20 | 2,556 | 744 | `fb`, `fd` | `pb`, `pd` |
 | 21 to 30 | 3,396 | 1,448 | `fe`, `ff` | `pe`, `pf` |
 
-Inside a stretch, a plain tier counts 1, a tier with a named item 1.3, and the player's guys 1.15. Divide the length by the total. The guys take their space just before the tier they're working on, so the pictures never have to move.
+Inside a stretch, a plain tier counts 1, a tier with a named item 1.3, and the player's guys 1.15. Divide the length by the total. v56: the guys count 1.45 instead of 1.15 when the tier they're working on has a named pass item, so his ring doesn't cover its name. The guys take their space just before the tier they're working on, so the pictures never have to move.
+
+## v56: the pass rewards, tier by tier
+
+Prizes at 1, 7, 13, 19, 25 and 30, so one is always coming up. This was our pick, so Divyesh may change it; keep it in one easy-to-edit list. The free side and all totals are unchanged (pass: 6,000 Coins, 300 Diamond Dice, 120 spares).
+
+| Tier | Pass | Tier | Pass | Tier | Pass |
+|---:|---|---:|---|---:|---|
+| 1 | **Flamingo shirt** | 11 | 50 Diamond Dice | 21 | 50 Diamond Dice |
+| 2 | 500 Coins | 12 | 500 Coins | 22 | 500 Coins |
+| 3 | 20 spares | 13 | **Beach ball die** | 23 | 20 spares |
+| 4 | 50 Diamond Dice | 14 | 20 spares | 24 | 500 Coins |
+| 5 | 500 Coins | 15 | 500 Coins | 25 | **Lounge banner** |
+| 6 | 50 Diamond Dice | 16 | 50 Diamond Dice | 26 | 50 Diamond Dice |
+| 7 | **First emote** | 17 | 500 Coins | 27 | 500 Coins |
+| 8 | 500 Coins | 18 | 20 spares | 28 | 20 spares |
+| 9 | 20 spares | 19 | **Second emote** | 29 | 500 Coins |
+| 10 | 500 Coins | 20 | 500 Coins | 30 | **Secret splash** |
+
+If anyone already has season progress saved, make sure a reward they collected before can't be collected twice and a prize that moved isn't lost.
+
+v56: draw named pass floats and their tags in front of the guys' ripples.
 
 ## Each reward
 

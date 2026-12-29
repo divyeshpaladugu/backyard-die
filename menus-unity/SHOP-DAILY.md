@@ -1,6 +1,6 @@
 # Today's picks and three spare stickers a day
 
-**Don't build yet: Divyesh is looking at the mock-up (December 29, 2026).** They agreed to Today's picks, Diamond Dice items only, and asked for three spare stickers a day.
+**Build this. Approved by Divyesh December 29, 2026, 1:37 AM New York ("Yeah, let's add it in"), about menus-v58.** That covers Today's picks, three spare stickers a day, and one of the three always being one they bring.
 
 - See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v58/index.html#shop (yellow buttons at the bottom are only for the mock-up)
 - Code: `picks`, `spare3`, `picksIn`, `cost` in `menus-v58/app.js`; `EASY`, `LARGE` in `data.js`; "today's picks" in `style.css`. Screens: `screens/v58/`.
@@ -19,7 +19,7 @@
 
 ## Three spare stickers a day
 
-- Three of the player's own unlocked stickers, same midnight. First is always one they bring to matches (**our idea, Divyesh hasn't agreed yet**), the other two random. Never a maxed one, and not yesterday's while there are others.
+- Three of the player's own unlocked stickers, same midnight. First is always one they bring to matches, the other two random. Never a maxed one, and not yesterday's while there are others.
 - Still 20 Coins each, 10 a day in total.
 - Fewer than three left to level: show those. None left: the section goes away.
 - The three stay put all day, even if they change what they bring. One that gets maxed drops out.

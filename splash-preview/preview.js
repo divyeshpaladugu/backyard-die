@@ -73,6 +73,7 @@ const DO={
  'dice-storm':{a:[[.03,'cover',.11,'cup'],[1.35,'hold',.25,'cup'],[2.35,'drip',.3,'self']],b:[[.15,'shield',.15,'up'],[1.2,'hold',.2,'self']],up:[[0,0],[.35,5.5],[1.2,5],[2.2,0]]},
  'twister':{a:[[.06,'recoil',.15,'cup'],[.4,'hat',.22,'up'],[1.9,'headOne',.3,'up']],b:[[.2,'recoil',.2,'up'],[.6,'hold',.25,'up'],[1.95,'head',.3,'up']],up:[[0,0],[.5,5],[1.7,6],[2.4,8]],wind:1},
  'flamingo':{a:[[.03,'recoil',.12,'cup'],[.45,'head',.25,'cup'],[1.42,'cover',.1,'up'],[1.95,'headOne',.25,'up']],b:[[.15,'point',.2,'cup'],[.9,'laugh',.25,'cup'],[1.5,'point',.2,'up']],up:[[0,1],[.6,2.2],[1.42,2.4],[2.4,8.5]]},
+ 'shark':{a:[[.06,'recoil',.18,'up'],[.52,'cover',.12,'cup'],[.98,'head',.18,'up'],[1.98,'cover',.1,'cup'],[2.45,'drip',.25,'self']],b:[[.1,'point',.2,'up'],[.54,'recoil',.12,'up'],[1.05,'cheer',.22,'up'],[2.02,'shield',.1,'cup'],[2.5,'laugh',.25,'mate']],up:[[0,.5],[.5,5],[1,5.4],[1.4,5],[1.9,1],[2.2,2.5],[2.6,.4]]},
  'lights-out':{a:[[.06,'brace',.12,'self'],[.5,'recoil',.12,'cup'],[.95,'head',.3,'up']],b:[[.08,'brace',.12,'mate'],[.54,'recoil',.14,'up'],[1.05,'cheer',.3,'up']],up:[[0,0],[.5,1],[.9,6],[1.7,6.5],[2.4,4]]}};
 const NUM=['lean','low','yaw','hop','jig','duck','clap'],flatA=p=>[...p.L.u,...p.L.f,p.L.w,...p.R.u,...p.R.f,p.R.w,...NUM.map(k=>p[k]||0)],FLAT=Object.fromEntries(Object.entries(A).map(([k,p])=>[k,flatA(p)]));
 const back=(x)=>{x=clamp(x);return x<1?1+2.0*(x-1)**3+1.0*(x-1)**2:1}; // goes a little past and settles

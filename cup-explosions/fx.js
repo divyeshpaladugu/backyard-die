@@ -55,10 +55,21 @@ const dropBag=()=>once('drop',()=>bag(lumpy(ball(1,8),(x,y,z)=>1+.1*Math.sin(x*4
 const WATER=['#ffffff','#c4ecf7','#93d8ee','#6fc3e2'].map(col);
 const splat=(wet,b,on)=>{b.gone=true;if(on)wet.add({p:[b.p[0],T+.012+R(.01),b.p[2]],s:R(.12,.3),g:0,bounce:null,life:R(.7,1.1),out:.6,in:.07,rot:[0,R(TAU),0],held:true})};
 const flow=()=>once('flow',()=>{const t=tex(256,256,(x,w,h)=>{x.fillStyle='#86d0ea';x.fillRect(0,0,w,h);x.lineCap='round';for(let k=0;k<120;k++){const a=(k*83.7)%w,y=(k*47.9)%h,l=50+(k*37)%130;x.strokeStyle=['#ffffff','#b9e8f6','#5fb6d8','#d9f4fb'][k%4];x.lineWidth=1.5+(k*5)%7;for(const o of[-w,0,w])for(const e of[-h,0,h]){x.beginPath();x.moveTo(a+o,y+e);x.lineTo(a+o+4,y+l+e);x.stroke()}}});t.wrapS=t.wrapT=THREE.RepeatWrapping;return t});
-function cannonball(c,i,z){
-  const wet=wetBag(),drop=dropBag(),RN=56,HN=34;
+// A column of water out of the cup, H feet tall. up and fall: how far it has risen and dropped, 0 to 1. W: how thick, never thinner than the opening.
+function spout(c,z){const RN=56,HN=34,W=Math.max(z,MR/.36);
   const jet=once('jet',()=>obj(new THREE.CylinderGeometry(1,1,1,RN,HN,true),new THREE.MeshPhongMaterial({shininess:80,specular:0x6d7b80,map:flow(),emissive:col('#24586c'),transparent:true,opacity:.9,side:THREE.DoubleSide})));
-  const base=jet.geometry.base||(jet.geometry.base=Float32Array.from(jet.geometry.attributes.position.array));hop(i,1,.35);
+  const base=jet.geometry.base||(jet.geometry.base=Float32Array.from(jet.geometry.attributes.position.array));
+  return{jet,W,at(t,H,up,fall){jet.visible=H>.15;
+    if(jet.visible){const q=jet.geometry.attributes.position,A=q.array;for(let k=0;k<q.count;k++){const x=base[k*3],y=1-(.5-base[k*3+1])**1.8,w=base[k*3+2],a=Math.atan2(w,x);
+        const calm=1-.75*ease(.84,1,y),h=y*H,lump=1+calm*open(h,z)*(.2*Math.sin(a*4+y*13-t*30)+.13*Math.sin(a*7-y*21-t*23)+.07*Math.sin(a*13+y*34-t*41)),r=wide(h,z,(.36+.16*y+.3*Math.exp(-((y-.9)**2)/.02)*up)*W*(1-.45*fall))*lump*(y>.9?Math.sqrt(Math.max(0,1-((y-.9)/.1)**2)):1);
+        A[k*3]=Math.cos(a)*r+Math.sin(y*4+t*5)*.07*y;A[k*3+1]=h-.05*(1-y);A[k*3+2]=Math.sin(a)*r}
+      jet.material.map.offset.y=-t*2.6;q.needsUpdate=true;jet.geometry.computeVertexNormals();
+      // the first and last column of the tube are the same line, so they share a normal; the closed top points up
+      const N=jet.geometry.attributes.normal;for(let j=0;j<=HN;j++){const l=j*(RN+1),m=l+RN;D.set(N.getX(l)+N.getX(m),N.getY(l)+N.getY(m),N.getZ(l)+N.getZ(m)).normalize();N.setXYZ(l,D.x,D.y,D.z);N.setXYZ(m,D.x,D.y,D.z)}for(let k=0;k<=RN;k++)N.setXYZ(k,0,1,0);
+      jet.position.set(c.x,TOP,c.z)}}}}
+function cannonball(c,i,z){
+  const wet=wetBag(),drop=dropBag();
+  const column=spout(c,z);hop(i,1,.35);
   // the crown: a ring of fat drops thrown out sideways, then the mushroom off the top of the column
   for(let k=0;k<34;k++){const a=k/34*TAU+R(.15);drop.add({p:[c.x+Math.cos(a)*MR*.8,TOP,c.z+Math.sin(a)*MR*.8],v:out(a,R(5,8.5)*z,R(8,13)*z),s:R(.04,.085)*z,size:.05,along:.12,c:pick(WATER),life:1.6,hit:(b,on)=>splat(wet,b,on)})}
   for(let k=0;k<90;k++){const a=R(TAU),e=Math.sqrt(R());drop.add({p:[c.x+Math.cos(a)*e*MR*.8,TOP,c.z+Math.sin(a)*e*MR*.8],v:out(a,e*R(1,5)*z,R(18,21.5)*z),s:R(.04,.11)*z,size:.05,along:.06,c:WATER[R()<.5?0:R()<.5?1:2],life:R(.8,1.3),out:.5,in:.16,hit:(b,on)=>splat(wet,b,on)})}
@@ -66,15 +77,8 @@ function cannonball(c,i,z){
   for(let k=0;k<150;k++){const a=R(TAU);drop.add({p:[c.x,TOP+.5,c.z],v:out(a,R(1,8)*z,R(14,23)*z),drag:.5,g:.8,s:R(.022,.05)*z,size:.03,along:.12,c:WATER[R()<.6?0:1],wait:R(.1),life:R(.8,1.4),out:.4,hit:b=>{b.gone=true}})}
   // foam that rides on the top of the column and boils over its edge
   const foam=Array.from({length:110},(_,k)=>{const b={p:[c.x,TOP,c.z],v:[0,0,0],held:true,s:R(.07,.16)*z,c:WATER[k%5<3?0:1],life:.98,in:.12,out:.3,wait:0};drop.add(b);return{b,a:k*2.4,e:Math.sqrt((k+.5)/110),w:R(TAU)}});
-  const W=Math.max(z,MR/.36);let shed=0; // W: how thick the column is; never thinner than the opening it comes from
-  return t=>{const up=ease(0,.2,t),fall=ease(.5,1.02,t),H=6.3*z*up*(1-fall),top=TOP+H;jet.visible=H>.15;
-    if(jet.visible){const q=jet.geometry.attributes.position,A=q.array;for(let k=0;k<q.count;k++){const x=base[k*3],y=1-(.5-base[k*3+1])**1.8,w=base[k*3+2],a=Math.atan2(w,x);
-        const calm=1-.75*ease(.84,1,y),h=y*H,lump=1+calm*open(h,z)*(.2*Math.sin(a*4+y*13-t*30)+.13*Math.sin(a*7-y*21-t*23)+.07*Math.sin(a*13+y*34-t*41)),r=wide(h,z,(.36+.16*y+.3*Math.exp(-((y-.9)**2)/.02)*up)*W*(1-.45*fall))*lump*(y>.9?Math.sqrt(Math.max(0,1-((y-.9)/.1)**2)):1);
-        A[k*3]=Math.cos(a)*r+Math.sin(y*4+t*5)*.07*y;A[k*3+1]=h-.05*(1-y);A[k*3+2]=Math.sin(a)*r}
-      jet.material.map.offset.y=-t*2.6;q.needsUpdate=true;jet.geometry.computeVertexNormals();
-      // the first and last column of the tube are the same line, so they share a normal; the closed top points up
-      const N=jet.geometry.attributes.normal;for(let j=0;j<=HN;j++){const l=j*(RN+1),m=l+RN;D.set(N.getX(l)+N.getX(m),N.getY(l)+N.getY(m),N.getZ(l)+N.getZ(m)).normalize();N.setXYZ(l,D.x,D.y,D.z);N.setXYZ(m,D.x,D.y,D.z)}for(let k=0;k<=RN;k++)N.setXYZ(k,0,1,0);
-      jet.position.set(c.x,TOP,c.z)}
+  const W=column.W,jet=column.jet;let shed=0;
+  return t=>{const up=ease(0,.2,t),fall=ease(.5,1.02,t),H=6.3*z*up*(1-fall),top=TOP+H;column.at(t,H,up,fall);
     for(const f of foam){const w=mix(MR*.8,.8*W,open(H,z))*f.e*(1-.35*fall),q=.5+.5*Math.sin(t*9+f.w);f.b.p[0]=c.x+Math.cos(f.a+t)*w+Math.sin(4+t*5)*.07;f.b.p[1]=Math.max(TOP,top-(.08+.6*f.e**3)*z+.16*q*z);f.b.p[2]=c.z+Math.sin(f.a+t)*w}
     while(shed<Math.min(t,.72)*420){shed++;const a=R(TAU),e=shed/420,y=mix(TOP+.3,top,Math.sqrt(R())),r=wide(y-TOP,z,.3*W);drop.add({p:[c.x+Math.cos(a)*r,y,c.z+Math.sin(a)*r],v:out(a,R(1.2,7)*z,R(-1,8)*(1-e*.6)*z),s:R(.025,.075)*z,size:.05,along:.11,c:pick(WATER),life:1.5,hit:(b,on)=>splat(wet,b,on)})}
     if(t>.98&&!jet.thud){jet.thud=1;for(let k=0;k<44;k++){const a=R(TAU);drop.add({p:[c.x,TOP,c.z],v:out(a,R(2,6)*z,R(3,8)*z),s:R(.03,.07)*z,size:.05,along:.11,c:pick(WATER),life:1.2,hit:(b,on)=>splat(wet,b,on)})}}if(t<.5)jet.thud=0}}
@@ -162,6 +166,11 @@ function diceStorm(c,i,z){
   for(let k=0;k<170;k++){const w=k/170*.95,a=k*2.4+R(.5),e=Math.sqrt(R());B.add({p:[c.x,TOP,c.z],v:out(a,(1+e*5.2)*z,R(14,21)*z*(1-w*.12)),spin:[R(-16,16),R(-16,16),R(-16,16)],s:(k%23===0?.62:R(.24,.36))*z,size:.14*z,wait:w,life:2.45-w,in:k%23===0?.14:.05,out:.22,bounce:.46,c:pick(W)})}
   let n=0;return t=>{if(t<.95&&t*11>n){n++;hop(i,.55)}}}
 
+// Shiny pool-toy plastic. own: the light it seems to give off itself.
+const vinyl=own=>{const m=new THREE.MeshPhongMaterial({vertexColors:true,side:THREE.DoubleSide,shininess:95,specular:0x8a7a7c,emissive:col(own)});
+  // vinyl shine: the sky along the edges that turn away from you, and a crisp window of sun
+  m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nvec3 vN=normalize(normal),vE=normalize(vViewPosition);float rim=pow(1.-abs(dot(vN,vE)),3.);vec3 rr=reflect(-vE,vN);float win=smoothstep(.52,.6,rr.y)*(1.-smoothstep(.74,.82,rr.y))*smoothstep(-.5,-.3,rr.x)*(1.-smoothstep(-.02,.12,rr.x));gl_FragColor.rgb+=vec3(1.,.86,.88)*(rim*.3+win*.34);')};
+  return m};
 /* ---------- 6. Flamingo: a pool float that blows itself up, then gets away ---------- */
 function flamingo(c,i,z){
   const neck=new THREE.CatmullRomCurve3([new V(.75,.1,0),new V(1.12,.75,0),new V(.95,1.5,0),new V(.62,2.1,0),new V(.78,2.62,0),new V(1.2,2.68,0)]);
@@ -184,10 +193,7 @@ function flamingo(c,i,z){
       // wings: a padded shoulder, then three layers of feathers
       [ball(.46,24),hot,.12,.44,d*.98,d*.3,0,.12,.92,.62,.36],
       ...[[.62,.2,-.28,.34,1.13,.02],[.56,.18,-.24,.52,1.1,.2],[.46,.16,-.16,.68,1.02,.42]].flatMap(([l,w,x,y,zz,t],k)=>[[feather(l,w),[hot,pink,pale][k],x,y,d*zz,d*.3,0,-t],[cyl(.008,.008,l*1.25,5),seam,x,y+.005,d*(zz+.132),d*.3,0,-t+PI/2]]))}
-    const m=new THREE.MeshPhongMaterial({vertexColors:true,side:THREE.DoubleSide,shininess:95,specular:0x8a7a7c,emissive:col('#40121f')});
-    // vinyl shine: the sky along the edges that turn away from you, and a crisp window of sun
-    m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nvec3 vN=normalize(normal),vE=normalize(vViewPosition);float rim=pow(1.-abs(dot(vN,vE)),3.);vec3 rr=reflect(-vE,vN);float win=smoothstep(.52,.6,rr.y)*(1.-smoothstep(.74,.82,rr.y))*smoothstep(-.5,-.3,rr.x)*(1.-smoothstep(-.02,.12,rr.x));gl_FragColor.rgb+=vec3(1.,.86,.88)*(rim*.3+win*.34);')};
-    return obj(merge(parts),m)});
+    return obj(merge(parts),vinyl('#40121f'))});
   const puff=puffs(),dir=c.x>0?-1:1,GO=1.42,big=1.12*z;hop(i,1.1);const face=dir>0?-.5:PI+.5;let n=0;
   for(let k=0;k<10;k++)dropBag().add({p:[c.x,TOP,c.z],v:out(R(TAU),R(1,4),R(5,10)),s:R(.05,.11)*z,along:.04,c:pick(WATER),life:1,hit:b=>{b.gone=true}});
   return(t,dt)=>{o.visible=t<2.5;
@@ -258,9 +264,86 @@ function lightsOut(c,i,z){
     while(n<(t-HIT)*330&&t<1.75){n++;const a=R(TAU);star.add({p:[c.x,TOP,c.z],v:out(a,R(0,3.4)*z,R(13,20.5)*z),g:.72,s:R(.028,.06)*z,thin:.55,long:1.5,along:.3,c:pick(gold),life:R(.7,1.15),out:.35,size:.05,bounce:.35})}};
   f.end=()=>{front(false);star.m.renderOrder=0};return f}
 
+/* ---------- 9. Shark Attack, the Pool Party prize: a beach ball shoots out, a pool-toy shark goes after it, bites it and dives back in ---------- */
+const BEACH=['#e8322a','#fff8ea','#1f6fd6','#fff8ea','#ffc51f','#fff8ea'];
+// The shark lies along x with its nose at +1.86, y is its back. Everything from the hinge forward under the mouth is the jaw.
+const HINGE=[.5,-.1],NOSE=1.86,TAIL=2.35;
+const sharkShape=()=>once('sharkShape',()=>{
+  const S=[1,-1],BLUE='#2f8fd8',DEEP='#1c6db4',PALE='#58b2ee',WHITE='#fffaf0',SEAM='#17598f',GUM='#e2364a',RED='#b51f35',K='#14161c';
+  // a skin pulled over ribs. rib: [x, middle, up, down, half width]; f gives the color from the angle and x
+  const loft=(ribs,n,f,m=5)=>{const c=[0,1,2,3,4].map(k=>new THREE.CatmullRomCurve3(ribs.map((r,i)=>new V(i,r[k],0)),false,'catmullrom',.5)),N=(ribs.length-1)*m,P=[],K=[],I=[],q=new V();
+    for(let j=0;j<=N;j++){const r=c.map(k=>k.getPoint(j/N,q).y);for(let i=0;i<=n;i++){const a=i/n*TAU,s=Math.sin(a),w=Math.cos(a),puff=1-.02*Math.pow(Math.abs(Math.sin(r[0]*3.1)),24);P.push(r[0],r[1]+s*Math.max(.001,s>0?r[2]:r[3])*puff,w*Math.max(.001,r[4])*puff);K.push(f(s,r[0],w))}}
+    for(let j=0;j<N;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+n+1;I.push(a,a+1,b,b,a+1,b+1)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(I);g.computeVertexNormals();
+    // the first and last line of each ring are the same line
+    const M=g.attributes.normal;for(let j=0;j<=N;j++){const l=j*(n+1),e=l+n;q.set(M.getX(l)+M.getX(e),M.getY(l)+M.getY(e),M.getZ(l)+M.getZ(e)).normalize();M.setXYZ(l,q.x,q.y,q.z);M.setXYZ(e,q.x,q.y,q.z)}
+    const h=g.toNonIndexed(),C=I.map(k=>K[k]);h.isPainted=C;return h};
+  // a puffy fin from an outline: thick in the middle, thin at the edge
+  const fin=(pts,th)=>{const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(...p)));return new THREE.ExtrudeGeometry(new THREE.Shape(new THREE.SplineCurve([...pts,pts[0]].map(p=>new THREE.Vector2(...p))).getPoints(30)),{depth:th*.3,bevelEnabled:true,bevelThickness:th*.5,bevelSize:.045,bevelOffset:-.045,bevelSegments:4}).translate(0,0,-th*.15)};
+  const hide=(s,x)=>s>.02?(s>.75?BLUE:BLUE):s>-.06?SEAM:WHITE;
+  const top=[loft([[-1.86,.05,.02,.02,.02],[-1.75,.05,.13,.12,.09],[-1.4,.03,.19,.17,.14],[-.85,0,.4,.34,.33],[-.2,0,.62,.55,.54],[.35,0,.68,.58,.6],[.62,.05,.66,.3,.6],[.8,.1,.62,.13,.58],[1.15,.14,.52,.13,.5],[1.5,.18,.36,.12,.38],[1.75,.2,.19,.1,.22],[1.86,.2,.02,.02,.02]],26,(s,x,w)=>x>.66&&s<-.25?(s<-.5?RED:GUM):hide(s,x)),0];
+  const jaw=[loft([[.3,-.3,.16,.2,.4],[.55,-.32,.18,.26,.53],[.85,-.34,.16,.22,.5],[1.2,-.33,.14,.17,.4],[1.48,-.3,.1,.11,.24],[1.6,-.28,.02,.02,.02]],22,(s,x)=>s>.55?RED:s>.2?GUM:WHITE,4),0];
+  const U=[top],J=[jaw,[ball(.3,14),'#ff7f8e',.95,-.24,0,0,0,.05,1.15,.32,.75]];
+  // teeth: big, white and a bit silly
+  const tooth=()=>new THREE.ConeGeometry(.062,.2,7);
+  for(const d of S){for(let k=0;k<7;k++){const q=k/6.4,x=.82+q*.92,w=.52*Math.sqrt(Math.max(0,1-q**2.3))+.03;U.push([tooth(),WHITE,x,-.045+q*.1,d*w,PI,0,d*-.0,1,1-.25*q,.7])}
+    for(let k=0;k<6;k++){const q=k/5.5,x=.78+q*.7,w=.45*Math.sqrt(Math.max(0,1-q**2.2))+.02;J.push([tooth(),WHITE,x,-.12,d*w,0,0,0,.9,.85-.15*q,.65])}
+    // eyes with a heavy lid, so he looks like trouble but not scary
+    U.push([ball(.155,18),WHITE,.98,.44,d*.4],[ball(.088,14),K,1.045,.46,d*.5],[ball(.03,8),'#ffffff',1.09,.51,d*.555],[new THREE.SphereGeometry(.172,18,8,0,TAU,0,PI*.42),DEEP,.98,.45,d*.4,d*-.18,0,-.42]);
+    for(let k=0;k<3;k++){const x=.34-k*.17;U.push([new THREE.TorusGeometry(.26,.017,6,14,1.5),SEAM,x-.2,.0,d*(.585-k*.012),0,d*.05,-.6,1,1,1])}
+    // side fins, and the two little ones by the tail
+    U.push([fin([[.32,0],[-.18,0],[-.62,-.86],[-.42,-.95],[-.02,-.68]],.15),DEEP,.18,-.22,d*.44,d*-.95],[fin([[.14,0],[-.12,0],[-.3,-.34],[-.16,-.38]],.09),DEEP,-.95,-.2,d*.2,d*-.6]);
+    U.push([new THREE.TorusGeometry(.13,.035,8,18,PI),WHITE,-.28,.5,d*.3,d*.55,0,0])}
+  U.push([fin([[.42,-.1],[-.38,-.1],[-.52,.72],[-.36,.86],[-.08,.62]],.17),DEEP,-.05,.62,0],[fin([[.12,.12],[.1,-.1],[-.22,-.62],[-.44,-.6],[-.24,0],[-.52,.92],[-.3,1.0],[-.02,.62]],.14),DEEP,-1.82,.05,0],
+    [cyl(.07,.08,.05,14),'#cfe6f7',-.72,.42,0],[cyl(.042,.042,.1,12),WHITE,-.72,.47,0]);
+  // paint, join, then share the corners that are the same, so there is less to bend every frame
+  const join=parts=>merge(parts.map(([g,c,...q])=>{let n=0;return[g,g.isPainted?()=>g.isPainted[n++]:c,...q]})),A=join(U),B=join(J),P=[],Nn=[],C=[],F=[],I=[],seen={};
+  [A,B].forEach((g,j)=>{const p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color;for(let k=0;k<p.count;k++){const key=[j,...[p.getX(k),p.getY(k),p.getZ(k)].map(v=>Math.round(v*2e3)),...[n.getX(k),n.getY(k),n.getZ(k)].map(v=>Math.round(v*12)),Math.round(c.getX(k)*99),Math.round(c.getY(k)*99)].join();
+    if(seen[key]===undefined){seen[key]=P.length/3;P.push(p.getX(k),p.getY(k),p.getZ(k));Nn.push(n.getX(k),n.getY(k),n.getZ(k));C.push(c.getX(k),c.getY(k),c.getZ(k));F.push(j)}I.push(seen[key])}});
+  return{P,N:Nn,C,F,I}});
+function shark(c,i,z){
+  const Z=sharkShape(),o=once('sharkM',()=>{const g=new THREE.BufferGeometry(),f=n=>new THREE.Float32BufferAttribute(n,3);g.setAttribute('position',f(Z.P));g.setAttribute('normal',f(Z.N));g.setAttribute('color',f(Z.C));g.setIndex(Z.I);return obj(g,vinyl('#0c2233'))});
+  const ballG=()=>{const g=new THREE.SphereGeometry(1,36,20);return merge([[g,'#fff']])};
+  const toy=once('beach',()=>{const g=ballG(),p=g.attributes.position,k=g.attributes.color;for(let j=0;j<p.count;j+=3){let x=0,y=0,w=0;for(let q=0;q<3;q++){x+=p.getX(j+q)/3;y+=p.getY(j+q)/3;w+=p.getZ(j+q)/3}const C=col(Math.abs(y)>.955?'#fff8ea':BEACH[Math.floor(((Math.atan2(w,x)+TAU)%TAU)/TAU*6)%6]);for(let q=0;q<3;q++)k.setXYZ(j+q,C.r,C.g,C.b)}return obj(g,vinyl('#1c1a18'))});
+  const gore=once('gore',()=>bag(new THREE.SphereGeometry(1,5,12,0,TAU/6,.12,PI-.24),new THREE.MeshPhongMaterial({side:THREE.DoubleSide,shininess:90,specular:0x777777}),40,{tint:true}));
+  const wet=wetBag(),drop=dropBag(),column=spout(c,z),dir=c.x>0?-1:1,big=.95*z,HIGH=4.7*z,SIDE=1.4*z,GO=.5,BITE=.98,IN=1.72,GONE=2.06,splash=(n,lo,hi,w)=>{for(let k=0;k<n;k++){const a=R(TAU),e=Math.sqrt(R());drop.add({p:[c.x+Math.cos(a)*e*MR*.8,TOP,c.z+Math.sin(a)*e*MR*.8],v:out(a,(.25+e)*w*z,R(lo,hi)*z),s:R(.035,.095)*z,size:.05,along:.075,c:WATER[R()<.45?0:R()<.5?1:2],life:R(.8,1.3),out:.4,hit:(b,on)=>splat(wet,b,on)})}};
+  // the way it swims: up out of the cup, over the top and back down into the cup. Measured once, so it moves at a speed we choose.
+  const yaw=.32*dir,way=q=>{const h=HIGH*Math.sin(PI*q);return[(SIDE*Math.sin(TAU*q)+.85*z*Math.sin(PI*q))*open(h,z*.7),h]},M=160,line=[[0,0,0]];for(let k=1;k<=M;k++){const a=way((k-1)/M),b=way(k/M);line.push([...b,line[k-1][2]+Math.hypot(b[0]-a[0],b[1]-a[1])])}const L=line[M][2];
+  const on=d=>{if(d<=0)return[0,d,0,1];if(d>=L)return[0,L-d,0,-1];let a=0,b=M;while(b-a>1){const m=(a+b)>>1;line[m][2]<=d?a=m:b=m}const A=line[a],B=line[b],k=(d-A[2])/(B[2]-A[2]);const g=j=>{const p=line[Math.max(0,j-1)],n=line[Math.min(M,j+1)],l=Math.hypot(n[0]-p[0],n[1]-p[1]);return[(n[0]-p[0])/l,(n[1]-p[1])/l]},u=g(a),v=g(b);let x=mix(u[0],v[0],k),y=mix(u[1],v[1],k);const l=Math.hypot(x,y);return[mix(A[0],B[0],k),mix(A[1],B[1],k),x/l,y/l]};
+  // where its nose is, in feet along the way: out fast, slow over the top, down fast
+  const LEN=(NOSE+TAIL)*big,KEY=[[GO,-.2,14],[BITE,L*.44,8.2],[1.32,L*.6,7.5],[IN,L,15],[GONE,L+LEN+.3,13]],nose=t=>{let k=0;while(k<KEY.length-2&&t>KEY[k+1][0])k++;const[a,p,m]=KEY[k],[b,q,n]=KEY[k+1],h=b-a,u=clamp((t-a)/h),v=1-u;return(1+2*u)*v*v*p+u*v*v*h*m*z+u*u*(3-2*u)*q-u*u*v*h*n*z};
+  const catchAt=(()=>{const p=on(L*.44-.12*z);return[p[0],p[1]]})(),cy=Math.cos(yaw),sy=Math.sin(yaw);
+  const foam=Array.from({length:60},(_,k)=>{const b={p:[c.x,TOP,c.z],v:[0,0,0],held:true,s:R(.08,.17)*z,c:WATER[k%5<3?0:1],life:2.55,in:.1,out:.1,wait:0};drop.add(b);return{b:drop.a[drop.a.length-1],s:b.s,a:k*2.4,e:Math.sqrt((k+.5)/60),w:R(TAU)}});
+  hop(i,.9,.5);splash(70,8,15,4);let popped=false,burst=false,back=false,n=0;
+  return(t,dt)=>{
+    // the ball: up on a squirt of water, then it hangs there a moment too long
+    toy.visible=t<BITE;if(toy.visible){const q=clamp(t/(BITE-.06)),e=1-(1-q)**2.4,r=.8*z*(.12+.88*ease(0,.24,t)),x=dir*catchAt[0]*e*ease(.05,.8,q),y=TOP+catchAt[1]*e+.12*Math.sin(t*9)*q;toy.scale.setScalar(Math.min(r,MR*.9+Math.max(0,y-TOP)*.8));toy.position.set(c.x+x*cy,y,c.z-x*sy+.05);toy.rotation.set(t*3.1,t*2.2,.5+t*2)}
+    const up1=ease(0,.14,t)*(1-ease(.2,.5,t)),up2=ease(GO-.03,GO+.13,t)*(1-ease(GO+.3,GO+.72,t)),up3=ease(GONE-.12,GONE+.03,t)*(1-ease(GONE+.12,GONE+.46,t)),H=Math.max(1.5*up1,2.7*up2,3.5*up3)*z;column.at(t,H,.22,0);
+    for(const f of foam){const w=mix(MR*.6,.62*column.W,open(H,z))*f.e;f.b.s=f.s*ease(.1,.7,H)+1e-4; // no water, no foam
+      f.b.p[0]=c.x+Math.cos(f.a+t)*w+Math.sin(4+t*5)*.07;f.b.p[1]=TOP+H-(.42*f.e**3*z-.1*Math.sin(t*9+f.w)*z)*ease(0,.8,H);f.b.p[2]=c.z+Math.sin(f.a+t)*w}
+    if(t>=GO&&!burst){burst=true;hop(i,1.2,.35);splash(170,9,20,4.6)}
+    if(t>=GONE-.1&&!back){back=true;hop(i,1.2,.4);splash(210,9,21,5)}
+    while(n<Math.min(t-GO,1.2)*70){n++;if(o.visible){const j=Math.floor(R()*Z.P.length/3)*3,A=o.geometry.attributes.position.array;if(A[j+1]>.4)drop.add({p:[c.x+A[j],TOP+A[j+1],c.z+A[j+2]],v:[R(-1.5,1.5),R(-2,2),R(-1.5,1.5)],s:R(.03,.07)*z,size:.04,along:.07,c:pick(WATER),life:1.2,hit:(b,on)=>splat(wet,b,on)})}else{R();R();R();R();R();R()}}
+    if(t>=BITE&&!popped){popped=true;const p=[c.x+dir*catchAt[0]*cy,TOP+catchAt[1],c.z-dir*catchAt[0]*sy];
+      for(let k=0;k<6;k++){const a=k/6*TAU+.4;gore.add({p:[p[0]+Math.cos(a)*.3*z,p[1]+Math.sin(a)*.3*z,p[2]+.1],v:[Math.cos(a)*R(6,9)*z,Math.sin(a)*R(5,8)*z+3,R(-2,5)*z],drag:1.1,g:.75,s:.74*z,spin:[R(-10,10),R(-10,10),R(-10,10)],c:col(BEACH[k]),life:R(.9,1.15),in:.001,out:.35,size:.1,bounce:.3})}
+      for(let k=0;k<34;k++){const a=R(TAU),e=R(4,12)*z;gore.add({p:[...p],v:[Math.cos(a)*e,Math.sin(a)*e+2,R(-5,5)*z],drag:2,g:.6,s:R(.08,.19)*z,spin:[R(-14,14),R(-14,14),R(-14,14)],c:col(BEACH[k%6]),life:R(.6,1.1),in:.001,out:.3,size:.05,bounce:.3})}}
+    // the shark: every corner is carried along the way, and squeezed to fit wherever it passes through the opening
+    const d=nose(t);o.visible=t>=GO&&d<L+LEN;if(!o.visible)return;
+    const wide_=ease(GO+.02,GO+.2,t),shut=ease(BITE-.045,BITE,t),chew=t>BITE?.3*Math.exp(-(t-BITE)*5)*Math.abs(Math.sin((t-BITE)*24)):0,grin=.16*ease(BITE+.2,BITE+.4,t),gape=mix(.12+.62*wide_,0,shut)+chew+grin*(1-ease(IN-.12,IN,t)),ca=Math.cos(-gape),sa=Math.sin(-gape),lift=gape*.32,cl=Math.cos(lift),sl=Math.sin(lift),wag=t*17;
+    const G_=o.geometry,A=G_.attributes.position.array,B=G_.attributes.normal.array;
+    for(let k=0;k<Z.F.length;k++){const j=k*3;let x=Z.P[j],y=Z.P[j+1],w=Z.P[j+2],nx=Z.N[j],ny=Z.N[j+1],nz=Z.N[j+2];
+      if(Z.F[k]){const a=x-HINGE[0],b=y-HINGE[1];x=HINGE[0]+a*ca-b*sa;y=HINGE[1]+a*sa+b*ca;const q=nx;nx=q*ca-ny*sa;ny=q*sa+ny*ca}
+      else if(x>HINGE[0]){const f=ease(.4,.9,x),cf=mix(1,cl,f),sf=mix(0,sl,f),a=x-HINGE[0],b=y-HINGE[1];x=HINGE[0]+a*cf-b*sf;y=HINGE[1]+a*sf+b*cf;const q=nx;nx=q*cf-ny*sf;ny=q*sf+ny*cf}
+      const bend=clamp((.2-x)/2.2);w+=.42*bend*bend*Math.sin(wag+x*1.6); // the tail beats side to side
+      const P_=on(d-(NOSE-x)*big),h=P_[1],fit=h<=0?.24:1,room=h<=0?MR*.8/(.95*big):mix(MR*.85/(.95*big),1,ease(0,1.5*z,h)),K=Math.min(1,room)*(h<-.45?0:1);
+      const a=y*big*K,X=P_[0]+P_[3]*a,Y=P_[1]-P_[2]*a,mx=nx*P_[2]+ny*P_[3],my=nx*P_[3]-ny*P_[2],W=w*big*K;
+      A[j]=dir*X*cy+W*sy;A[j+1]=Math.max(Y,-.45);A[j+2]=-dir*X*sy+W*cy;B[j]=dir*mx*cy+nz*sy;B[j+1]=my;B[j+2]=-dir*mx*sy+nz*cy}
+    G_.attributes.position.needsUpdate=G_.attributes.normal.needsUpdate=true;o.position.set(c.x,TOP,c.z)}}
+
 const LIST=[
  {id:'cannonball',name:'Cannonball',len:1.9,f:cannonball},{id:'game-day',name:'Game Day',len:2.4,f:gameDay,colors:true},{id:'watermelon',name:'Watermelon',len:2.3,f:watermelon},{id:'roman-candle',name:'Roman Candle',len:2.3,f:romanCandle},
- {id:'dice-storm',name:'Dice Storm',len:2.45,f:diceStorm},{id:'twister',name:'Twister',len:2.5,f:twister},{id:'flamingo',name:'Flamingo',len:2.5,f:flamingo},{id:'lights-out',name:'Lights Out',len:2.55,f:lightsOut}];
+ {id:'dice-storm',name:'Dice Storm',len:2.45,f:diceStorm},{id:'twister',name:'Twister',len:2.5,f:twister},{id:'flamingo',name:'Flamingo',len:2.5,f:flamingo},{id:'lights-out',name:'Lights Out',len:2.55,f:lightsOut},
+ {id:'shark',name:'Shark Attack',len:2.6,f:shark}];
 let now=null;
 const bags=()=>Object.values(kit).filter(k=>k&&k.step);
 function stop(){if(now&&now.up.end)now.up.end();now=null;for(const b of bags())b.clear();root.traverse(o=>{if(o!==root)o.visible=false});for(const k of Object.values(kit))if(k)k.own=false}

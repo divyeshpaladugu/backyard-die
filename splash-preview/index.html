@@ -23,16 +23,16 @@ h1{position:absolute;left:0;top:calc(14px + var(--st));margin:0;padding:6px 14px
 </style></head><body><main id="app">
 <button id="yard" aria-label="Play it again"></button><h1 id="name"></h1>
 <button id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 28 28"><path d="M4 10.500v7h4.500l6.500 5v-17l-6.500 5z"/><path class="on" d="M19 10.500c1.800 2 1.800 5 0 7M22 7c4 4 4 10 0 14"/><path class="off" d="M19.500 11l5 6M24.500 11l-5 6"/></svg></button>
-<section id="panel"><p><span>Plays when you sink the die</span></p><div id="row"></div></section>
+<section id="panel"><p><span id="say">Plays when you sink the die</span></p><div id="row"></div></section>
 <div id="wait">Loading the yard</div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.YARD='../cup-explosions/'</script><script src="yard.js"></script><script src="../cup-explosions/fx.js"></script><script src="preview.js"></script>
 <script>
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search);
-const NAMES={cannonball:'Cannonball','game-day':'Game Day','dice-storm':'Dice Storm',watermelon:'Watermelon','roman-candle':'Roman Candle',flamingo:'Flamingo',twister:'Twister','lights-out':'Lights Out'};
+const NAMES={shark:'Shark Attack',cannonball:'Cannonball','game-day':'Game Day','dice-storm':'Dice Storm',watermelon:'Watermelon','roman-candle':'Roman Candle',flamingo:'Flamingo',twister:'Twister','lights-out':'Lights Out'};
 const P=window.P=SplashPreview($('yard'),{hits:{url:'../sounds/hits.wav',at:1.54,len:.75,vol:.7},manual:q.has('manual')});
-let id=NAMES[q.get('id')]?q.get('id'):'cannonball';
-const paint=()=>{$('name').textContent=NAMES[id];document.querySelectorAll('#row button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))};
+let id=NAMES[q.get('id')]?q.get('id'):'shark';
+const paint=()=>{$('say').textContent=id==='shark'?'The Pool Party prize':'Plays when you sink the die';$('name').textContent=NAMES[id];document.querySelectorAll('#row button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))};
 $('row').innerHTML=Object.entries(NAMES).map(([k,n])=>`<button data-id="${k}"><img src="thumbs/${k}.jpg" alt=""><b>${n}</b></button>`).join('');paint();
 $('row').onclick=e=>{const b=e.target.closest('button');if(!b)return;id=b.dataset.id;paint();b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});P.play(id)};
 $('yard').onclick=()=>P.play(id);$('snd').onclick=()=>{P.sound=!P.sound;if(P.sound)P.wake();$('snd').setAttribute('aria-pressed',P.sound)};

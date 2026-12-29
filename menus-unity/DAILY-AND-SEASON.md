@@ -1,6 +1,6 @@
 # Daily rewards and season pass for Unity
 
-**Hold on this page's look, December 28, 2026, 8:45 PM New York.** The Season page's look below is out of date. Divyesh asked for it to be remade in 3D, and the new one (menus-v41, tap the flamingo) is waiting for a yes. Rewards, order, prices and the daily pop-up haven't changed.
+**Hold on the Season page's look, December 28, 2026, 10:15 PM New York.** Divyesh turned down the water slide version (menus-v39 to v44) as too much like the climb. Three new ones are waiting for a pick (menus-v46: #season1 pool, #season2 vending machine, #season3 board game), so don't build the Season page's look yet. Rewards, order, prices and the daily pop-up haven't changed.
 
 **Power-ups are stickers now (approved December 28, 2026).** Read `STICKERS.md` first. Where this file says card or copies, it means sticker or spares, and its power-up card pictures are out of date.
 

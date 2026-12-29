@@ -131,7 +131,7 @@ elif name=='beach':
     wd=noisy('#f3e2c0','#e2cba0',1,.7,(1,1,5));T=(-7.2,3.3)
     for a in(-1.4,1.4):
         for b in(-1.2,1.2):cyl(wd,(T[0]+a*1.1,T[1]+b*1.1,2),.15,4.2,0,(b*.06,-a*.05,0),v=12)
-    cube(wd,(*T,4),(4.1,3.6,.25),.05);cube(white,(T[0],T[1]+.3,5.6),(2.9,2.5,3),.06);cube(mat('#35c0b0',.4),(T[0],T[1]-.98,5.9),(1.7,.1,1.3),.03);ext([(-2.2,0),(2.2,0),(0,1.3)],3.7,red,.05,l=(T[0],T[1]+.1,7.1))
+    cube(wd,(*T,4),(4.1,3.6,.25),.05);cube(white,(T[0],T[1]+.3,5.6),(2.9,2.5,3),.06);cube(mat('#35c0b0',.4),(T[0],T[1]-.98,5.9),(1.7,.1,1.3),.03);ext([(-2.05,0),(2.05,0),(0,1.3)],2.9,red,.05,l=(T[0],T[1]+.1,7.1))
     for i in range(3):plank(red,T[0],T[1]-1.7,4.5+i*.0+.75*i/2,4,.12,.12)
     tag('lookout')
     for i in range(7):plank(wd,T[0]-1.0,T[1]-1.95-i*.32,3.62-i*.56,1.1,.12,.35)
@@ -211,15 +211,8 @@ elif name=='frat-house':
 elif name=='tailgate':
     cyl(white,(*TP,8.6),.15,2.4,0,v=20);ball(yel,(*TP,9.95),.36);tag('tent');KN=wind(*TP,8.45,.27,5,0,.11)
 elif name=='beach':
-    # the lifeguards' flag mast: clear sky above it, so the cord never has to cross the palm
-    M=(1.6,2.2);cyl(white,(*M,4.6),.17,9.2,0,v=20);ball(yel,(*M,9.4),.36)
-    v=[];f=[]
-    for i in range(13):
-        u=i/12;a=.32*math.sin(u*5.2)*u;[v.append((M[0]+.16+u*2.5,M[1]+a,5.2+k*.75-.12*u)) for k in(0,1,2)]
-        if i:j=i*3;f+=[(j-3,j,j+1,j-2),(j-2,j+1,j+2,j-1)]
-    fl=[(q) for q in f]
-    o=mesh(v,fl[0::2],yel,0,True);o.modifiers.new('s','SOLIDIFY').thickness=.05;o=mesh(v,fl[1::2],red,0,True);o.modifiers.new('s','SOLIDIFY').thickness=.05
-    tag('mast');KN=wind(*M,7.75,.29,5,0,.11)
+    # the corner post of the lookout's deck: no flag, clear of the roof
+    M=(-5.27,1.54);cyl(wd,(*M,7.05),.17,5.9,.03,v=20);cyl(white,(*M,10.05),.26,.16,.04,v=20);tag('lookout');KN=wind(*M,8.65,.29,5,0,.11)
 else:KN=(0,0,0)
 tag('cord')
 if __import__('os').environ.get('CHECK'):

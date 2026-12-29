@@ -1,12 +1,15 @@
 # The climb, for Unity (menus-v27)
 
-## Build this (December 28, 2026, menus-v52)
+## Build this (December 29, 2026, menus-v53)
+
+**Changed since v52, Beach only:** the flag and its pole are gone (Divyesh: no country flags in the game, and no flag on the beach). Swap `pictures/climb/beach.png` (908 x 658, was 908 x 665) and move the cord's tie to x 119, height 352. It is wound round the corner post of the lifeguard's lookout now. Picture: `screens/v53/climb-beach.png`. Everything else is as in v52. No other place, banner or page shows a flag.
+
 
 **Approved by Divyesh, 10:35 PM New York:** "Yeah, I like this design. Just clean it up and put it into the actual game. Make sure like the lights make sense ... there's not too many lights." They also asked if the reward cards should be redone. Claude said yes and took the boxes away. Divyesh, 10:56 PM, after seeing it: "I like the climb a lot better. I think we can add this in." They also asked for the lights in 3D to match the places; that is what v51 adds, and Divyesh hasn't answered on it yet. This section wins over anything below it.
 
-- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v52/index.html , tap Frat House on Play.
+- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v53/index.html , tap Frat House on Play.
 - Pictures: `screens/v52/` (newest), `screens/v51/climb-3d-lights.png` for the lights up close.
-- Exact code: `TIE` and `climb` in `menus-v52/app.js` (`lay` draws the cord); ".zrw" at the end of `style.css`.
+- Exact code: `TIE` and `climb` in `menus-v53/app.js` (`lay` draws the cord); ".zrw" at the end of `style.css`.
 
 ### Rows
 
@@ -28,7 +31,7 @@ Divyesh found things passing through each other on the phone. Every model was me
 | Backyard | a tall fence post | 236 | 317 |
 | Frat House | the chimney | 226 | 422 |
 | Tailgate | the pole on the tent | 213 | 366 |
-| Beach | the lifeguards' flag mast (not the palm any more) | 217 | 331 |
+| Beach | the corner post of the lifeguard's lookout (no flag, not the palm) | 119 | 352 |
 
 - It ends behind the next place at x 195, height 150.
 - In between it passes the middle of each reward row at x 232 when the reward is on the left, 158 when it's on the right, and x 195 behind your own row. Ease in and out between those points.

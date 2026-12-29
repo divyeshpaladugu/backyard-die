@@ -1,10 +1,76 @@
 # House screens for Unity
 
-**Hold on this page's look, December 28, 2026, 8:45 PM New York.** The House home page below is out of date. It is becoming a house you scroll up with five people a floor (menus-v41, #house1), waiting for Divyesh's yes. Chat, asking, giving and War haven't changed.
+## Newest, build this (December 28, 2026, menus-v43)
+
+Divyesh, 9:34 PM New York: "I like this idea a lot ... maybe just go ahead and build it, and then maybe I'll figure it out after it's built, like in the app." So build it, and **keep every number below in one place, because it will be tuned in the app**. This replaces "The page" and "In a House" below. No House yet, before 300 trophies, asking, giving, the person page and War still stand.
+
+- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v43/index.html#house1 (the 1, 10, 30 switch is only for the mock-up)
+- Pictures: `screens/v43/house-*.png`. The three `-whole` ones show the entire House with 1, 10 and 30 people.
+- Exact code: `frat`, `person`, `FLOORS`, `SEAT`, `PORCH`, `TABLE`, `hzPage` in `menus-v43/app.js`; `POSES` and `still` in `guys.js`.
+
+### The house
+
+One page you scroll, 390 wide, scaled down on narrower phones. It opens at the bottom, on the porch. From the bottom: the yard and porch, then one floor for every five more people, then the roof.
+
+| Piece | Tall | Picture in `pictures/house/` |
+|---|---:|---|
+| Yard and porch | 424 | `yard.png` |
+| Living room, kitchen, game room, movie room, in that order | 236 each | `living.png`, `kitchen.png`, `game.png`, `movie.png`, and a `-dark` one of each |
+| Rooftop, only at 26 people or more | 268 | `top.png`, always lit |
+| Roof, on every House without the rooftop | 176 | `roof.png` |
+
+- Pictures are 480 wide with the middle on the page's middle, so 45 hangs off each side.
+- **Floors, counting the porch as one:** people divided by 5, rounded up, never fewer than 2. So 1 to 10 people is the porch and living room, 30 is all six.
+- The roof has an ink sign with what opens next: "Kitchen opens **at 11 people**". Growing by floor is Claude's idea; Divyesh has seen it and didn't object.
+- A room uses its dark picture when nobody in it is awake.
+- Sky #2C3F9C with 26 small white stars at the top.
+
+### Who goes where
+
+1. **In a match now:** up to four stand at the die table in the yard. More than four count as online.
+2. **Online:** fill five spots a floor, from the porch up. The person who gave the most spares this week sits first, in the porch's left chair, with a yellow name tag, "Gave 41 this week". If they aren't online, that chair is filled second. You are always one of the first two.
+3. **Offline:** fill the empty spots from the top floor down, so the bottom is who's here and the top is asleep.
+4. Fewer than five people: rooms stay lit and four yellow Invite squares show where people would be.
+
+Spots, as x from the middle and y up from the bottom of that piece, where the feet are, in filling order:
+
+| Where | Spots |
+|---|---|
+| Any room | 0, 38 · -143, 14 · 143, 14 · -71, 38 · 71, 38 |
+| Porch | -140, 190 · 0, 132 · 140, 190 · -60, 132 · 60, 132 |
+| Die table | -124, 40 · 124, 40 · -162, 62 · 162, 62 |
+
+### The people
+
+- Each one is **the housemate's left guy as he is dressed now**, 25 points to a foot, seen from 12 degrees above.
+- Online: sitting on their phone or just sitting. In a match: standing at the table, one about to toss. Offline: sitting asleep with a pink sleep mask in place of their glasses, one of three ways (slumped back, head down, leaning), always the same way for the same person, with two small Zs floating.
+- Everybody asleep is sitting up. Nobody lies down. (Divyesh)
+- **Draw each person once and keep the picture**, by character, outfit, hat, glasses and pose. A full House is 30 pictures, never 30 live models. Each picture breathes by stretching 1.4% taller and back over 3.2 seconds, not in step. Draw them one a frame so the page opens right away.
+- Name tag at the feet: white, pale blue #C9D4F3 when asleep, yellow for the top giver. You are "You".
+- Tapping anyone opens the person page.
+
+### On top of it, always in place
+
+| Part | 390 x 844 |
+|---|---|
+| House name, red, with "10 / 30" on white. Opens the people list | 12, 66, 46 tall |
+| Invite, yellow | right edge 12 in, 66, 46 tall |
+| Ink panel at the bottom, right above the tabs | full width, 128 tall |
+| House War button inside it | 10 in from the sides, 50 tall |
+| Ask | 58 x 52 |
+| Newest chat message with a face, opens the chat | the rest of the row, 52 tall |
+
+- On short phones: War button 44, Ask and chat 47.
+- **Chat** opens over the page as a tall sheet with a close button. A red number on the row counts asks waiting for you. The first version still has quick lines only, so its bottom row is Ask and Say something, not the typing box in the picture.
+- **People list:** face, name, role, trophies, state, and how many spares they gave this week.
+- The server also has to share, per housemate, **spares given this week**, starting over on Monday.
+- Divyesh asked if the chat and the rest are in a good spot. Claude said yes. It may change after Divyesh tries it.
+
+Checked in a browser at both sizes with 1, 10 and 30 people. Not on a real phone, and not for speed.
 
 **Power-ups are stickers now (approved December 28, 2026).** Read `STICKERS.md` first. Where this file says card or copies, it means sticker or spares, and its power-up card pictures are out of date.
 
-**Not approved.** Divyesh asked for House in the bottom bar, has seen this version and hasn't answered on it. The coordinator chose to build it now, on December 28, 2026, because it's easy to change. Divyesh did agree to the rules (Houses, 30 people, 300 trophies, House War, donations). The layout is Claude's.
+**The parts below are older.** Divyesh asked for House in the bottom bar and hadn't answered on this older layout. The coordinator chose to build it now, on December 28, 2026, because it's easy to change. Divyesh did agree to the rules (Houses, 30 people, 300 trophies, House War, donations). The layout is Claude's.
 
 - Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v25/index.html . The yellow Options button switches between no House, in a House and before Frat House, the war's days, and "Quick lines only". It is only for the mock-up, so leave it out.
 - Exact code: "Friends, House and War" in `menus-v25/app.js` and `menus-v25/style.css`, branch `claude/project-thread-q1j6gd`.
@@ -17,7 +83,7 @@
 - **Chat with quick lines only.** No typing box, no rules page, no "hold to report". See `screens/tabs/house.jpg` and `house-lines-open.jpg`.
 - Typed chat comes later (`house-chat-typing.jpg`, `house-rules.jpg`). Divyesh has decided on it, but it needs the word filter, reports and someone reading them first. Keep the bottom row the same height so the box can drop in.
 
-## The page
+## The page (older, replaced by the top of this file)
 
 House is the last tab at the bottom right. See `TABS.md` for the bar. It's a page, so there is no Close button. Friends is separate, behind the button at the top right.
 
@@ -59,7 +125,7 @@ The House tab shows a small lock and still opens: a photo of Frat House, greyed,
 
 **Starting one** (`house-start.jpg`): live banner at the top, name (3 to 16 letters), a banner from the ones you own, then Anyone / Ask first / Invite only. "Start it 1,000" is grey until the name is long enough. Too few Coins opens the usual "Not enough Coins" sheet. Names need the same word filter as player names.
 
-## In a House (`screens/tabs/house.jpg`)
+## In a House (`screens/tabs/house.jpg`; only the chat, asking, giving and people parts still stand)
 
 Places are in the table above. "10 / 30 people" is a small white tag on the banner's bottom right corner. In the bottom row, Ask is 58 x 50 and Say something is 282 x 50.
 

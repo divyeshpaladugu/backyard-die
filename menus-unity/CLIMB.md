@@ -1,5 +1,18 @@
 # The climb, for Unity (menus-v27)
 
+## New lights (December 28, 2026, menus-v44)
+
+Divyesh, 9:34 PM New York: the climb "looks right now ... really good", the places stay as they are, "but I think those lights that are strung in between need to be better." This replaces "String of lights" and the row heights below. Divyesh has the new lights and hasn't answered yet.
+
+- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v44/index.html , tap Frat House on Play. Pictures: `screens/v44/climb-*.png`. Code: `string`, `hang`, `T` in `climb`.
+- **One string of party lights for each reward**, from past one side of the screen to past the other, sagging in the middle. Strings lean left, then right, in turn. Each one starts 50 lower than its middle and ends 50 higher, with a 24 sag (12 behind your own row).
+- **Cord:** ink #1B2236, 3.6 wide, with a thin #5B6688 light line along the top.
+- **Bulbs:** `pictures/climb/bulb-on.png` and `bulb-off.png`, drawn 84 x 84 with the socket's top on the cord, always hanging straight down, one every 33. Leave out the ones behind a reward or a number. Lit ones slowly dim to 86% and back over 4 seconds, not in step.
+- **Lit** for every reward you have reached with your best trophies, and your own row. When a new one is reached, light its bulbs one after another. (Claude's idea.)
+- **Rewards and numbers hang from the cord** with a small wooden clothespin (9 x 19, #E9C98F), 9 below the cord at that spot.
+- Row heights: small rewards 124, emotes 212, your own row 106. The topmost reward under a place hangs 16 lower, so it clears that place's own reward.
+- No strings behind the places.
+
 **Asked for by Divyesh, December 28, 2026, 12:31 PM New York:** tapping your current place opens one page you scroll, Backyard at the bottom, with rewards at trophy milestones and something at every new place. The look and the rewards are Claude's. Divyesh has it and hasn't answered yet, so **keep every reward in one data file**.
 
 - Tap through it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v27/index.html , then tap Frat House on Play.

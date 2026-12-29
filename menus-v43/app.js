@@ -19,7 +19,9 @@ const FRESH = () => ({ opt: { win: 4, wb: 2, stk: 3, pst: 1, take: 2, boards: 'b
   own: {}, team: [{ guy: 'mullet', outfit: 'classic', hat: '', shades: '' }, { guy: 'bearded', outfit: 'luau', hat: '', shades: '' }], set: { Music: 1, 'Sound effects': 1, Vibration: 1, 'Left-handed': 0 } });
 let me = FRESH(); try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.team) me = { ...me, ...s, opt: { ...me.opt, ...s.opt } }; } catch (e) {}
 if (!MODES[me.mode]) me.mode = 'Ranked';
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} };
+// the two cups on the Play table are always the ones you have on
+const cups_ = () => { const P = document.querySelector('#p-play'); if (P && P.dataset.at) P.style.setProperty('--cu', `url(${new URL(`img/bg/cup-${me.cup || 'red'}-${P.dataset.at}.webp`, location.href)})`); };
+const save = () => { cups_(); try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} };
 const them = { name: 'Tuck', ban: 'chair', tro: 301, lvl: 7, toss: 'pots', def: 'hands', team: [{ guy: 'backwards-hat', outfit: 'tiedye', hat: '', shades: '' }, { guy: 'blond', outfit: 'rugby', hat: 'cowboy', shades: '' }] };
 // the pages, left to right. 'five' gives Cards and House a tab of their own
 const NAVS = { five: ['shop', 'cards', 'play', 'locker', 'house'], three: ['shop', 'play', 'locker'] }, NAV = () => NAVS[me.opt.nav] || NAVS.five, five = () => NAV().length > 3, idx = n => NAV().indexOf(n), on = n => NAV()[page] === n;
@@ -79,7 +81,7 @@ function play() { const a = mine_at(), nx = ARENAS[ARENAS.indexOf(a) + 1], { tak
   const tb = take === 4 ? '<i class="tb"></i>' : '', held = (k, l) => me.mode === 'Plain' ? '<i></i>' : `<div class="hold">${stk(k, { nolv: 1, a: `data-go="cards" aria-label="${l} sticker, tap to change"` })}${tb}</div>`;
   const mode = `<button class="mode" data-do="modes" aria-label="Kind of match, ${sub}. Tap to change"><span>${take === 5 ? sub.replace(' ', '<br>') : sub}<svg viewBox="0 0 12 8"><path d="M1 1h10L6 7z"/></svg></span>${me.mode === 'Ranked' && HS() === 'in' && W_() === 'on' && !me.made && me.war.length < 3 ? `<small>House War: ${3 - me.war.length} left today</small>` : ''}</button>`, gear = `<button class="gear" data-do="settings" aria-label="Settings">${GEAR}</button>`, opt = `<button class="ssb ${jig('s', scount())}" data-j="s" data-ss="open" aria-label="Season${scount() ? `, ${scount()} to collect` : ''}">${raw('flamingo')}<b>Season</b>${dot(scount())}</button>`, mock = '<button id="opt" data-do="options"><span>Options</span></button>';
   const go_ = `<button class="pb" data-do="find" aria-label="Play ${sub}"><span><b>Play</b></span></button>`, row = `<div class="row3 up">${opt}${mode}${invS()}</div>`;
-  P.className = `page v-a kup t${take} ${boards}`; P.style.setProperty('--cu', `url(${new URL(`img/bg/cup-${me.cup || 'red'}-${at_}.webp`, location.href)})`);
+  P.className = `page v-a kup t${take} ${boards}`; cups_();
   P.innerHTML = `<div class="bod"><div class="frame"><div class="stage" id="s-play" role="button" tabindex="0" aria-label="Your two guys. Tap one to dress him"></div>${take === 5 ? '' : `<span class="gt">${gear}${dayB()}</span>`}<button class="ft" data-do="arenas" aria-label="${a.n}. See every place you can reach"><h1>${a.n}</h1>${dot(cdue().length)}${bar}</button>${onPlay()}</div>${take === 5 ? `<div class="pair2">${go_}${mode}</div>` : take === 3 ? go_ + row : row + go_}</div>${mock}`;
   $('#pp').className = 'plate paint' + (boards === 'red' ? ' r' : '');
   $('#pp').innerHTML = `<div class="ph r1"><img src="${a.img}" alt="" style="object-position:${a.x}% 50%"></div>`;

@@ -1,6 +1,6 @@
 # Daily rewards and season pass for Unity
 
-**Hold on the Season page's look, December 28, 2026, 10:15 PM New York.** Divyesh turned down the water slide version (menus-v39 to v44) as too much like the climb. Three new ones are waiting for a pick (menus-v46: #season1 pool, #season2 vending machine, #season3 board game), so don't build the Season page's look yet. Rewards, order, prices and the daily pop-up haven't changed.
+**The Season page has a new look: build `SEASON-POOL.md` (picked by Divyesh, December 28, 2026, 10:17 PM New York).** It replaces "Season: climbing out of a pool" below. Rewards, order, prices, the buying page and the daily pop-up haven't changed.
 
 **Power-ups are stickers now (approved December 28, 2026).** Read `STICKERS.md` first. Where this file says card or copies, it means sticker or spares, and its power-up card pictures are out of date.
 

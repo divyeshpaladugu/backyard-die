@@ -1,0 +1,1 @@
+cd /tmp/m/r2; sed 's#out/rm/#out/rh/#' rooms3d.py > rooms3d_h.py; printf '%s\n' yard room porch living den bunks roof windows eave | OMP_NUM_THREADS=1 xargs -P 3 -I{} sh -c '/tmp/m/v/bin/python rooms3d_h.py {} 62 28 > /tmp/rh-{}.log 2>&1'; echo done > out/rh/done

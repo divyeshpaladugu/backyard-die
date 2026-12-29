@@ -38,7 +38,8 @@ Clothes, explosions and dice are three to a row: 117 wide, picture, name (18), t
 
 | Diamond Dice | Items |
 |---|---|
-| 100 | Sprinkler, Lawnmower, Game Day, Dice Storm |
+| 100 | Game Day, Dice Storm |
+| 200 | Sprinkler, Lawnmower (raised December 29) |
 | 300 | Watermelon, Roman Candle, Flamingo |
 | 500 | Twister, Lights Out |
 

@@ -1,12 +1,12 @@
 # The climb, for Unity (menus-v27)
 
-## Build this (December 28, 2026, menus-v50)
+## Build this (December 28, 2026, menus-v51)
 
-**Approved by Divyesh, 10:35 PM New York:** "Yeah, I like this design. Just clean it up and put it into the actual game. Make sure like the lights make sense ... there's not too many lights." They also asked if the reward cards should be redone. Claude said yes and took the boxes away; Divyesh hasn't seen that part yet. This section wins over anything below it.
+**Approved by Divyesh, 10:35 PM New York:** "Yeah, I like this design. Just clean it up and put it into the actual game. Make sure like the lights make sense ... there's not too many lights." They also asked if the reward cards should be redone. Claude said yes and took the boxes away. Divyesh, 10:56 PM, after seeing it: "I like the climb a lot better. I think we can add this in." They also asked for the lights in 3D to match the places; that is what v51 adds, and Divyesh hasn't answered on it yet. This section wins over anything below it.
 
-- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v50/index.html , tap Frat House on Play.
-- Pictures: `screens/v49/climb-*.png`. `climb-whole-420.png` is the entire page. They were taken before the real emotes went in, so the two emote pictures there are old.
-- Exact code: `TIE` and `climb` in `menus-v50/app.js`; ".zrw" at the end of `style.css`.
+- See it: https://raw.githack.com/divyeshpaladugu/backyard-die/claude/project-thread-q1j6gd/menus-v51/index.html , tap Frat House on Play.
+- Pictures: `screens/v51/`. `climb-3d-lights.png` is a before and after with close-ups.
+- Exact code: `TIE` and `climb` in `menus-v51/app.js` (`lay` draws the cord); ".zrw" at the end of `style.css`.
 
 ### Rows
 
@@ -14,27 +14,30 @@ From the bottom, after 40 empty: Backyard 380 tall, Frat House 440, Tailgate 440
 
 ### The string
 
-- **One string from each place up to the next**, five places, four strings. It is tied to something real on the lower place and goes in behind the upper one, so it never shows through a place.
+- **One string from each place up to the next**, five places, four strings. It is wound round a real thing on the lower place (now modeled into the place pictures, so **swap in the new `backyard.png`, `frat-house.png`, `tailgate.png` and `beach.png`**) and goes in behind the upper one.
 
-| From | Tied to | x | Height in its row |
+| From | Tied to | x of the knot | Height in its row |
 |---|---|---:|---:|
-| Backyard | the fence | 195 | 302 |
-| Frat House | the roof's peak | 225 | 436 |
-| Tailgate | the tent's peak | 213 | 338 |
-| Beach | the palm tree | 325 | 338 |
+| Backyard | a tall fence post | 235 | 306 |
+| Frat House | the chimney | 225 | 413 |
+| Tailgate | the pole on the tent | 212 | 351 |
+| Beach | the palm's trunk | 304 | 295 |
 
 - It ends behind the next place at x 195, height 150.
 - In between it passes the middle of each reward row at x 232 when the reward is on the left, 158 when it's on the right, and x 195 behind your own row. Ease in and out between those points.
-- Ink #1B2236, 3.6 wide, with a thin #5B6688 light line on its left.
+- **The cord is a picture of 3D twisted cord**, `pictures/climb/bulbs/cord.png`: one full twist, repeats top to bottom. In Unity, a line 7.2 wide with this texture tiled every 21.4 along its length.
+- **Order:** cord, bulbs, then the places. Then draw the first 62 of each string again on top of its lower place, so it leaves the knot in front of the chimney, pole or palm leaves.
 
 ### The bulbs
 
-- **About 35 on the whole page**, down from about 120. `pictures/climb/bulb-on.png` and `bulb-off.png`, 84 x 84 with the glow, the socket's top on the string.
-- **Two for each small reward:** one at the row's middle, leaning 46 degrees from straight down toward the reward, and one at the row's top edge, leaning 24 degrees to the side the string moves toward on its way up.
-- **Emote rows:** one 40 below the middle (40 degrees) and one 40 above (34 degrees), then the one at the top edge.
-- One at the top edge of each place, if that's at least 22 above where the string is tied.
-- None at the top edge of a row right under your own row, and none on your own row.
-- **If a bulb would lie on the string, flip it** to the other side at 24 degrees. The test: 30 further down, the string has moved more than 9 toward the bulb.
+- **About 35 on the whole page.** Ten angles, each lit and off: `pictures/climb/bulbs/bulb-on-0.png` to `bulb-off-9.png`. 0 to 4 hang to the left, 5 to 9 to the right, leaning 12, 20, 26, 33 and 40 degrees.
+- They were rendered with the same camera angle and sun as the places. **Never rotate or mirror them in the game**, or the light comes from the wrong side; pick another angle instead.
+- Shown 121 x 121, glow included. **The black joint sits on the string:** it is 60.5 from the left and 32.3 from the top.
+- **Small rewards, two each:** one 10 below the row's middle on the reward's side, one 12 below the row's top edge on the side the string moves toward on its way up.
+- **Emote rows:** 44 below the middle, 26 above it (both on the emote's side), and 12 below the top edge.
+- One at the top edge of each place. None within 66 above a knot, none under or on your own row.
+- **Which angle:** beside a small reward, or 26 above an emote's middle, alternate 33 and 40. 44 below an emote's middle, alternate 26 and 33. Everywhere else go round 12, 26, 20.
+- **If a bulb would lie on the string, use the other side.** The test: 30 further down, the string has moved more than 9 toward the bulb.
 - **On** up to your most trophies ever and up to your own row, **off** above. Lit ones slowly dim to 86% and back over 4 seconds, not in step, and stay still with less motion on.
 - When a new reward is reached, light its bulbs one after another going up. (Claude's idea, not in the mock-up.)
 

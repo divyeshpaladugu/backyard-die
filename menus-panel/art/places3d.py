@@ -174,6 +174,26 @@ else:
     for x,y in((-8.3,-5.6),(8.2,-5.8),(8.3,.2)):cyl(mat('#e07a4a',.6),(x,y,.7),.5,1.2,.05,r2=.66);blob(blades,(x,y,1.9),.85,12)
     for x,y in((-8.9,-6.9),(8.9,-6.9)):cyl(dark,(x,y,3.4),.1,6.8,0,v=12)
     lights((-8.9,-6.9,6.6),(-5.6,2.6,9),1,7);lights((8.9,-6.9,6.6),(5.6,2.4,7.2),1.1,6);lights((-8.9,-6.9,6.6),(8.9,-6.9,6.6),1.9,11);lights((-3.6,4.2,8.6),(3.2,3,7.1),1,5)
+TX={'backyard':float(__import__('os').environ.get('TX',1.2)),'frat-house':1.2}.get(name,0)
+# where the climb's string is tied on: a real thing to tie it to, with the cord wound round it
+def cord(pts,r=.15):
+    m=mat('#20232e',.42,coat=.35);cu=bpy.data.curves.new('t','CURVE');cu.dimensions='3D';cu.bevel_depth=r;cu.bevel_resolution=4;sp=cu.splines.new('POLY');sp.points.add(len(pts)-1)
+    for p,q in zip(sp.points,pts):p.co=(*q,1)
+    o=bpy.data.objects.new('t',cu);s.collection.objects.link(o);cu.materials.append(m)
+def wind(x,y,z,r,turns=3,sq=0):
+    # turns round a post (sq: a square one), then a knot in front. Returns the knot
+    P=[];n=turns*28
+    for i in range(n+1):
+        a=i/28*math.tau-math.pi/2;c,q=math.cos(a),math.sin(a);k=r/max(abs(c),abs(q)) if sq else r;k=min(k,r*1.3);P.append((x+k*c,y+k*q,z+i/28*.27))
+    cord(P);ball(mat('#20232e',.42,coat=.35),(x,y-r-.1,z+turns*.27),.27,(1.1,.9,1));tail=(x,y-r-.12,z+turns*.27);cord([tail,(x-.25,y-r-.2,tail[2]-.45),(x-.2,y-r-.2,tail[2]-.95)],.11);return tail
+if name=='backyard':
+    w_=noisy('#d3a870','#bf9058',1,.8,(4,4,.5));cube(w_,(TX,6.95,3.6),(.75,.75,7.2),.06);cube(white,(TX,6.95,7.3),(1.05,1.05,.25),.05);KN=wind(TX,6.95,5.7,.53,3,1);cube(w_,(9.2,7,3.5),(.6,.6,7),.05)
+elif name=='frat-house':
+    b_=noisy('#b5452f','#93372a',2.5);cube(b_,(TX,4.6,14.2),(1.7,1.5,3),.05);cube(white,(TX,4.6,15.75),(2.1,1.9,.35),.06);KN=wind(TX,4.6,14.3,.98,3,1)
+elif name=='tailgate':
+    cyl(white,(.4,5,8.6),.15,2.4,0,v=20);ball(yel,(.4,5,9.95),.36);KN=wind(.4,5,8.35,.28,3)
+elif name=='beach':KN=wind(px+.42,py,5.9,.5,4)
+else:KN=(0,0,0)
 L=[o for o in s.collection.objects if o.type=='LIGHT']
 def sun(e,c,rot,ang=.05):
     l=bpy.data.lights.new('s','SUN');l.energy=e;l.color=c;l.angle=ang;o=bpy.data.objects.new('s',l);s.collection.objects.link(o);o.rotation_euler=rot
@@ -189,4 +209,5 @@ if __import__('os').environ.get('BAN'):
     s.render.resolution_x=W;s.render.resolution_y=W*151//550;s.render.film_transparent=False;c.data.type='PERSP';c.data.lens=42;c.location=(-7,-25,8.5);c.rotation_euler=(Vector((-7.9,0,10.6))-c.location).to_track_quat('-Z','Y').to_euler();s.render.filepath='/tmp/m/r2/pl/ban.png';bg.inputs[0].default_value=(.2,.45,.95,1);bpy.ops.render.render(write_still=True);sys.exit()
 s.render.filepath=f'/tmp/m/r2/pl/{name}.png';bpy.ops.render.render(write_still=True)
 from PIL import Image
-im=Image.open(s.render.filepath);im.crop(im.getchannel('A').point(lambda v:255*(v>20)).getbbox()).save(s.render.filepath)
+from bpy_extras.object_utils import world_to_camera_view as wc
+bpy.context.view_layer.update();k=wc(s,c,Vector(KN));im=Image.open(s.render.filepath);B=im.getchannel('A').point(lambda v:255*(v>20)).getbbox();im.crop(B).save(s.render.filepath);print('KNOT',name,round(k.x*W-B[0],1),round((1-k.y)*W-B[1],1),'of',B[2]-B[0],B[3]-B[1])

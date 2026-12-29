@@ -20,6 +20,7 @@ for q in me.polygons:q.use_smooth=True
 o=bpy.data.objects.new('c',me);s.collection.objects.link(o)
 m=mat('#ffffff',.75);N=m.node_tree;P=next(x for x in N.nodes if x.type=='BSDF_PRINCIPLED');T=N.nodes.new('ShaderNodeTexImage');T.image=bpy.data.images.load(A);T.extension='EXTEND';N.links.new(T.outputs[0],P.inputs['Base Color']);me.materials.append(m)
 sd=o.modifiers.new('s','SOLIDIFY');sd.thickness=.07
+POLE=__import__('os').environ.get('POLE')
 # hem, rings and rope
 wh=mat('#fffaf0',.7);brass=mat('#e0a63a',.25,1);rope=mat('#d8b98a',.8)
 def tube(pts,r,m):
@@ -30,4 +31,7 @@ top=[(( i/60-.5)*W,.16*math.sin(i/60*15),H/2-sag(i/60)) for i in range(61)]
 tube(top,.11,wh)
 rp=[(x,y-.02,z+.30) for x,y,z in top];tube([(-W/2-.75,0,H/2+.62)]+rp+[(W/2+.75,0,H/2+.62)],.11,rope)
 for i in range(0,61,10):x,y,z=top[i];tor(brass,(x+(.1 if i==0 else -.1 if i==60 else 0),y,z+.14),.2,.045,(math.pi/2,0,.5))
+if POLE:
+    s.render.resolution_y=500;c.location.z-=1.15
+    for a in(-1,1):cyl(wh,(a*(W/2+.6),0,-1.1),.17,7.6,.05,v=20);ball(mat('#ffbe1c',.25,.5),(a*(W/2+.6),0,2.85),.34)
 s.render.filepath=OUT;bpy.ops.render.render(write_still=True)

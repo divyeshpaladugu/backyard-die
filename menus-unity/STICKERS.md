@@ -91,7 +91,7 @@ Pictures: `screens/v25/sticker-drag-same-kind.jpg`, `sticker-drag-other-kind.jpg
    - Anywhere else on the cooler: one of the same kind, the closest. So with one defense sticker on, a new defense sticker replaces it.
    - Dropping it on a sticker of the other kind changes which kind gets two.
    - Never one that would leave three of a kind. With one toss left on, that toss can't be pushed off by a defense sticker, and the closest defense one goes instead.
-4. **Show it before they let go**: the one coming off slides down 54 and tilts 15 degrees, half off the cooler. A white strip over the two buttons says "Big pots comes off", or "Zigzag comes off: 1 toss, 2 defense" when the kinds change, or "Drop it on the cooler" when it's nowhere near.
+4. **Show it before they let go**: the one coming off slides down 54 and tilts 15 degrees, half off the cooler. A white strip over the two buttons says "Pots come off", or "Zigzag comes off: 1 toss, 2 defense" when the kinds change, or "Drop it on the cooler" when it's nowhere near.
 5. **Let go**: the new one slaps on (0.26 seconds) and the old one flies back to its place on the sheet (0.38). Off the cooler, it flies back and nothing changes.
 
 Until their first drag, the sheet starts with "Hold a sticker, then drag it onto the cooler." With less motion turned on, skip the flying.
@@ -108,11 +108,11 @@ The two buttons and the tap way below both stay.
 - Yellow Upgrade button with its Coins price, gray with "14 more spares to level 5" when short.
 - Already bringing it: gray "On your cooler".
 - Every set has three different stickers and at least one of each kind. The server should check that too.
-- A new player starts with Fireball, Big pots, Slow-mo and Foam hands, which allows both. Start them on Fireball, Big pots and Slow-mo. (Claude's pick.)
+- A new player starts with Fireball, Pots, Slow-mo and Foam hands, which allows both. Start them on Fireball, Pots and Slow-mo. (Claude's pick.)
 
-## Play page (`play-two-toss.jpg`, `play-two-defense.jpg`)
+## Play page
 
-Toss top left, defense top right, sticker only, each 55 x 62. Left side at 26, right side at 309. The first is at 80 from the top, the second at 144. The side with one keeps the top spot. Tapping one opens the Stickers page. Hidden for No power-ups.
+No stickers here (Divyesh, December 28, 2026, 8:41 PM New York: "Let's go with the no stickers."). Take the two columns out. Players reach their stickers from the Stickers tab. See `PLAY-PAGE.md`.
 
 ## Versus screen (`versus-two-toss.jpg`, `versus-two-defense.jpg`)
 
@@ -132,7 +132,7 @@ Toss top left, defense top right, sticker only, each 55 x 62. Left side at 26, r
 The lowest ends 150 above the bottom, plus the safe area, and 8 from the right. One sticker always sits in the lower spot. The cost is on a small white die, 23 wide, at its top left.
 
 - **Can use now** (enough charge, none used this toss): yellow glow and a slow pulse. No pulse when the phone asks for less motion.
-- **Can't use now**: slightly gray, 88% solid. Tapping it says why: "Big pots costs 5. You have 4", or "One sticker a toss".
+- **Can't use now**: slightly gray, 88% solid. Tapping it says why: "Pots cost 5. You have 4", or "One sticker a toss".
 - **Charge**: six dots under the score, each 10 wide and 4 apart, centered, 49 from the top. Yellow when filled, dark when not. Shown on both sides' turns, because it is one bar for toss and defense.
 
 ## Checked

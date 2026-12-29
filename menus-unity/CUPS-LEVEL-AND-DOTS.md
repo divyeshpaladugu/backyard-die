@@ -35,10 +35,10 @@ Every Coins, Diamond Dice and spares reward shows its number, on every page. On 
 - Same model, size and bounces. **Only the outside changes**; the rim and inside stay white. Never use a cup brand's name.
 - `pictures/cups/cup-NAME.png` is 1012 x 184 and replaces exactly that part of `props.png`: left 1030, top 1282, right 2042, bottom 1466. `button-NAME.png` are the pictures for buttons.
 - Each player's cups stand on their own side, in every mode, and both players see both sets. In 2v2 each teammate gets one of the pair's two cups, in their own design, so nobody's cup is hidden (the coordinator's pick, easy to change).
-- Big pots and Lids cover the cup as before.
+- Pots and Lids cover the cup as before.
 - Shop: "Cups" between Dice and Banners. Tapping one shows it **in the yard with a real table and all four corners wearing it**, like in a match, and "Your cups in every match" (asked for by Divyesh, December 28, 1:40 PM). Picture: `screens/v34/cup-gold.png`. Code: `showCup`, `table3`.
 - Locker: a new "Cup" button between Dice and Splash. The row is eight now, so "Swap guy" is just "Swap". Widths at 390: 54, 39, 59, 43, 54, 41, 39, 52. The cup on the grass wears the one you picked. Tapping that cup still plays the splash.
-- The cups on the Play page's table are still red in the mock-up. In Unity they should be the player's.
+- The cups on the Play page's table are the player's own. See `PLAY-PAGE.md`.
 
 ## Your level
 

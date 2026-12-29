@@ -18,7 +18,7 @@ const TIPS = [
   { charge: 1, t: 'A catch or a point fills 1 dot. A sink, a kick save or a kick point fills 2.' },
   { charge: 1, t: 'Use defense stickers before the die lands. After that it’s too late.' },
   { card: 'fireball', t: 'See a Fireball? Back up right away. It comes off the table twice as fast.' },
-  { card: 'pots', t: 'Lids shut down Big pots. Nothing sinks with the lids on.' },
+  { card: 'pots', t: 'Lids shut down Pots. Nothing sinks with the lids on.' },
   { card: 'drop', t: 'A Drop shot barely leaves the table, so step in close.' },
   { card: 'ghost', t: 'You can’t see a Ghost die, but you can still see its shadow. Follow that.' },
   { card: 'zigzag', t: 'Don’t reach too early on a Zigzag. Wait for the last swerve.' },

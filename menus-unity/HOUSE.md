@@ -14,7 +14,7 @@ One page you scroll, 390 wide, scaled down on narrower phones. It opens at the b
 
 | Piece | Tall | Picture in `pictures/house/` |
 |---|---:|---|
-| Yard and porch | 424 | `yard.png` |
+| Yard and porch | 424 | `hz-yard.png`, then `hz-yard-table.png` over it (v57, see below) |
 | Living room, kitchen, game room, movie room, in that order | 236 each | `living.png`, `kitchen.png`, `game.png`, `movie.png`, and a `-dark` one of each |
 | Rooftop, only at 26 people or more | 268 | `top.png`, always lit |
 | Roof, on every House without the rooftop | 176 | `roof.png` |
@@ -24,6 +24,14 @@ One page you scroll, 390 wide, scaled down on narrower phones. It opens at the b
 - The roof has an ink sign with what opens next: "Kitchen opens **at 11 people**". Growing by floor is Claude's idea; Divyesh has seen it and didn't object.
 - A room uses its dark picture when nobody in it is awake.
 - Sky #2C3F9C with 26 small white stars at the top.
+
+### New porch pictures (December 29, menus-v57)
+
+- They replace `yard.png`. Both are 1440 x 1273 for 480 x 424 points, at the same spot: 45 hangs off each side.
+- Smooth string lights, the garden lamps are gone, and the table is the real one from the match, at the people's size.
+- **Order, back to front:** `hz-yard.png`, people on the porch and steps, `hz-yard-table.png`, people in a match, name tags.
+- The table's shadow is in `hz-yard.png` and grass covers its feet, so always draw both. If the table moves, ask for new pictures.
+- Spots and numbers below are unchanged. Screens: `screens/v57/house-porch-*.png`.
 
 ### Who goes where
 

@@ -1,7 +1,8 @@
 # the House, floor by floor: python rooms4.py NAME[-dark] pxPerUnit samples. 39 px a unit on a phone, 12.3 units wide. Five people a floor: three on the couch, one each side in front
+# yard: no table, only its shadow. yard-table: only the table. yard-all: both, to check
 from kit import *
 import numpy as np
-FULL,PX,SMP=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]);NAME,_,DK=FULL.partition('-');DK=bool(DK);TH=math.radians(17);C,SN=math.cos(TH),math.sin(TH);WU=12.3;R=random.Random(5)
+FULL,PX,SMP=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]);NAME,_,DK=FULL.partition('-');PART=DK if DK in('table','all') else '';DK=DK=='dark';TH=math.radians(17);C,SN=math.cos(TH),math.sin(TH);WU=12.3;R=random.Random(5)
 HT={'yard':424,'roof':176,'top':268}.get(NAME,236)/39;SH={'yard':1.75,'roof':.1}.get(NAME,.62)  # SH: how far the front edge of the floor sits above the bottom
 s=reset();s.cycles.samples=SMP;s.cycles.max_bounces=5
 for o in list(s.collection.objects):bpy.data.objects.remove(o)
@@ -80,6 +81,27 @@ def table():
         for b in(.2,1.6):
             cyl(red,(a,b,z+.24),.13,.4,.01,r2=.19,v=24);cyl(white,(a,b,z+.43),.2,.05,.01,v=24)
     die(white,ink,(.35,.6,z+.2),(.0,.0,.5),.26)
+import struct
+def props():
+    b=open('/mnt/project-files/arenas/table-cups-pots/3d/props.bytes','rb').read();o=4;out={}
+    for k in range(3):
+        l=b[o];n=b[o+1:o+1+l].decode();o+=1+l;v=struct.unpack('<I',b[o:o+4])[0];uv,col=b[o+4],b[o+5];o+=6
+        P=np.frombuffer(b,'<f4',v*3,o).reshape(-1,3);o+=v*24;U=np.frombuffer(b,'<f4',v*2,o).reshape(-1,2);o+=v*8
+        i=struct.unpack('<I',b[o:o+4])[0];o+=4;I=np.frombuffer(b,'<u2',i,o).reshape(-1,3);o+=i*2
+        d=bpy.data.meshes.new(n);d.from_pydata([(p[0],-p[2],p[1]) for p in P.tolist()],[],I.tolist());u=d.uv_layers.new();idx=np.empty(len(d.loops),int);d.loops.foreach_get('vertex_index',idx);u.data.foreach_set('uv',U[idx].astype('f4').ravel());out[n]=d
+    m=mat('#ffffff',.45);t=m.node_tree.nodes.new('ShaderNodeTexImage');t.image=bpy.data.images.load('/mnt/project-files/arenas/table-cups-pots/3d/props.png');m.node_tree.links.new(t.outputs[0],next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED').inputs['Base Color'])
+    for d in out.values():d.materials.append(m);[setattr(p,'use_smooth',d.name[:3]=='cup') for p in d.polygons]
+    def put(n,l,r=0,k=1):o=bpy.data.objects.new(n,out[n]);s.collection.objects.link(o);o.location=l;o.rotation_euler=(0,0,r);o.scale=(k,)*3;return o
+    return put
+def swag(P,sag,step=.58):  # one smooth string through the hooks in P, bulbs evenly spaced along it
+    for (a,b),q in zip(zip(P,P[1:]),sag):
+        n=max(3,round((b[0]-a[0])/step));f=lambda t:Vector(a).lerp(Vector(b),t)-Vector((0,0,q*4*t*(1-t)))
+        d=bpy.data.curves.new('w','CURVE');d.dimensions='3D';d.bevel_depth=.022;d.bevel_resolution=3;k=d.splines.new('POLY');k.points.add(48)
+        for i in range(49):k.points[i].co=(*f(i/48),1)
+        o=bpy.data.objects.new('w',d);s.collection.objects.link(o);d.materials.append(ink)
+        for i in range(n):
+            v=f((i+.5)/n);cyl(ink,(v.x,v.y,v.z-.05),.045,.1,0,v=12);ball(glow,(v.x,v.y,v.z-.18),.115)
+    for p_ in P:ball(ink,p_,.05)
 def column(x,y,z,h):cyl(white,(x,y,z+h/2),.24,h,.02,v=32);B(white,x,y,z,.68,.68,.24,.03);B(white,x,y,z+h-.24,.68,.68,.24,.03)
 def rail(x0,x1,y,z):
     B(white,(x0+x1)/2,y,z+1.05,x1-x0,.14,.12,.02)
@@ -176,13 +198,14 @@ if NAME=='roof':
         L_=math.hypot(5.6,H+.2);o=cube(red,(a*2.78,1.0,(H)/2+.2),(L_+.3,3.6,.3),.06);o.rotation_euler=(0,a*math.atan2(H+.2,5.6),0)
     B(white,0,.3,-.1,2*W2+1.3,2.9,.3,.05);B(mat('#d9604b',.7),3.1,2.6,1.2,.95,.95,2.6,.04);B(white,3.1,2.6,3.75,1.2,1.2,.2,.03);lights(-4.9,4.9,-1.15,.0,6,.26);lamp((0,-1.5,1.6),30)
 if NAME=='yard':
-    B(grass,0,6,-.5,18,20,.5,.0);lawn(2400,-5,3.4)
-    # the die table, side on
-    grp([],(0,0,0));top_=mat('#2456e0',.4);z=1.42;B(top_,0,-1.3,z-.1,4.9,1.9,.16,.04);B(white,0,-1.3,z+.055,.08,1.9,.012,0)
-    for a in(-2.1,2.1):
-        for b in(-2.05,-.55):B(white,a,b,0,.16,.16,z-.1,.02)
-        for b in(-2.0,-.6):cyl(red,(a,b,z+.27),.14,.42,.01,r2=.2,v=24);cyl(white,(a,b,z+.47),.21,.05,.01,v=24)
-    die(white,ink,(.35,-1.6,z+.2),(0,0,.5),.3)
+    B(grass,0,4,-.5,18,24,.5,.0);lawn(3000,-6.4,3.4)
+    ground=set(s.collection.objects)
+    # the table from the match, side on: 8 feet long, the same feet as the people
+    put=props();k=.64;ty=-2.2;put('table',(0,ty,0),math.pi/2,k)
+    for a in(-3.6,3.6):
+        for b in(-1.62,1.62):put('cup',(a*k,ty+b*k,2.5*k),0,k*1.35)
+    die(white,ink,(.45,ty-.35,2.5*k+.16),(0,0,.5),.32)
+    tab=set(s.collection.objects)-ground
     PY=4.0;PZ=2.0;B(white,0,PY+2.4,0,2*W2+1.1,5,PZ-.3,.03);planks(gr1,gr2,PY-.2,PY+5,PZ,10.4)
     for i in range(4):B(gr1 if i%2 else gr2,0,PY-.5-i*.6,0,4.7,.66,PZ-.3-i*.48,.04)
     for a in(-1,1):
@@ -194,11 +217,17 @@ if NAME=='yard':
         window(x,W-.15,PZ+1.35,1.6,2.0,neon('#ffcf80',1.7))
         for a in(-1,1):B(blue,x+a*1.2,W-.2,PZ+1.25,.5,.12,2.2,.03)
     for x in(-4.75,-2.1,2.1,4.75):column(x,PY+.1,PZ,4.9)
-    B(white,0,PY+.1,PZ+4.85,2*W2+1.1,.8,.42,.04);lights(-4.75,4.75,PY-.3,PZ+4.8,6,.28)
+    B(white,0,PY+.1,PZ+4.85,2*W2+1.1,.8,.42,.04);swag([(x,PY-.34,PZ+4.82) for x in(-4.75,-2.1,2.1,4.75)],(.42,.62,.42))
     for x,r in((-3.6,-.2),(3.6,.2)):
         g=[B(white,0,0,.25,1.75,1.6,.55,.12),B(white,0,.7,.35,1.75,.4,1.8,.16),B(yel,0,-.15,.78,1.2,1.2,.24,.1)]+[B(white,a*.82,-.02,.2,.36,1.6,1.05,.12) for a in(-1,1)];grp(g,(x,PY+1.4,PZ),(0,0,r))
     plant(-1.45,W-.7,PZ);plant(1.45,W-.7,PZ)
     for x in(-3,0,3):lamp((x,PY+1.4,PZ+3.9),75)
     lamp((-4.8,1,2.4),30);lamp((4.8,1,2.4),30)
-    for x in(-5.2,5.2):cyl(ink,(x,1.2,1.2),.05,2.4,0,v=10);ball(neon('#ffe3a0',2.4),(x,1.2,2.5),.24)
+    if PART!='all':
+        for o in s.collection.objects:
+            if o.type=='LIGHT':continue
+            if PART=='table':
+                if o in ground:o.is_holdout=True
+                elif o not in tab:o.visible_camera=False
+            elif o in tab:o.visible_camera=False
 s.render.filepath=f'/tmp/m/r2/out/r4/{FULL}.png';bpy.ops.render.render(write_still=True)

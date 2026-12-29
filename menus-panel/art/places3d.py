@@ -156,7 +156,7 @@ else:
     x=n.nodes.new('ShaderNodeSeparateXYZ');c=n.nodes.new('ShaderNodeCombineXYZ');ad=n.nodes.new('ShaderNodeMath');n.links.new(g.outputs['Object'],x.inputs[0]);n.links.new(x.outputs[0],ad.inputs[0]);n.links.new(x.outputs[1],ad.inputs[1]);n.links.new(ad.outputs[0],c.inputs[0]);n.links.new(x.outputs[2],c.inputs[1]);n.links.new(c.outputs[0],b.inputs['Vector']);n.links.new(b.outputs[0],P.inputs['Base Color'])
     cap=noisy('#d9dce6','#c2c7d6',1);cube(brick,(0,0,-5),(19,15,9.6),.08);cube(cap,(0,0,-.35),(20,16,.5),.12);cube(cap,(0,0,-9.5),(20,16,.7),.12);cube(noisy('#8d93a8','#7d839a',.8),(0,0,-.05),(18.8,14.8,.2),.03)
     for a in((0,7.6,19.9,.7),(0,-7.6,19.9,.7)):cube(brick,(a[0],a[1],.45),(a[2],a[3],1),.05);cube(cap,(a[0],a[1],1.02),(a[2]+.2,a[3]+.25,.22),.05)
-    for x in(-9.6,9.6):cube(brick,(x,0,.45),(.7,15,1),.05);cube(cap,(x,0,1.02),(.95,15.3,.22),.05)
+    for x in(-9.6,9.6):cube(brick,(x,0,.44),(.68,14.4,.98),.05);cube(cap,(x,0,1.02),(.95,14.24,.22),.05)
     lit=mat('#ffd070',.4,emit=1.05);off=mat('#3a4a86',.15)
     for i in range(6):
         for z in(-3.2,-6.9):w=(-7.9+i*3.16,z);cube(cap,(w[0],-7.5,z),(1.8,.2,2.3),.03);cube(lit if (i*7+int(-z))%3 else off,(w[0],-7.6,z),(1.4,.16,1.9),.02);plank(cap,w[0],-7.7,z,1.45,.1,.1);cube(cap,(w[0],-7.7,z-1.25),(2.1,.5,.22),.03)

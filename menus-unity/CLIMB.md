@@ -36,7 +36,7 @@ From the bottom, after 40 empty: Backyard 380 tall, Frat House 440, Tailgate 440
 - **Small rewards, two each:** one 10 below the row's middle on the reward's side, one 12 below the row's top edge on the side the string moves toward on its way up.
 - **Emote rows:** 44 below the middle, 26 above it (both on the emote's side), and 12 below the top edge.
 - One at the top edge of each place. None within 66 above a knot, none under or on your own row.
-- **Which angle:** beside a small reward, or 26 above an emote's middle, alternate 33 and 40. 44 below an emote's middle, alternate 26 and 33. Everywhere else go round 12, 26, 20.
+- **Which angle:** beside a small reward, alternate 33 and 40. Beside an emote (both), alternate 26 and 33. Everywhere else, and for a flipped one, go round 12, 26, 20.
 - **If a bulb would lie on the string, use the other side.** The test: 30 further down, the string has moved more than 9 toward the bulb.
 - **On** up to your most trophies ever and up to your own row, **off** above. Lit ones slowly dim to 86% and back over 4 seconds, not in step, and stay still with less motion on.
 - When a new reward is reached, light its bulbs one after another going up. (Claude's idea, not in the mock-up.)

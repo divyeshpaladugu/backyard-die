@@ -35,3 +35,4 @@
 /* a small phone, 375 x 667, drawn at 390 wide */
 .se #ph{height:694px;background:#8c9bcb}.se #top{top:0;height:52px}.se #tabs{top:622px}.se #scene{top:52px;transform-origin:50% 0;transform:scale(.89)}
 body{position:fixed;inset:0;overflow:hidden}
+.fridge .hm .ptch{background:#323849}.fridge .lk .ptch{background-color:#8d99ba}.fridge .lb.q{color:#c6cee2}.fridge .lb i{background:#252a38}

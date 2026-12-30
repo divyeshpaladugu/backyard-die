@@ -6,7 +6,7 @@ const K = {
   dive: { n: 'Super dive', t: 'def', c: 3, l: 5, p: .55, e: 'silver', d: 'Dive twice as far, with a surer grab.' }, tramp: { n: 'Trampoline', t: 'def', c: 3, l: 7, p: .43, e: 'gold', d: 'The first drop bounces back up for a second try.' }, lids: { n: 'Lids', t: 'def', c: 5, l: 0, at: 7, d: 'Covers your cups, so nothing can sink.' } };
 // xs: middle of each column. y: top of the first row. r: row height. s: art size. The cooler: lid words at ly, stickers at cy
 const V = {
-  fridge: { n: 'Cooler on the fridge', dw: 226, wx: [[8, 172], [210, 172]], xs: [[53, 138], [252, 337]], y: 256, r: 124, s: 80, ly: 64, cy: 96, cs: 82 },
+  fridge: { n: 'Cooler on the fridge', dw: 226, wx: [[8, 172], [210, 172]], xs: [[53, 138], [252, 337]], y: 260, r: 115, s: 78, ly: 64, cy: 96, cs: 82 },
   van: { n: 'Back of a van', dw: 33, wx: [[38, 144], [208, 144]], xs: [[67, 148], [241, 322]], y: 78, r: 119, s: 76, ly: 474, cy: 508, cs: 86 } };
 const $ = q => document.querySelector(q), sc = $('#scene'), PIP = { 3: [[6, 6], [12, 12], [18, 18]], 4: [[6.5, 6.5], [17.5, 6.5], [6.5, 17.5], [17.5, 17.5]], 5: [[6, 6], [18, 6], [12, 12], [6, 18], [18, 18]] };
 const cost = n => `<svg class="c" viewBox="0 0 24 24"><rect x=".7" y=".7" width="22.6" height="22.6" rx="5.5" fill="#fffdf6" stroke="#141c33" stroke-width="1.6"/>${PIP[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.7" fill="#141c33"/>`).join('')}</svg>`;
@@ -20,8 +20,8 @@ const legal = k => on.filter(o => { const s = on.map(q => q === o ? k : q).map(q
 const sort = a => { const T = a.filter(k => K[k].t === 'toss'), D = a.filter(k => K[k].t === 'def'); return T.length > 1 ? [...T, ...D] : [...T, ...D]; };
 const swap = (k, o) => { on = sort(on.map(q => q === o ? k : q)); localStorage.stk1 = 1; };
 function build() {
-  const o = V[v]; sc.style.backgroundImage = `url(img/${v}.jpg)`;
-  sc.innerHTML = ['Toss', 'Defense'].map((w, i) => `<div class="dw" style="left:${o.wx[i][0]}px;width:${o.wx[i][1]}px;top:${o.dw}px">${w}</div>`).join('')
+  const o = V[v]; sc.className = v; sc.style.backgroundImage = `url(img/${v}.jpg)`;
+  sc.innerHTML = ['Toss', 'Defense'].map((w, i) => v === 'fridge' ? '' : `<div class="dw" style="left:${o.wx[i][0]}px;width:${o.wx[i][1]}px;top:${o.dw}px">${w}</div>`).join('')
     + Object.keys(K).map(k => { const [x, y] = home(k), s = o.s, m = `--m:url(cards/${k}.webp)`, q = K[k]; return `<div class="hm" style="left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px;${m}" data-h="${k}">${q.l ? '<div class="ptch"></div>' : ''}</div><div class="lb" data-l="${k}" style="left:${x - 46}px;width:92px;top:${y + s / 2 + 3}px">${q.n}${q.l ? q.l < 8 ? `<i><u style="width:${q.p * 100}%"></u></i>` : '' : `<small>At level ${q.at}</small>`}</div>
     <div class="st ${q.e ? 'w' : ''} ${q.l ? '' : 'lk'} ${q.p === 1 ? 'up' : ''}" data-k="${k}" style="width:${s}px;height:${s}px;${m}">${q.l ? `<img class="a" src="cards/${k}${q.e ? '-' + q.e : ''}.webp" alt="${q.n}" draggable="false"><b class="n">${q.l}</b>` : '<div class="ptch"></div>'}</div>`; }).join('')
     + `<div class="lid" style="left:38px;width:314px;top:${o.ly - 10}px;height:26px"></div>` + [0, 1, 2].map(i => `<div class="cn" data-c="${i}" style="left:${CX[i] - 55}px;width:110px;top:${o.cy + o.cs + 3}px"></div>`).join('');

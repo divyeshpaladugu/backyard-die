@@ -1,0 +1,6 @@
+// node shots.js OUTDIR : each version at rest, then dragging a legal sticker, then a third toss held over the only defense
+const{chromium}=require('playwright');(async()=>{const O=process.argv[2],b=await chromium.launch();await Promise.all(['fridge','van'].map(async v=>{const p=await(await b.newContext({viewport:{width:390,height:896},deviceScaleFactor:2,ignoreHTTPSErrors:true})).newPage();p.on('pageerror',e=>console.log(v,e.message));await p.goto('http://localhost:8059/index.html#'+v);await p.waitForTimeout(1500);const S=n=>p.screenshot({path:`${O}/${v}-${n}.png`,clip:{x:0,y:52,width:390,height:844}});await S('rest');
+const mid=k=>p.evaluate(k=>{const r=document.querySelector(`.st[data-k=${k}]`).getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},k);
+const D=async(k,o)=>{const a=await mid(k),z=await mid(o);await p.mouse.move(...a);await p.mouse.down();await p.mouse.move(z[0]+8,z[1]-30,{steps:6});await p.waitForTimeout(400)};
+await D('hands','pots');await S('drag');await p.mouse.up();await p.waitForTimeout(600);console.log(v,await p.evaluate(()=>T.on.join()));await S('after');
+await p.evaluate(()=>T.on=['fireball','pots','slowmo']);await p.waitForTimeout(400);await D('drop','slowmo');await S('third');await p.mouse.up();await p.waitForTimeout(500);await S('refused');console.log(v,await p.evaluate(()=>T.on.join()))}));await b.close()})()

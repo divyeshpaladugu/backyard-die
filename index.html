@@ -113,7 +113,7 @@ const CUPS=[[-1.62,3.6],[1.62,3.6],[-1.62,-3.6],[1.62,-3.6]];
 const POTW=[2,2.3],POTH=1.25,POTIN=[.72,.65],HOT=2.5,TOPHOT=2.55; // power-ups, at card levels 1 and 8. POTW, POTH: a pot's width and height next to a cup. POTIN: how much of its width a die can drop into and sink. HOT, TOPHOT: how much faster a fireball leaves the table
 // Pots stand a little further in than the cups, so they fit on the table.
 const POTAT=POTW.map(w=>CUPS.map(([x,z])=>[Math.sign(x)*Math.min(Math.abs(x),HX-CR*w),Math.sign(z)*Math.min(Math.abs(z),HZ-CR*w)]));
-const ZIG=[200,212],ZIGF=1.15,HOP=[9.03,8.4],LID=[.52,.57],BOING=[20,21],HIDE=[.45,.47],TALL=15,LIFT=[4,3.7],PREACH=[7,7.7],PGRIP=[1.5,1.65]; // TALL: feet a toss has to clear while Tube Man is up. LIFT: extra feet a swipe gets then. PREACH: how far a plunger flies. PGRIP: how much wider than a hand it grabs.
+const ZIG=[70,76],ZIGF=.95,HOP=[9.03,8.4],LID=[.52,.57],BOING=[20,21],HIDE=[.45,.47],TALL=15,LIFT=[4,3.7],PREACH=[7,7.7],PGRIP=[1.5,1.65]; // TALL: feet a toss has to clear while Tube Man is up. LIFT: extra feet a swipe gets then. PREACH: how far a plunger flies. PGRIP: how much wider than a hand it grabs.
 // at card levels 1 and 8. ZIG: how hard a zigzag swerves, ZIGF: swerves a second. HOP: how a drop shot dribbles off. LID: bounce kept off a lid. BOING: speed up off the trampoline. HIDE: seconds a ghost die stays hidden after it bounces
 const HOW='Toss it 10 feet up onto their half. Grass is 1 point, cup then grass 2, in a cup 3. A catch stops it. A toss that misses the table can be kicked up and caught for 1 point, 3 times a match. Win by 2, and both teams get the same number of tosses.';
 const AX=11,AZ=14; // swipe sensitivity for aim and depth
@@ -709,12 +709,12 @@ function luck(s){
   const a=Math.random()*6.28,o=CR*.55*Math.random(),q=copy(s);q.v[0]+=(dx+o*Math.cos(a))/c.t;q.v[2]+=(dz+o*Math.sin(a))/c.t; // not always dead center
   if(run(copy(q)).done==='sink'){s.v=q.v;helped=true}}
 function launch(land,h,jump,eng=0,rq=0,mine=false){const p=heldBy[0],a=p.arms[heldBy[1]],f=palm(p,heldBy[1]).toArray();
-  S=toss(f,land,Math.max(h,f[1]+.6),turn?1:-1);S.by=p;S.wind=wind;S.jump=!!jump;if(p!==ctl){rq=jump?.8:.1;eng=mode!=='learn'&&Math.random()<(turn?BOT[lv()].spin:.4)?(Math.random()<.5?-1:1)*(.4+.6*Math.random()):0}
+  S=toss(f,land,Math.max(h,f[1]+.6),turn?1:-1);S.by=p;S.wind=wind*(tubeUp()?.5:1);S.jump=!!jump;if(p!==ctl){rq=jump?.8:.1;eng=mode!=='learn'&&Math.random()<(turn?BOT[lv()].spin:.4)?(Math.random()<.5?-1:1)*(.4+.6*Math.random()):0}
   if(arc){S.pw=act[onT()];S.lv8=top8[onT()];S.dp=act[onD()];S.dlv=top8[onD()]}
   S.need=mode==='match'?fk[turn?0:1]<MOSTK?fk[turn?0:1]+1:0:at('free')?1:0;
   S.eng=eng;S.rq=rq;S.kick=.16+.2*rq;S.spin=[9-4*Math.abs(eng),eng*30,4];
   // The spin bends the path but still lands on the aimed spot. Bots also allow for the breeze.
-  {const t=Math.sqrt(2*(S.h-f[1])/G)+Math.sqrt(2*(S.h-T-R)/G);S.v[0]-=(eng*CURL+(p!==ctl?wind:0))*t/2}
+  {const t=Math.sqrt(2*(S.h-f[1])/G)+Math.sqrt(2*(S.h-T-R)/G);S.v[0]-=(eng*CURL+(p!==ctl?S.wind:0))*t/2}
   S.mineT=mine;if(mine)luck(S);if(vs)vsToss();heldBy=null;leap=null;st='fly';plan=null;if(mode==='learn'){les.s=S;S.tame=true;S.kick=0;S.dead=at('call')}
   if(!turn&&fresh()&&mode==='match')hint(leg?'Drop back to defend':both?'Your other player is up next':'Your teammate is up next');if(turn&&both)pickDefender();play('toss',.4)}
 // A run-up at the table is the best toss: tighter aim and a harder bounce. Standing still is the loosest.
@@ -978,7 +978,7 @@ fx.onpointerup=e=>{if(joy&&e.pointerId===joy.id){letGo(e);return}
   // Spin comes from how far the swipe bows away from a straight line. A thumb's natural arc is ignored.
   const len=Math.hypot(dx,dy);let bow=0;for(const m of s.pts){const b=((m.x-s.a.x)*-dy-(m.y-s.a.y)*dx)/len/len;if(Math.abs(b)>Math.abs(bow))bow=b}
   const eng=Math.abs(bow)<.07?0:-Math.sign(bow)*Math.min(1,(Math.abs(bow)-.07)/.13),far=dy/H; // bowing left breaks right
-  const land=[dx/dy*AX,far<.14?Math.min(3.9,-.86+(.14-far)*60):-(.3+(far-.1)*AZ)],h=()=>{const up=tubeUp()?LIFT[+top8.foe]:0;return Math.max(7.5+up,Math.min(16+up,8.9+sp*1.8+up))};
+  const up15=tubeUp(),land=[dx/dy*(up15?7:AX),far<.14?Math.min(3.9,-.86+(.14-far)*60):up15?-Math.min(3.7,2.3+(far-.26)*7):-(.3+(far-.1)*AZ)],h=()=>{const up=tubeUp()?LIFT[+top8.foe]:0;return Math.max(7.5+up,Math.min(16+up,8.9+sp*1.8+up))};
   if(vs&&foeSet<seq){hold=()=>myToss(land,h(),eng);hint('Waiting for them to get set');return} // tosses as soon as they are ready
   myToss(land,h(),eng)};
 const KEY={ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]};
@@ -1050,7 +1050,7 @@ function vsSend(dt){sentAt+=dt;if(sentAt<.033||st==='menu')return;sentAt=0;quick
 function onMsg(m){if(!m||!conn&&!club)return;heard=performance.now();
   if(m.k==='p'){if(club&&m.lag){club.lag=m.lag;club.off=m.off}send({k:'q',t:m.t});return}
   if(m.k==='q'){const v=performance.now()-m.t;pings.push(v);all.push(v);if(pings.length>9)pings.shift();$('ping').textContent='Connection: '+Math.round(rtt())+' ms';return}
-  if(m.k==='hi'){if(m.v!==3)drop('The two phones have different versions','Refresh the page on both, then try again.');else if(role==='host'&&!vs)vsStart(0);return}
+  if(m.k==='hi'){if(m.v!==4)drop('The two phones have different versions','Refresh the page on both, then try again.');else if(role==='host'&&!vs)vsStart(0);return}
   if(club&&clubMsg(m))return;
   if(m.k==='start'){arc=!!m.arc;vsBegin(m.home,m.cast);return}
   if(m.k==='bye'){drop('They left','The other player left the match.');return}
@@ -1104,7 +1104,7 @@ function link(c){ // the two phones are connected
   try{fast=c.peerConnection.createDataChannel('fast',{negotiated:true,id:900,ordered:false,maxRetransmits:0});fast.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(_){}}}catch(e){fast=null}
   pings=[];clearTimeout(retry);clearInterval(beat);beat=setInterval(()=>{send({k:'p',t:performance.now()});if(performance.now()-heard>25000)lost('Connection lost','The other phone went quiet for too long.')},500);
   setTimeout(async()=>{try{const s=await c.peerConnection.getStats();let id;s.forEach(x=>{if(x.type==='transport')id=x.selectedCandidatePairId});s.forEach(x=>{if(x.type==='candidate-pair'&&(x.id===id||!id&&x.selected)){const l=s.get(x.localCandidateId),r=s.get(x.remoteCandidateId);route=[l,r].some(y=>y&&y.candidateType==='relay')?'through a relay':'phone to phone';note('room_route',{relay:route==='through a relay'})}})}catch(e){}},2500);
-  send(club?{k:'hi4',v:3,id:myId,name:myName()}:{k:'hi',v:3})}
+  send(club?{k:'hi4',v:4,id:myId,name:myName()}:{k:'hi',v:4})}
 const newCode=()=>{const c=n=>Array.from({length:n},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');if(club)return'2'+c(3);if(arcRoom)return'A'+c(3);let k=c(4);while(is4(k)||isA(k))k=c(4);return k};
 const NOLINE='Could not reach the matchmaking service. Check your connection and try again.';
 let arcRoom=false;async function host(a){arcRoom=a;sound();role='host';room(a?'Host with stickers':'Host a match');roomSay('Getting a code…');
@@ -1189,7 +1189,7 @@ function greet(c){const l={c,fast:null,heard:performance.now(),pings:[],seat:-1}
 function hostHear(l,m){if(!m||!club||!club.host||l.dead)return;l.heard=performance.now();
   if(m.k==='p'){post(l,{k:'q',t:m.t});return}
   if(m.k==='q'){l.pings.push(l.heard-m.t);if(l.pings.length>9)l.pings.shift();return}
-  if(m.k==='hi4'){if(m.v!==3){post(l,{k:'old'});return}sit(l,m);return}
+  if(m.k==='hi4'){if(m.v!==4){post(l,{k:'old'});return}sit(l,m);return}
   if(l.seat<0)return;if(m.k==='bye'){gone(l);return}hostIn(l.seat,m)}
 function sit(l,m){const s=club.seats;let i=s.findIndex(q=>q&&q.id===m.id);if(i<0)i=s.findIndex(q=>!q||!q.on); // your own seat back, or any open one
   if(i<0||i===club.seat){post(l,{k:'full'});setTimeout(()=>l.c.close(),1500);return}

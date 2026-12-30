@@ -20,7 +20,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #heat{position:absolute;left:0;right:0;bottom:0;height:4px;display:flex;gap:2px;background:var(--ink)}#heat i{flex:1}#heat i.on{background:#ffb21a}#heat.hot i.on{background:#ff5a1f}
 #menuB,#viewB,#chatB{position:fixed;right:7px;width:44px;height:44px;min-height:0;padding:0;border:3px solid transparent;border-radius:14px;background:#2b1a12a6 padding-box;color:#fff;display:grid;place-items:center}#menuB,#viewB{top:calc(5px + env(safe-area-inset-top));pointer-events:auto}
 #viewB{right:auto;left:7px;gap:0;align-content:center;font-size:11px;line-height:12px;touch-action:none}
-#lineB{position:fixed;left:7px;top:calc(56px + env(safe-area-inset-top));min-height:40px;padding:4px 11px;border-radius:12px;background:#2b1a12a6;color:#fff;font-size:15px;pointer-events:auto;touch-action:none}#lineB[aria-pressed=true]{background:#ffd21a;color:var(--ink)}
 #viewT{position:fixed;left:7px;top:calc(53px + env(safe-area-inset-top));padding:4px 10px;border-radius:10px;background:#2b1a12a6;color:#fff;font-size:15px;pointer-events:none;opacity:0;transition:opacity .15s}#viewT.on{opacity:1}
 #call{position:fixed;left:16px;right:16px;top:21%;text-align:center;pointer-events:none;color:#fff;text-shadow:0 3px 0 var(--ink),0 0 12px #2b1a1299;opacity:0;transition:opacity .15s}
 #call b{display:block;font-size:clamp(34px,10vw,56px)}#call.on{opacity:1}
@@ -65,7 +64,7 @@ body.lefty #pad{right:auto;left:14px}body.lefty #pows{right:auto;left:9px;justif
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <canvas id="gl"></canvas><canvas id="fx" aria-label="Game table"></canvas>
-<div id="top"><div id="score"><span id="s1"><small>You</small><b id="n1">0</b></span><span id="s2"><small>Bots</small><b id="n2">0</b></span><div id="heat" hidden><i></i><i></i><i></i><i></i><i></i></div></div><div id="pips" role="img" hidden><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="steps" hidden></div><button id="skipS" hidden>Skip step</button><button id="viewB" aria-label="Change view" hidden><svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M2.5 6.5h5l2-3h5l2 3h5v12h-19z"/><circle cx="12" cy="12" r="3.4"/></svg>View</button><div id="viewT" role="status"></div><button id="lineB" hidden>Last toss on</button><button id="menuB" aria-label="Menu" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="4" y="3" width="4.4" height="14" rx="1.4"/><rect x="11.6" y="3" width="4.4" height="14" rx="1.4"/></svg></button></div>
+<div id="top"><div id="score"><span id="s1"><small>You</small><b id="n1">0</b></span><span id="s2"><small>Bots</small><b id="n2">0</b></span><div id="heat" hidden><i></i><i></i><i></i><i></i><i></i></div></div><div id="pips" role="img" hidden><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="steps" hidden></div><button id="skipS" hidden>Skip step</button><button id="viewB" aria-label="Change view" hidden><svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M2.5 6.5h5l2-3h5l2 3h5v12h-19z"/><circle cx="12" cy="12" r="3.4"/></svg>View</button><div id="viewT" role="status"></div><button id="menuB" aria-label="Menu" hidden><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="4" y="3" width="4.4" height="14" rx="1.4"/><rect x="11.6" y="3" width="4.4" height="14" rx="1.4"/></svg></button></div>
 <div id="call" role="status"><b id="c1"></b><span id="c2"></span></div>
 <div id="pows" hidden></div><div id="powA"></div>
 <div id="pad" hidden><span id="padT">Staying? Call it</span><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div>
@@ -671,7 +670,7 @@ let home=0; // which team tosses first in a set
 // Anonymous play counts, see track.js.
 const note=(...a)=>window.track&&window.track(...a),BOT_NAMES=['easy','normal','hard'],kind=()=>mode==='learn'?'lesson':mode==='catch'?'catch':four()?'2v2':(vs?'1v1':'bots')+(arc?' power-ups':'');
 function begin(m,g,t0=0,order,from){coach=m==='round';if(coach)m='match';recast(order);heat=0;showHeat();bubs=[];$('heat').hidden=m==='learn'||coach||arc;paused=false;$('resume').hidden=true;goal=g||11;sets=1;rp=null;rec=[];sound();setTune('match');
-  lastSw=null;mode=m;me=them=0;fk=[0,0];turn=home=t0;leg=0;S=null;heldBy=null;stats={seen:0,got:0,sink:0};markOn=false;$('menu').hidden=true;if(m==='catch')ctl.tz=8.4;if(from){({me,them,turn,leg,sets}=from);if(from.fk)fk=[...from.fk]}arcade();
+  mode=m;me=them=0;fk=[0,0];turn=home=t0;leg=0;S=null;heldBy=null;stats={seen:0,got:0,sink:0};markOn=false;$('menu').hidden=true;if(m==='catch')ctl.tz=8.4;if(from){({me,them,turn,leg,sets}=from);if(from.fk)fk=[...from.fk]}arcade();
   if(!coach)note(from&&from.again?'back':'start',{kind:kind(),goal:m==='match'?goal:null,bots:m==='match'&&!vs?BOT_NAMES[level]:null,view:farView?'far':'close'});if(arc)call('Stickers on',vs?'Good plays fill your bar':`Bots brought ${listed(deck.foe.map(k=>POW[k].n))}`,2600);showCoach();next()}
 $('play').onclick=$('play2').onclick=()=>{arc=false;meet_();begin('match',len)};$('arcB').onclick=()=>{arc=true;meet_();begin('match',len)};$('learn').onclick=$('learn2').onclick=()=>{arc=false;step5=0;newStep();begin('learn')};$('prac').onclick=()=>{arc=false;meet_();begin('catch')};$('skip').onclick=()=>{meet_();view('solo')};
 $('again').onclick=()=>{if(mode==='learn')$('learn').onclick();else begin(coach?'round':mode,goal)};$('quit').onclick=()=>menu();$('rulesB').onclick=()=>{const v=$('rules').hidden;$('rules').hidden=!v;$('rulesB').setAttribute('aria-expanded',v);if(v&&$('card').getBoundingClientRect().top<$('logo').getBoundingClientRect().bottom)$('logo').hidden=true};$('rules').textContent=HOW;
@@ -751,7 +750,7 @@ function botThrow(){let l;if(Math.random()<(turn?arc&&act.foe==='big'?.45:arc&&a
   const slip=mode==='match'&&Math.random()<.02;if(slip)l=[(Math.random()<.5?-1:1)*1.62+gauss()*.3,3.6+gauss()*.3];
   launch([Math.max(-1.9,Math.min(1.9,l[0])),Math.max(.5,Math.min(3.9,l[1]))*(turn?1:-1)*(slip?-1:1)],over15(Math.random()<.04?9.2:10.6+Math.random()*3),!!leap)}
 function score(n,a,b){if(mode==='match'){turn?them+=n:me+=n}paint();call(a,b);if(n)earn(turn?'foe':'us',n===3?2:1);finish(1.7)}
-function finish(t){if(!turn&&lastSw&&lastSw.tip===undefined)lastSw.tip=!S?'They caught it':S.mineT?tossTip(S):undefined;open4=false;st='rest';wait=vs?Math.min(t,1.3):t;hint();after=()=>{if(mode==='learn'){grade();return}if(leg){leg=0;turn=1-turn;if(turn===home)sets++;if(flow){earn('us',1);earn('foe',1)}}else{leg=1;swapDice=true}next()}}
+function finish(t){open4=false;st='rest';wait=vs?Math.min(t,1.3):t;hint();after=()=>{if(mode==='learn'){grade();return}if(leg){leg=0;turn=1-turn;if(turn===home)sets++;if(flow){earn('us',1);earn('foe',1)}}else{leg=1;swapDice=true}next()}}
 function caught(p,byMe){let S0='';if(vs&&byMe)send({k:'got',seq,t:S.t,i:us.indexOf(p),arm:p.grab?p.grab.arm:0});
   for(const q of[...us,...bots])if(q!==p&&!q.grab)rest(q);
   const w=[...S.p],G=p.grab,dove=!!p.dv,pl=!!(G&&G.pl),arm=G?G.arm:nearer(p,new V(...w)),K=S.kicked,kp=S.wide&&!!K;freeHand(p,arm);heldBy=[p,arm];p.got=dove||pl?null:{arm,t:0,at:new V(...w),how:G&&G.how||'scoop'};shift.copy(p.got?p.got.at:palm(p,arm)).sub(palm(p,arm));p.grab=null;p.crT=0;
@@ -913,17 +912,6 @@ function lessonNext(){ // a new try is set up. The first one of a step opens its
   if(les.fresh){les.fresh=markOn=false;hint();$('call').classList.remove('on');joy=swipe=touch=null;les.card=()=>{if(at('round')){step5=LESSON.length-1;begin('round',11)}else say()};showCoach(`${step5+1} of ${LESSON.length}`,L.t,L.p,L.b)}
   else showCoach()}
 const setRing=()=>{ringTo.visible=true;ringTo.position.set(les.n?3.2:-2.4,.06,les.n?7.4:6.6)};
-// What to change after one of your tosses, or '' when it was good.
-const tossTip=s=>s.done==='sink'?'':s.low?'Too low. Swipe faster':!(s.ok&&!s.low)?s.first?'Too short. Swipe longer':Math.abs(s.p[0])>HX&&s.p[2]>-HZ-1?'Off the side. Swipe straighter':'Too far. Swipe shorter':'';
-// Your last swipe, shown again while you aim. It starts under your thumb once you touch down. On or off with the button under View.
-let lastSw=null,lineOn=true;try{lineOn=localStorage.getItem('die-line')!=='0'}catch(e){}
-function lineDraw(){const on=st==='aim'&&yours&&!turn&&mode==='match'&&!coach&&!paused&&!rp;$('lineB').hidden=!on;if(!on||!lineOn||!lastSw)return;
-  const L=lastSw,a=swipe?swipe.a:{x:L.x*W,y:L.y*H},P=L.pts.map(([x,y])=>[a.x+x*H,a.y+y*H]),e=P[P.length-1];
-  c2.save();c2.lineCap=c2.lineJoin='round';const path=()=>{c2.beginPath();P.forEach(([x,y],i)=>i?c2.lineTo(x,y):c2.moveTo(x,y));c2.stroke()};
-  c2.globalAlpha=swipe?.75:.9;c2.strokeStyle='#2b1a12';c2.lineWidth=9;c2.setLineDash([1,15]);path();c2.strokeStyle='#ffd21a';c2.lineWidth=6;path();c2.setLineDash([]);
-  c2.fillStyle='#ffd21a';c2.strokeStyle='#2b1a12';c2.lineWidth=2.5;c2.beginPath();c2.arc(e[0],e[1],9,0,7);c2.fill();c2.stroke();
-  if(!swipe&&L.tip!==undefined){const t=L.tip||'Good toss. Same again';c2.font='700 17px Karla,system-ui,sans-serif';const w=c2.measureText(t).width/2+8,x=Math.max(w,Math.min(W-w,e[0]));c2.textAlign='center';c2.textBaseline='bottom';c2.lineWidth=5;c2.lineJoin='round';c2.strokeText(t,x,e[1]-16);c2.fillStyle='#fff';c2.fillText(t,x,e[1]-16)}
-  c2.restore()}
 function grade(){ // the toss is over: did it work, and if not, what to change
   const L=LESSON[step5],s=les.s;let good=false,tip='';
   if(at('watch')){les.n++;hold_('next',les.n<2?'It hit the grass, so that is 1 point.\nWatch the same toss when they get to it.':'Caught. No point.\nThen it is their turn to toss, and you do the catching.',les.n<2?next:advance);return}
@@ -1003,7 +991,6 @@ fx.onpointerup=e=>{if(joy&&e.pointerId===joy.id){letGo(e);return}
   if(at('run')){hint(hand('First, drag your left thumb to run to the yellow ring'));return}
   const dy=s.a.y-q.y,dx=q.x-s.a.x;if(dy<Math.max(40,H*.07)){hint('Swipe up, a bit longer');return}
   if(ctl.dv||ctl.z<4.4){hint(ctl.dv?'Get up first':'Get behind the table first');return}
-  lastSw={x:s.a.x/W,y:s.a.y/H,pts:[...s.pts,q].map(p=>[(p.x-s.a.x)/H,(p.y-s.a.y)/H])};
   const o=s.pts.find(p=>q.t-p.t<170)||s.a,sp=Math.max(0,(o.y-q.y)/H)/Math.max(.03,(q.t-o.t)/1000);
   hint();
   // Spin comes from how far the swipe bows away from a straight line. A thumb's natural arc is ignored.
@@ -1505,7 +1492,6 @@ function powUnder(){if(arc&&!rp&&!turn&&tubeUp()&&(st==='aim'||st==='leap')){con
   if(st==='fly'&&S.bb&&S.was&&!S.touch&&!S.done&&S.t-S.ft<.7)shout(S.was==='fire'?'PSSH!':'BOP!',q.x,q.y-40,'#ffe14a');
   if(pfft>0&&S.land){const a=scr([S.land[0],T+.9,S.land[1]]);shout('Pffft!',a.x,a.y-20-(.7-pfft)*40,'#ffd0dc')}
   if(unseen()&&!turn){c2.fillStyle='rgba(205,184,255,.45)';c2.beginPath();c2.arc(q.x,q.y,11,0,7);c2.fill()}}
-const lineSet=()=>{$('lineB').textContent='Last toss '+(lineOn?'on':'off');$('lineB').setAttribute('aria-pressed',lineOn)};lineSet();press($('lineB'),()=>{lineOn=!lineOn;setFlag('die-line',lineOn);lineSet()});
 let viewT=0;press($('viewB'),()=>{farView=!farView;try{localStorage.setItem('die-view',farView?'far':'close')}catch(e){}
   $('viewT').textContent=farView?'Far view':'Close view';$('viewT').classList.add('on');clearTimeout(viewT);viewT=setTimeout(()=>$('viewT').classList.remove('on'),1400);note('view',{to:farView?'far':'close'})});
 
@@ -1528,7 +1514,6 @@ function overlay(){chatDraw();arcDraw();
     const q=scr([S.p[0],S.p[1]+.25,S.p[2]]),z=Math.min(1,(S.set-LOCK)*6),h=17*z,x=Math.max(24,Math.min(W-24,q.x)),y=Math.max(130,q.y-30);c2.fillStyle='#2b1a12';c2.beginPath();c2.arc(x,y,h+2,0,7);c2.moveTo(x-7*z,y+h-1);c2.lineTo(x,y+h+10*z);c2.lineTo(x+7*z,y+h-1);c2.fill();
     c2.fillStyle='#fff';c2.font=`700 ${Math.round(23*z)}px Karla,system-ui,sans-serif`;c2.textAlign='center';c2.textBaseline='middle';c2.fillText(S.face,x,y+1)}
   if(st==='aim'&&mark.visible){const q=scr([mark.position.x,T,mark.position.z]);c2.font='700 14px Karla,system-ui,sans-serif';c2.textAlign='center';c2.textBaseline='bottom';c2.lineWidth=4;c2.lineJoin='round';c2.strokeStyle='#2b1a12';c2.fillStyle='#fff';c2.strokeText('Your last toss',q.x,q.y-9);c2.fillText('Your last toss',q.x,q.y-9)}
-  lineDraw();
   if(st==='aim'&&swipe){c2.strokeStyle='#fff';c2.lineWidth=7;c2.lineCap=c2.lineJoin='round';c2.beginPath();swipe.pts.forEach((p,i)=>i?c2.lineTo(p.x,p.y):c2.moveTo(p.x,p.y));c2.stroke()}
   if(tapAt){const u=1-tapAt.t/.3;c2.strokeStyle=`rgba(255,255,255,${1-u})`;c2.lineWidth=3;c2.beginPath();c2.arc(tapAt.x,tapAt.y,8+u*22,0,7);c2.stroke()}
   if(st!=='menu'&&!rp&&(joy||!knowsJoy||teachJoy())&&!at('watch')&&!les.card){const c=base(),x=joy?joy.x:0,y=joy?joy.y:0;c2.globalAlpha=joy?1:.5;c2.fillStyle='rgba(43,26,18,.38)';c2.strokeStyle='rgba(255,248,234,.85)';c2.lineWidth=3;c2.beginPath();c2.arc(c.x,c.y,c.r,0,7);c2.fill();c2.stroke();
@@ -1560,8 +1545,8 @@ function tick(dt){clock2+=dt;if(les.card||les.hold)return;{const k=slowK();if(k<
       if(S.hit){knock(S.hit);S.hit=null}
       if(turn&&S.first&&S.ok&&!S.done)bodies();
       if(S.ev&&noise[S.ev])noise[S.ev==='table'&&S.skid?'skid':S.ev]();
-      if(vy>0&&S.v[1]<=0&&!S.first&&S.h<LIGHTS&&st==='fly'){S.low=true;score(0,'Too low',S.h.toFixed(1)+' ft, it has to clear '+(S.dp==='tube'?TALL:10));if(S.by===ctl)cool();break}
-      if(swatted(S)&&!S.first&&!S.low&&st==='fly'&&(z0>0)!==(S.p[2]>0)){S.low=true;score(0,'Swatted!',S.h.toFixed(1)+' ft, it has to clear '+TALL);if(S.by===ctl)cool();S.v=[(S.p[0]<0?-1:1)*8,-7,-S.dir*3];tman.hit=1;play('pow/swat',1);puff(...S.p,10,{c:['#fff','#ffe14a'],s:.35,w:6,up:3,T:.35,g:8,k:.4});break}
+      if(vy>0&&S.v[1]<=0&&!S.first&&S.h<LIGHTS&&st==='fly'){score(0,'Too low',S.h.toFixed(1)+' ft, it has to clear '+(S.dp==='tube'?TALL:10));if(S.by===ctl)cool();S.low=true;break}
+      if(swatted(S)&&!S.first&&!S.low&&st==='fly'&&(z0>0)!==(S.p[2]>0)){score(0,'Swatted!',S.h.toFixed(1)+' ft, it has to clear '+TALL);if(S.by===ctl)cool();S.low=true;S.v=[(S.p[0]<0?-1:1)*8,-7,-S.dir*3];tman.hit=1;play('pow/swat',1);puff(...S.p,10,{c:['#fff','#ffe14a'],s:.35,w:6,up:3,T:.35,g:8,k:.4});break}
       if(S.need&&!played(S)&&!S.done&&!S.looked&&S.v[1]<=0&&!S.low&&!swatted(S)){S.looked=true; // on its way down: will it miss everything?
         if(misses(S)){S.wide=true;hint();if(turn)call(S.need>1?`Wide! ${S.need} kicks`:'Wide! Kick it',S.need>1?'Then a catch is worth a point':'Then catch it for a point',1300);defend()}}
       if(S.first&&!S.seen){S.seen=true;hint();if(S.land&&S.by===ctl){mark.position.set(S.land[0],T+.012,S.land[1]);markOn=true}

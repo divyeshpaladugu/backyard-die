@@ -245,10 +245,29 @@ if NAME=='yard':
     base=set(s.collection.objects)
     def sign():
         # three signs people really put in a yard: painted plywood on two posts, a real estate post with a hanging board, a light-up board. n open, y prize, l locked
-        _,K,ST=PART.split('_');y=-4.9;col={'n':'#24499c','y':'#f2b91a','l':'#848da0'}[ST];brd=paint(col,'x',.5,.16 if K!='box' else 0,.35,'#c9ad82');post=wood('#a98c66','z',.6,.4)
+        _,K,ST=PART.split('_');y=-4.9;N=int(ST[1:] or 0);ST=ST[0];col={'n':'#24499c','s':'#24499c','y':'#f2b91a','l':'#848da0'}[ST];brd=paint(col,'x',.5,.16 if K!='box' else 0,.35,'#c9ad82');post=wood('#a98c66','z',.6,.4)
         def lock(x,yy,z,k=1):
             if ST!='l':return
             br=mat('#d9a52a',.3,.85);tor(steel,(x,yy,z+.2*k),.13*k,.035*k,(math.pi/2,0,0));B(br,x,yy-.02,z-.17*k,.4*k,.16,.34*k,.05);ball(ink,(x,yy-.11,z+.03*k),.045*k,(1,.4,1));B(ink,x,yy-.1,z-.09*k,.03*k,.03,.12*k,0)
+        if K=='board':  # a ballpark scoreboard on two short posts: painted steel, a cream frame, a row of lamps
+            w,h,z0=4.4,1.62,.16;f=paint('#ffcf2b' if ST=='y' else '#1d3270','x',.42,.0,.3)
+            for a in(-1.7,1.7):B(whitez,a,y+.2,-.1,.2,.2,z0+h+.12,.02)
+            B(white,0,y+.05,z0,w,.24,h,.035);B(f,0,y-.075,z0+.085,w-.17,.04,h-.17,.012)
+            for a in(-1,1):
+                for b in(.17,h-.17):cyl(steel,(a*(w/2-.17),y-.1,z0+b),.03,.02,.004,(math.pi/2,0,0),v=16)
+            n=5 if ST=='l' else 3;on=mat('#ffd98a',.3,emit=3.4);no=mat('#4a5a8c' if ST!='y' else '#b98a14',.25)
+            for i in range(n):
+                x=(i-(n-1)/2)*.4;cyl(steel,(x,y-.1,z0+.31),.125,.05,.01,(math.pi/2,0,0),v=32);ball(on if i<N or ST=='y' else no,(x,y-.13,z0+.31),.1,(1,.6,1))
+        if K=='cloth':  # a heavy cotton cloth tied along the front of the die table
+            w,h=4.5,1.4;zt=1.6;yy=-3.6;NX,NY=70,26;V=[];F_=[]
+            for j in range(NY+1):
+                for i in range(NX+1):
+                    u,v=i/NX,j/NY;V.append(((u-.5)*w*(1-.012*v),yy-.05-.05*v*v*math.sin(u*31+.5)-.035*v*math.sin(u*13),zt-v*h-.035*v*math.sin(u*8+.6)-.03*4*(u*4%1)*(1-u*4%1)*(1-v)**3))
+            F_=[(j*(NX+1)+i,j*(NX+1)+i+1,(j+1)*(NX+1)+i+1,(j+1)*(NX+1)+i) for j in range(NY) for i in range(NX)]
+            def sheet(mm,keep,off,th):
+                d=bpy.data.meshes.new('c');d.from_pydata([(a,b-off,c) for a,b,c in V],[],[q for k,q in enumerate(F_) if keep(k%NX,k//NX)]);o=bpy.data.objects.new('c',d);s.collection.objects.link(o);d.materials.append(mm);[setattr(p,'use_smooth',True) for p in d.polygons];q=o.modifiers.new('s','SOLIDIFY');q.thickness=th
+            cc={'n':'#2f62cc','s':'#2f62cc','y':'#ffd23a','l':'#8f98ac'}[ST];sheet(cloth(cc,fold=.12,f=70),lambda i,j:1,0,.035);sheet(cloth('#eee4d0',fold=.1,f=70),lambda i,j:j>=NY-2,.03,.02)
+            for i in range(5):tor(steel,((i/4-.5)*(w-.3),yy-.1,zt-.1),.05,.018,(math.pi/2,0,0))
         if K=='ply':
             w,h,z0=3.75,1.42,.14
             for a in(-1.45,1.45):B(post,a,y+.14,-.1,.2,.17,h+z0+.24,.02)

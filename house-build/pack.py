@@ -12,6 +12,8 @@ for n in 'yard living kitchen game movie top roof living-dark kitchen-dark game-
 for k in('ply','post','box'):
     for t in 'nyl':
         if os.path.exists(f'{R}yard-sg_{k}_{t}.png'):out(f'yard-sg_{k}_{t}',f'/tmp/h/site/img/flag/{k}-{t}.webp',400,88)
+for f in glob.glob(R+'yard-sg_board_*')+glob.glob(R+'yard-sg_cloth_*'):
+    n=os.path.basename(f)[:-4];_,k,t=n.split('_');out(n,f'/tmp/h/site/img/flag/{k}-{t}.webp',400,88)
 SH={}
 X={'yard':[-140,-60,0,60,140,-124,124,-162,162],'room':[-143,-71,0,71,143]}
 for k in('yard','living','movie','top'):

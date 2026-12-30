@@ -1,6 +1,6 @@
-# Chat menu, four emotes and level colors (mock-up menus-v59)
+# Chat menu, four emotes and level colors (mock-up menus-v60)
 
-**Don't build yet. Divyesh asked for this on December 30, 2026, and hasn't seen the mock-up.** Sizes are points on a 390-wide phone. Pictures: `screens/v59/`.
+**Don't build yet. Divyesh asked for this on December 30, 2026, and hasn't said yes to it.** The House page belongs to the House redesign, which draws the level colors there. The mock-up still shows the old Stickers page: use the fridge version in `/mnt/project-files/stickers-page/unity/`. Sizes are points on a 390-wide phone. Pictures: `screens/v59/`.
 
 ## 1. Chat menu in a match
 - One panel, 294 x 214 (version 41's was about 326 x 225). Top edge 66 below the safe area, right edge 48 from the side, so the chat button stays clear of it.
@@ -35,6 +35,13 @@
 - Badge and edge: top bar, Locker, versus (new, both sides), 2v2, profiles. Edge only: score bar. Small badge before the name: friends list.
 - Level pop-up gets a "Your color" row with all five. The mock-up lets you tap them to try; the game must not.
 - For show only. It changes nothing in a match.
+
+### More places (v60, screens in `screens/v60/`)
+- **Friend's page** (tap a friend): now their two guys in what they wear, on grass, with their banner, badge and edge. Then Invite to a match (or Join), Remove, Block and Report in one row, and Back.
+- **Played lately** and the **2v2 lobby** name tags: small badge before the name.
+- **Win and loss screens:** the level-up reward shows the new badge and "Level up", or the sticker it unlocks.
+- **New color moment**, only at levels 10, 20, 30 and 40: 0.9 s in, the player's banner drops in under the score with the old color. At 1.7 s the new color wipes across it left to right in half a second, then a yellow "New color" tag. It must stay clear of the winners' heads. With reduced motion, show the end state.
+- Not used on: the big Play button, Shop, stickers, or the names above players during a point.
 
 ## 4. Curved corners
 Versus banners sit 14 from the sides, no longer flush, and the stickers with their level labels sit 14 in and 26 up from the safe area. Checked in the browser with 59 and 34 safe areas and 55-point corners. Look at it on a real iPhone.

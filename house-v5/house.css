@@ -77,3 +77,4 @@
 .two>button{display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:6px 12px 0}.two b svg.lk_,.dkh .two svg.lk_,.dk_ .two .lk_{width:12px;height:14px;fill:#ffd23f;stroke:none;transform:none!important;display:inline-block;margin-right:5px}
 .sgn.sg-cloth span{top:3px;gap:0}.sgn.sg-cloth b{font-size:17px}.sgn.sg-cloth i,.sgn.sg-cloth.l i{font-size:20px}.sgn.sg-board span{bottom:14px;gap:0}.sgn.sg-cloth.y img{filter:brightness(1.45) saturate(1.15) hue-rotate(-6deg)}.sgn.sg-board.y img{filter:brightness(1.1)}
 .dkh.two::before{display:none}
+@media(max-height:700px){.dk_:not(.up) .dkh em{margin-left:auto;margin-right:4px}.dk_:not(.up) .dkh:not(.lo)::before{top:2px}}

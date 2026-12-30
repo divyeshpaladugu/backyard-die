@@ -1,6 +1,6 @@
 # Chat menu, four emotes and level colors (mock-up menus-v60)
 
-**Don't build yet. Divyesh asked for this on December 30, 2026, and hasn't said yes to it.** The House page belongs to the House redesign, which draws the level colors there. The mock-up still shows the old Stickers page: use the fridge version in `/mnt/project-files/stickers-page/unity/`. Sizes are points on a 390-wide phone. Pictures: `screens/v59/`.
+**Approved by Divyesh on December 30, 2026, 1:43 AM New York. Build it all.** The House page belongs to the House redesign, which draws the level colors there. The mock-up still shows the old Stickers page: use the fridge version in `/mnt/project-files/stickers-page/unity/`. Sizes are points on a 390-wide phone. Pictures: `screens/v59/`.
 
 ## 1. Chat menu in a match
 - One panel, 294 x 214 (version 41's was about 326 x 225). Top edge 66 below the safe area, right edge 48 from the side, so the chat button stays clear of it.

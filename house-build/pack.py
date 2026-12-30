@@ -3,7 +3,9 @@ import numpy as np
 from PIL import Image,ImageFilter
 R='/tmp/m/r2/out/r4/';O='/tmp/h/site/img/house/'
 def out(n,o,w=960,q=84):
-    a=Image.open(R+n+'.png').convert('RGBA');a=a.resize((w,round(a.height*w/a.width)),Image.LANCZOS);a.save(o,quality=q,method=6);print(n,os.path.getsize(o)//1024,'KB')
+    a=Image.open(R+n+'.png').convert('RGBA');if 'dark' in n:
+        from PIL import ImageEnhance as E;al=a.getchannel('A');a=E.Brightness(a.convert('RGB')).enhance(1.28).convert('RGBA');a.putalpha(al)
+    a=a.resize((w,round(a.height*w/a.width)),Image.LANCZOS);a.save(o,quality=q,method=6);print(n,os.path.getsize(o)//1024,'KB')
 for n in 'yard living kitchen game movie top roof living-dark kitchen-dark game-dark movie-dark yard-table'.split():
     if os.path.exists(R+n+'.png') :out(n,O+n+'.webp')
 for k in('ply','post','box'):

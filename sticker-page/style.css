@@ -6,7 +6,7 @@
 #ph{position:relative;width:390px;height:844px;overflow:hidden;background:#17357a;user-select:none;-webkit-user-select:none;touch-action:none}
 #top{position:absolute;left:0;top:52px;width:390px;height:56px;background:#17357a url(img/bar-top.png) 0 0/390px 52px no-repeat}
 #tabs{position:absolute;left:0;top:748px;width:390px;height:96px;background:url(img/bar-bottom.png) 0 0/390px 72px no-repeat;pointer-events:none}#tabs:after{content:'';position:absolute;left:0;right:0;top:72px;height:24px;background:#17357a}#tabs:before{content:'';position:absolute;left:75px;width:97px;top:71px;height:25px;background:var(--cream);z-index:1}
-#scene{position:absolute;left:0;top:108px;width:390px;height:640px;background-size:390px 640px}
+#scene{position:absolute;left:0;top:108px;width:390px;height:640px;overflow:hidden}#win{position:absolute;inset:0;overflow:hidden}#roll{position:absolute;left:0;top:0;width:390px;background-size:390px auto;background-repeat:no-repeat;will-change:transform}#cap{position:absolute;left:0;top:0;width:390px;height:256px;background-size:390px auto;z-index:1}#cap.dn{box-shadow:0 1px 3px #0a0c1588}#over{position:absolute;left:0;top:0;z-index:5}
 .dw{position:absolute;text-align:center;font:900 25px/1 var(--big);letter-spacing:.06em;text-transform:uppercase;color:var(--cream)}
 .hm,.st,.lb{position:absolute}
 .st{z-index:3;cursor:grab;transition:transform .32s cubic-bezier(.3,1.3,.5,1);left:0;top:0;transform-origin:50% 50%}
@@ -35,4 +35,4 @@
 /* a small phone, 375 x 667, drawn at 390 wide */
 .se #ph{height:694px;background:#8c9bcb}.se #top{top:0;height:52px}.se #tabs{top:622px}.se #scene{top:52px;transform-origin:50% 0;transform:scale(.89)}
 body{position:fixed;inset:0;overflow:hidden}
-.fridge .hm .ptch{background:#323849}.fridge .lk .ptch{background-color:#8d99ba}.fridge .lb.q{color:#c6cee2}.fridge .lb i{background:#252a38}
+.hm .ptch{background:#323849}.lk .ptch{background-color:#8d99ba}.lb.q{color:#c6cee2}.lb i{background:#252a38}

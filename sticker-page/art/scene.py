@@ -3,18 +3,21 @@
 # 64 px = 1 unit. The picture is the page between the top bar and the tabs: 390 x 640 points.
 from kit import *
 OPT,SMP,OUT=sys.argv[1],int(sys.argv[2]),sys.argv[3];SC=float(sys.argv[4]) if len(sys.argv)>4 else 3
-U=64.;W=390/U;H=640/U;T=math.radians(9);C,S=math.cos(T),math.sin(T)
+ROWS=int(sys.argv[6]) if len(sys.argv)>6 else 0            # fridge rows: 3 today, one more for every two stickers a door gains
+X_=115*(ROWS-3) if ROWS else 0;HP=(700+X_) if ROWS else 640 # 60 points spare at the bottom for taller phones
+U=64.;W=390/U;H=HP/U;T=math.radians(9);C,S=math.cos(T),math.sin(T)
 s=reset();s.cycles.samples=SMP;s.cycles.max_bounces=6
 for o in list(s.collection.objects):bpy.data.objects.remove(o)
-s.render.film_transparent=False;s.render.resolution_x=round(390*SC);s.render.resolution_y=round(640*SC)
+s.render.film_transparent=False;s.render.resolution_x=round(390*SC);s.render.resolution_y=round(HP*SC)
 c=bpy.data.cameras.new('c');cam=bpy.data.objects.new('c',c);s.collection.objects.link(cam);s.camera=cam;c.type='ORTHO';c.sensor_fit='HORIZONTAL';c.ortho_scale=W
 # a point at depth y and height z lands at px = 640-64*(z*C+y*S) from the top
 cam.location=(0,-30*C+H/2*S,H/2*C+30*S);cam.rotation_euler=(math.pi/2-T,0,0);c.clip_end=200
-def Z(px,y):return ((640-px)/U-y*S)/C
+def Z(px,y):return ((HP-px)/U-y*S)/C
+UP=(HP-640)/U
 bg=next(n for n in s.world.node_tree.nodes if n.type=='BACKGROUND');bg.inputs[0].default_value=(.60,.66,1,1);bg.inputs[1].default_value=.55
 def sun(e,col,r,a=.12):l=bpy.data.lights.new('l','SUN');l.energy=e;l.angle=a;l.color=col;o=bpy.data.objects.new('l',l);s.collection.objects.link(o);o.rotation_euler=[math.radians(v) for v in r]
 def area(loc,e,sx,sy,col,aim):l=bpy.data.lights.new('l','AREA');l.shape='RECTANGLE';l.energy=e;l.size=sx;l.size_y=sy;l.color=col;o=bpy.data.objects.new('l',l);s.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(aim)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
-sun(1.9,(1,.92,.78),(50,-16,-20),.09);area((-7,-6,8),190,1.6,7,(1,.93,.82),(0,0,5));area((7,-4,6),110,1.2,6,(.7,.76,1),(0,0,4))
+sun(1.9,(1,.92,.78),(50,-16,-20),.09);area((-7,-6,8+UP),190,1.6,7,(1,.93,.82),(0,0,5+UP));area((7,-4,6+UP),110,1.2,6,(.7,.76,1),(0,0,4+UP))
 def plastic(h,r=.34,coat=.35):
     m=mat(h,r,coat=coat);n=m.node_tree;P=next(x for x in n.nodes if x.type=='BSDF_PRINCIPLED');P.inputs['Coat Roughness'].default_value=.12
     g=n.nodes.new('ShaderNodeNewGeometry');z=n.nodes.new('ShaderNodeTexNoise');z.inputs['Scale'].default_value=60;b=n.nodes.new('ShaderNodeBump');b.inputs['Strength'].default_value=.04;b.inputs['Distance'].default_value=.01
@@ -73,7 +76,14 @@ def tube_(P,R,m):
     o=bpy.data.objects.new('n',c);bpy.context.scene.collection.objects.link(o);c.materials.append(m);return o
 if OPT in('fridge','top'):
     WL=mat('#8fa3cf',.8);FL=mat('#6d7698',.75)
-    cube(WL,(0,3.6,5),(14,.2,16),.01)
+    if OPT!='top':cube(WL,(0,3.6,5),(14,.2,24),.01)
+    else:
+        # painted cinder block, with a warm garage light from the upper left
+        WC=sys.argv[7] if len(sys.argv)>7 else '#c2bbab';BL=[plastic(WC,.75,0),plastic(WC,.8,0)];wy=2.9
+        cube(mat('#857f72',.9),(0,wy+.2,5+UP),(14,.2,24+UP),.01);bh,bw=.92,1.9;top_=Z(-40,wy)
+        for r in range(int(HP/58)+2):
+            for i in range(-3,4):cube(BL[(i+r)%2],(i*bw+(r%2)*bw/2+.35,wy,top_-bh/2-r*bh),(bw-.055,.2,bh-.055),.035)
+        area((-3.4,wy-2.2,Z(-70,wy-2.2)),70,1.2,1.2,(1,.70,.36),(-1.6,wy,Z(60,wy)))
 if OPT=='fridge':
     cube(FL,(0,-2,-.1),(14,12,.2),.01);z0=0;y=1.0;f=y-.03
     fridge(Z(10,f),.25,y,handles=[(Z(52,f),Z(408,f))])
@@ -81,9 +91,9 @@ if OPT=='fridge':
     cooler(5.2,2.1,-1.35,Z(632,-2.4),(632-505)/U)
 elif OPT=='top':
     y=0;t=Z(212,y);cooler(5.2,1.9,y+1.05,t-.02,122/U)
-    fridge(t,-1.6,y,handles=[(Z(264,y),Z(584,y))],drawer=Z(607,y))
+    fridge(t,-1.9,y,handles=[(Z(264,y),Z(584+X_,y))],drawer=Z(607+X_,y))
     magnets('TOSS',95,236,y,.38);magnets('DEFENSE',295,236,y,.355,.04,k=2)
-    x=(138-195)/U;a,b=Z(490,y),Z(592,y);BK=mat('#12151d',.4)
+    x=(138-195)/U;a,b=Z(490+X_,y),Z(592+X_,y);BK=mat('#12151d',.4)
     cube(SH,(x,y-.09,(a+b)/2),(1.1,.1,a-b),.06);cube(BK,(x,y-.12,(a+b)/2-.14),(.92,.1,a-b-.46),.05);cube(mat('#7fd0ff',.3,emit=1.1),(x,y-.13,a-.17),(.92,.08,.17),.03)
     cube(SH,(x,y-.22,b+.13),(.92,.34,.07),.02);cyl(K,(x,y-.22,a-.42),.12,.2,.03)
     G=mat('#bfe6ff',.1,coat=1);cyl(G,(x,y-.3,b+.40),.15,.44,.02,r2=.19)      # a glass of water under it

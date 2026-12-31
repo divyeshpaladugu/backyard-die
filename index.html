@@ -113,7 +113,7 @@ const CUPS=[[-1.62,3.6],[1.62,3.6],[-1.62,-3.6],[1.62,-3.6]];
 const POTW=[2,2.3],POTH=1.25,POTIN=[.72,.65],HOT=2.5,TOPHOT=2.55; // power-ups, at card levels 1 and 8. POTW, POTH: a pot's width and height next to a cup. POTIN: how much of its width a die can drop into and sink. HOT, TOPHOT: how much faster a fireball leaves the table
 // Pots stand a little further in than the cups, so they fit on the table.
 const POTAT=POTW.map(w=>CUPS.map(([x,z])=>[Math.sign(x)*Math.min(Math.abs(x),HX-CR*w),Math.sign(z)*Math.min(Math.abs(z),HZ-CR*w)]));
-const ZIG=[70,76],ZIGF=.95,HOP=[9.03,8.4],LID=[.52,.57],BOING=[20,21],HIDE=[.45,.47],TALL=15,LIFT=[4,3.7],PREACH=[7,7.7],PGRIP=[1.5,1.65],FLOAT=[.35,.32],DRAG=1.3,BOX=[.6,.6],SPIT=[6,7],FUSE=.4,ZOOM=[25,24],BURST=[9,10],SPLIT=[3.2,3.8]; // TALL: feet a toss has to clear while Tube Man is up. LIFT: extra feet a swipe gets then. PREACH: how far a plunger flies. PGRIP: how much wider than a hand it grabs. FLOAT: how much gravity a beach ball feels. DRAG: how fast the air slows it. BOX: seconds a pizza box keeps the die. SPIT: how fast it throws it out sideways. FUSE: seconds a rocket fizzes on the table. ZOOM: how fast it goes up. BURST: how fast it is already falling when it pops. SPLIT: how fast the two dice of a Double drift apart.
+const ZIG=[70,76],ZIGF=.95,HOP=[9.03,8.4],LID=[.52,.57],BOING=[20,21],HIDE=[.45,.47],TALL=15,LIFT=[4,3.7],PREACH=[7,7.7],PGRIP=[1.5,1.65],FLOAT=[.35,.32],DRAG=1.3,BOX=[.6,.6],SPIT=[11,12],FUSE=.4,ZOOM=[22,22],BURST=[-10,-11],FALL=[15,16],LOW=6,LIDT=.2,SPLIT=[3.2,3.8]; // TALL: feet a toss has to clear while Tube Man is up. LIFT: extra feet a swipe gets then. PREACH: how far a plunger flies. PGRIP: how much wider than a hand it grabs. FLOAT: how much gravity a beach ball feels. DRAG: how fast the air slows it. BOX: seconds a pizza box keeps the die. SPIT: how fast it throws it out sideways. FUSE: seconds a rocket fizzes on the table. ZOOM: how fast it goes up. LIDT: seconds between the lid opening and the die coming out. LOW: how high the camera follows a rocket, so the grass stays in the picture. FALL: the fastest it comes down after that, burnt out. BURST: its speed right after the pop, down is minus. SPLIT: how fast the two dice of a Double drift apart.
 // at card levels 1 and 8. ZIG: how hard a zigzag swerves, ZIGF: swerves a second. HOP: how a drop shot dribbles off. LID: bounce kept off a lid. BOING: speed up off the trampoline. HIDE: seconds a ghost die stays hidden after it bounces
 const HOW='Toss it 10 feet up onto their half. Grass is 1 point, cup then grass 2, in a cup 3. A catch stops it. A toss that misses the table can be kicked up and caught for 1 point, 3 times a match. Win by 2, and both teams get the same number of tosses.';
 const AX=11,AZ=14; // swipe sensitivity for aim and depth
@@ -138,9 +138,9 @@ function step0(s,d){
       if(s.pw==='pizza'){v[0]=s.hs*(SPIT[L]+3*rnd(s));v[1]=9+3*rnd(s);v[2]=s.dir*2*rnd(s)}
       else{v[1]=ZOOM[L];s.up=true}}
     return}
-  if(s.up&&v[1]<=0&&!s.touch){s.up=false;s.ev='crack';const x=s.hs*(1.5+6*rnd(s)),z=s.dir*(HZ+1.5+7*rnd(s)),u=BURST[+!!s.lv8],t=(Math.sqrt(u*u+2*G*(p[1]-1.5))-u)/G;v[1]=-u;v[0]=(x-p[0])/t;v[2]=(z-p[2])/t} // it pops at the top, and only then picks where to come down
+  if(s.up&&v[1]<=0&&!s.touch){s.up=false;s.ev='crack';const x=s.hs*(2.5+5.5*rnd(s)),z=s.dir*(HZ+1.5+3.5*rnd(s)),u=BURST[+!!s.lv8],F=FALL[+!!s.lv8],t=(u+F)/G+(p[1]-1.5+(u*u-F*F)/2/G)/F;v[1]=u;s.spot=[x,z];v[0]=(x-p[0])/t;v[2]=(z-p[2])/t} // it pops at the top, and only then picks where to come down
   if(s.bb&&!s.touch){const k=Math.exp(-DRAG*d);v[0]*=k;v[2]*=k;v[1]+=G*(1-FLOAT[+!!s.dlv])*d}
-  v[1]-=G*d;if(!s.first&&!s.touch)v[0]+=(s.wind+s.eng*CURL)*d;if(s.zs&&!s.touch){s.zt+=d;v[0]+=s.zs*ZIG[+!!s.lv8]*Math.cos(6.2832*ZIGF*s.zt)*d}p[0]+=v[0]*d;p[1]+=v[1]*d;p[2]+=v[2]*d;
+  v[1]-=G*d;if(s.spot&&!s.touch)v[1]=Math.max(v[1],-FALL[+!!s.lv8]);if(!s.first&&!s.touch)v[0]+=(s.wind+s.eng*CURL)*d;if(s.zs&&!s.touch){s.zt+=d;v[0]+=s.zs*ZIG[+!!s.lv8]*Math.cos(6.2832*ZIGF*s.zt)*d}p[0]+=v[0]*d;p[1]+=v[1]*d;p[2]+=v[2]*d;
   if(s.touch&&Math.abs(p[0])<HX&&Math.abs(p[2])<HZ){ // a knocked die bounces off the side or underside of the table, never up through it
     const lo=T-.4,ox=p[0]-v[0]*d,oz=p[2]-v[2]*d;
     if(y0<lo&&p[1]>=lo){p[1]=lo;v[1]=-Math.abs(v[1])*.3}
@@ -195,7 +195,7 @@ function step0(s,d){
 function hop(s){const p=s.p,v=s.v,x=HX-Math.abs(p[0]),z=HZ-Math.abs(p[2]),i=x<z?0:2,up=HOP[+!!s.lv8];v[0]=v[2]=0;v[1]=up;v[i]=(p[i]<0?-1:1)*Math.min(10.7,(Math.min(x,z)+.25)*G/2/up*4.62)}
 // In a 1v1 each phone shows its own team in front. A toss from the other phone is worked out from the thrower's side
 // of the table and turned around, so both phones get exactly the same bounces.
-function flip(s){if(s.land)s.land=[-s.land[0],-s.land[1]];for(const a of[s.p,s.v])for(const i of[0,2])a[i]=-a[i];s.dir=-s.dir;s.wind=-s.wind;s.eng=-s.eng;if(s.zs)s.zs=-s.zs;s.spin=[-s.spin[0],s.spin[1],-s.spin[2]];
+function flip(s){if(s.land)s.land=[-s.land[0],-s.land[1]];if(s.spot)s.spot=[-s.spot[0],-s.spot[1]];for(const a of[s.p,s.v])for(const i of[0,2])a[i]=-a[i];s.dir=-s.dir;s.wind=-s.wind;s.eng=-s.eng;if(s.zs)s.zs=-s.zs;s.spin=[-s.spin[0],s.spin[1],-s.spin[2]];
   if(s.cup>=0)s.cup=3-s.cup;if(s.tip>=0)s.tip=3-s.tip;if(s.hit)s.hit={...s.hit,i:3-s.hit.i,x:-s.hit.x,z:-s.hit.z}}
 function step(s,d){if(!s.mir){step0(s,d);return}flip(s);step0(s,d);flip(s)}
 const copy=s=>({...s,p:[...s.p],v:[...s.v]});
@@ -548,8 +548,8 @@ const POW={fire:{n:'Fireball',toss:true,cost:4,d:'The die turns into a ball of f
   drop:{n:'Whoopee Cushion',toss:true,cost:3,d:'The die lands on a whoopee cushion and flops off the closest edge',us:'It flops off the edge',foe:'Run in close'},
   ghost:{n:'Ghost',toss:true,cost:3,d:'The die turns into a ghost, fades away and pops back after the bounce',us:'They only see its shadow',foe:'Watch the shadow'},
   twin:{n:'Double',toss:true,cost:3,d:'The die splits in two on the bounce. Only the real one has a shadow',us:'It splits in two. One is fake',foe:'Only the real one has a shadow'},
-  rocket:{n:'Bottle Rocket',toss:true,cost:4,d:'The die shoots straight up off the table and pops, and comes down somewhere in their yard',us:'It shoots up off the table',foe:'Run under it when it comes down'},
-  pizza:{n:'Pizza box',toss:true,cost:5,d:'A pizza box snaps shut on the die, then spits it out left or right',us:'The box spits it out left or right',foe:'It comes out of the open side'},
+  rocket:{n:'Bottle Rocket',toss:true,cost:3,d:'The die shoots straight up off the table and pops, and comes down somewhere in their yard',us:'It shoots up off the table',foe:'When it pops, run to the yellow ring'},
+  pizza:{n:'Pizza box',toss:true,cost:4,d:'A pizza box snaps shut on the die, then spits it out left or right',us:'The box spits it out left or right',foe:'It comes out of the open side'},
   big:{n:'Pots',toss:true,cost:5,d:'Their cups turn into big kitchen pots',us:'Their cups are pots now. Sink one',foe:'Your cups are pots now. Guard them'},
   beach:{n:'Beach ball',toss:false,cost:4,d:'Their die bounces up as a beach ball. It cancels their toss sticker, except Pots, and floats down slowly',us:'Their sticker pops on the bounce',foe:'Your sticker pops on the bounce'},
   plung:{n:'Plunger',off:true,toss:false,cost:4,d:'One shot of a plunger on a rope. Tap the die up to 7 feet away, even behind you',us:'Tap the die to fire it. One shot',foe:'They get one long shot at it'},
@@ -810,8 +810,11 @@ function pickDefender(){ // whoever is closer to where the toss should come off 
   const v=S.v[1],t=(v+Math.sqrt(v*v+2*G*Math.max(0,S.p[1]-T)))/G+.4,x=S.p[0]+(S.v[0]+(S.wind+S.eng*CURL)*t/2)*t,z=Math.max(5,S.p[2]+S.v[2]*t),o=partner(ctl),d=p=>Math.hypot(p.x-x,p.z-z);
   if(d(o)+.4<d(ctl))switchTo(o,'toss')}
 // The die just came off the table or a cup. Seconds each defender has to spare for a standing catch if he runs flat out from now on.
+// The lid of a pizza box just opened: you become whoever stands on the side it fires from.
+function lidOpen(){S.lidUp=true;if(!both||!turn||mode==='learn'||ctl.dv||ctl.grab||ctl.kick)return;const o=S.hs*(S.mir?-1:1),b=partner(ctl);S.far=true;if(b.dv||b.x*o<=ctl.x*o)return;
+  const m=meet(S);SW.far++;switchTo(b,'far');if(!m.done){b.tx=m.p[0]+(b.x>m.p[0]?.9:-.9);b.tz=Math.max(4.7,m.p[2]+.5)}}
 function cross(){
-  if(!both||!turn||mode==='learn'||!S.ok||S.done||S.touch||S.far||ctl.dv||ctl.grab||ctl.kick)return;
+  if(!both||!turn||mode==='learn'||!S.ok||S.done||S.touch||S.far||S.hold>0||S.up||ctl.dv||ctl.grab||ctl.kick)return;
   const a=ctl,b=partner(a),c=copy(S);if(b.dv)return;let mine=-9,his=-9,at=null;
   for(let i=0;i<720&&!c.done;i++){step(c,1/240);
     if(c.ev==='table'||c.ev==='cup')return; // it touches down again first, so wait for that bounce
@@ -1068,7 +1071,7 @@ function vsSend(dt){sentAt+=dt;if(sentAt<.033||st==='menu')return;sentAt=0;quick
 function onMsg(m){if(!m||!conn&&!club)return;heard=performance.now();
   if(m.k==='p'){if(club&&m.lag){club.lag=m.lag;club.off=m.off}send({k:'q',t:m.t});return}
   if(m.k==='q'){const v=performance.now()-m.t;pings.push(v);all.push(v);if(pings.length>9)pings.shift();$('ping').textContent='Connection: '+Math.round(rtt())+' ms';return}
-  if(m.k==='hi'){if(m.v!==5)drop('The two phones have different versions','Refresh the page on both, then try again.');else if(role==='host'&&!vs)vsStart(0);return}
+  if(m.k==='hi'){if(m.v!==6)drop('The two phones have different versions','Refresh the page on both, then try again.');else if(role==='host'&&!vs)vsStart(0);return}
   if(club&&clubMsg(m))return;
   if(m.k==='start'){arc=!!m.arc;vsBegin(m.home,m.cast);return}
   if(m.k==='bye'){drop('They left','The other player left the match.');return}
@@ -1122,7 +1125,7 @@ function link(c){ // the two phones are connected
   try{fast=c.peerConnection.createDataChannel('fast',{negotiated:true,id:900,ordered:false,maxRetransmits:0});fast.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(_){}}}catch(e){fast=null}
   pings=[];clearTimeout(retry);clearInterval(beat);beat=setInterval(()=>{send({k:'p',t:performance.now()});if(performance.now()-heard>25000)lost('Connection lost','The other phone went quiet for too long.')},500);
   setTimeout(async()=>{try{const s=await c.peerConnection.getStats();let id;s.forEach(x=>{if(x.type==='transport')id=x.selectedCandidatePairId});s.forEach(x=>{if(x.type==='candidate-pair'&&(x.id===id||!id&&x.selected)){const l=s.get(x.localCandidateId),r=s.get(x.remoteCandidateId);route=[l,r].some(y=>y&&y.candidateType==='relay')?'through a relay':'phone to phone';note('room_route',{relay:route==='through a relay'})}})}catch(e){}},2500);
-  send(club?{k:'hi4',v:5,id:myId,name:myName()}:{k:'hi',v:5})}
+  send(club?{k:'hi4',v:6,id:myId,name:myName()}:{k:'hi',v:6})}
 const newCode=()=>{const c=n=>Array.from({length:n},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');if(club)return'2'+c(3);if(arcRoom)return'A'+c(3);let k=c(4);while(is4(k)||isA(k))k=c(4);return k};
 const NOLINE='Could not reach the matchmaking service. Check your connection and try again.';
 let arcRoom=false;async function host(a){arcRoom=a;sound();role='host';room(a?'Host with stickers':'Host a match');roomSay('Getting a code…');
@@ -1207,7 +1210,7 @@ function greet(c){const l={c,fast:null,heard:performance.now(),pings:[],seat:-1}
 function hostHear(l,m){if(!m||!club||!club.host||l.dead)return;l.heard=performance.now();
   if(m.k==='p'){post(l,{k:'q',t:m.t});return}
   if(m.k==='q'){l.pings.push(l.heard-m.t);if(l.pings.length>9)l.pings.shift();return}
-  if(m.k==='hi4'){if(m.v!==5){post(l,{k:'old'});return}sit(l,m);return}
+  if(m.k==='hi4'){if(m.v!==6){post(l,{k:'old'});return}sit(l,m);return}
   if(l.seat<0)return;if(m.k==='bye'){gone(l);return}hostIn(l.seat,m)}
 function sit(l,m){const s=club.seats;let i=s.findIndex(q=>q&&q.id===m.id);if(i<0)i=s.findIndex(q=>!q||!q.on); // your own seat back, or any open one
   if(i<0||i===club.seat){post(l,{k:'full'});setTimeout(()=>l.c.close(),1500);return}
@@ -1377,13 +1380,15 @@ const bee=new THREE.Group(),wings=[];{const y=mat('#ffc81f'),k=mat('#2b1a12'),w=
 const bball=(()=>{const g=new THREE.Group(),c=['#ff3b2f','#fff','#ffd21a','#fff','#2f7dff','#fff'];c.forEach((q,i)=>add(new THREE.SphereGeometry(1,5,20,i*Math.PI/3,Math.PI/3),mat(q,{emissive:0x2a2622}),0,0,0,g));for(const s of[-1,1]){const k=add(new THREE.SphereGeometry(1.012,18,4,0,6.2832,0,.3),mat('#fff',{emissive:0x2a2622}),0,0,0,g);if(s<0)k.rotation.x=Math.PI}g.visible=false;scene.add(g);return g})();
 // Bottle rocket: nose up, on a stick, with a fuse that fizzes on the table.
 const rock=new THREE.Group();{const q=mat('#e2332a'),w=mat('#fff'),y=mat('#ffd21a');add(cyl(.42,.42,1.5,16),q,0,0,0,rock);for(const a of[-.35,.25])add(cyl(.435,.435,.2,16),w,0,a,0,rock);add(new THREE.ConeGeometry(.56,.8,16),y,0,1.15,0,rock);add(cyl(.07,.07,3,6),mat('#c98f4e'),.42,-1.3,0,rock);rock.visible=false;scene.add(rock)}
+// where a rocket is about to come down
+const aimR=flat(new THREE.RingGeometry(.8,1.12,36),0xffd21a,.95);
 // Pizza box: lies open where the die is about to land, snaps shut on it, then the lid flips up on the side it fires from.
 const pbox={g:new THREE.Group(),lid:new THREE.Group(),a:0,z:0,v:0,j:0,at:null,key:null};{const g=pbox.g,c=mat('#d9a566'),e=mat('#b98345'),L=pbox.lid,cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle='#e3b276';x.fillRect(0,0,128,128);x.strokeStyle='#d8321f';x.lineWidth=5;x.strokeRect(9,9,110,110);x.fillStyle='#d8321f';x.font='400 30px "Bowlby One",Impact,sans-serif';x.textAlign='center';x.fillText('PIZZA',64,44);x.fillStyle='#ffd25a';x.beginPath();x.moveTo(36,60);x.lineTo(92,60);x.lineTo(64,112);x.fill();x.fillStyle='#d8321f';for(const[a,b]of[[52,70],[74,72],[64,88]]){x.beginPath();x.arc(a,b,6,0,7);x.fill()}
   const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;add(box(1.3,.04,1.3),c,0,.03,0,g);for(const s of[-1,1]){add(box(.04,.2,1.3),e,s*.64,.11,0,g);add(box(1.3,.2,.04),e,0,.11,s*.64,g)}
   L.position.set(-.65,.22,0);g.add(L);add(box(1.34,.05,1.34),c,.65,0,0,L);const t=add(new THREE.PlaneGeometry(1.3,1.3),new THREE.MeshLambertMaterial({map:tx}),.65,.028,0,L);t.rotation.x=-Math.PI/2;g.visible=false;scene.add(g)}
 function boxDraw(dt,live,near){const B=pbox;if(near&&S.pw==='pizza'&&!S.first&&S.v[1]<0&&!S.low&&!swatted(S)&&B.key!==S){B.key=S;const c=copy(S);for(let i=0;i<900&&!c.done&&!c.first;i++)step(c,1/240);B.at=c.first==='table'&&c.pw==='pizza'&&c.hold>0?c.land:null;B.a=2.2;B.j=0;if(B.at)B.g.position.set(B.at[0],T,B.at[1])}
   const on=live&&B.at&&S&&S===B.key&&!S.done&&!(S.first&&!S.hold)&&!(S.hold<=0&&(B.j+=dt)>.35);B.v+=((on?1:0)-B.z)*260*dt-B.v*17*dt;B.z=clamp(B.z+B.v*dt,0,1.3);B.g.visible=live&&B.z>.03&&!!B.at;if(!B.g.visible)return;
-  const h=S&&S===B.key?S.hold||0:0,side=S&&S.hs?S.hs*(S.mir?-1:1):-1,shut=S&&S.first&&h>.2; // the lid is hinged on the far side from where it fires
+  const h=S&&S===B.key?S.hold||0:0,side=S&&S.hs?S.hs*(S.mir?-1:1):-1,shut=S&&S.first&&h>LIDT; // the lid is hinged on the far side from where it fires
   B.g.rotation.y=S&&S.first&&side<0?Math.PI:0;B.g.rotation.y+=turn?0:0;const want=!S||!S.first?2.2:shut?0:1.5;B.a+=(want-B.a)*(1-Math.exp(-dt*(shut?40:24)));B.lid.rotation.z=B.a;
   const j=shut?Math.sin(clock2*46)*.05:0;B.g.rotation.z=j;B.g.position.y=T+Math.abs(j)*1.2;B.g.scale.setScalar(B.z)}
 // Double: a second die that mirrors the real one. Everything matches except the shadow.
@@ -1398,8 +1403,8 @@ const whoop={g:new THREE.Group(),z:0,v:0,f:0,at:null,key:null};{const g=whoop.g,
 const tman={g:new THREE.Group(),on:0,q:0,box:0,age:9,hit:0,lean:0,lv:0,fade:1,who:null,parts:[]};
 {const g=tman.g;tman.m=['us','foe'].map(w=>{const c=document.createElement('canvas');c.width=256;c.height=512;const x=c.getContext('2d'),col=w==='us'?'#ff4a2e':'#2f79ff';x.fillStyle=col;x.fillRect(0,0,256,512);x.fillStyle='rgba(0,0,0,.09)';for(let i=0;i<9;i++)x.fillRect(0,i*58,256,5);
     for(const u of[64,192]){x.fillStyle='#fff';for(const s of[-1,1]){x.beginPath();x.ellipse(u+s*19,66,15,13,0,0,7);x.fill()}x.fillStyle='#2b1a12';for(const s of[-1,1]){x.beginPath();x.ellipse(u+s*17,67,7,7,0,0,7);x.fill()}x.beginPath();x.ellipse(u,96,27,15,0,0,3.1416);x.fill();x.fillStyle='#fff';x.fillRect(u-20,96,40,5)}
-    const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide,transparent:true,emissive:w==='us'?0x3a0f08:0x0a1c3a})});
-  tman.am=[mat('#ff4a2e',{side:THREE.DoubleSide,transparent:true,emissive:0x3a0f08}),mat('#2f79ff',{side:THREE.DoubleSide,transparent:true,emissive:0x0a1c3a})];tman.hm=mat('#ffd21a',{side:THREE.DoubleSide,transparent:true});
+    const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide,emissive:w==='us'?0x3a0f08:0x0a1c3a})});
+  tman.am=[mat('#ff4a2e',{side:THREE.DoubleSide,emissive:0x3a0f08}),mat('#2f79ff',{side:THREE.DoubleSide,emissive:0x0a1c3a})];tman.hm=mat('#ffd21a',{side:THREE.DoubleSide});
   const bag=(n,k)=>{const b=new THREE.BufferGeometry(),P=new Float32Array((n+1)*(k+1)*3),U=[],I=[];for(let i=0;i<=n;i++)for(let j=0;j<=k;j++){U.push(j/k,1-i/n===1?0:i/n);if(i<n&&j<k){const a=i*(k+1)+j;I.push(a,a+k+1,a+1,a+1,a+k+1,a+k+2)}}b.setAttribute('position',new THREE.BufferAttribute(P,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));b.setIndex(I);const m=new THREE.Mesh(b,tman.am[0]);m.frustumCulled=false;m.castShadow=true;g.add(m);return{b,m,n,k,P}};
   tman.body=bag(26,14);tman.arms=[bag(12,8),bag(12,8)];tman.box3=new THREE.Group();g.add(tman.box3);add(box(1,.5,1),mat('#4a4a50'),0,.25,0,tman.box3);add(cyl(.46,.46,.06,20),mat('#2b2b30'),0,.52,0,tman.box3);for(const z of[-1,1])add(cyl(.17,.17,.04,16),mat('#8a8a92'),0,.25,z*.5,tman.box3).rotation.x=Math.PI/2;
   tman.hair=Array.from({length:7},()=>{const h=add(new THREE.PlaneGeometry(.1,.8),tman.hm,0,0,0,g);h.castShadow=false;return h});g.position.set(0,T,0);g.visible=false;scene.add(g)}
@@ -1421,7 +1426,7 @@ function tubeDraw(dt,live){const M=tman,on=live&&tubeUp()&&(!S||!S.done)&&(!!S||
     for(let i=1;i<=b.n;i++){const u=i/b.n,k=ang+.8*Math.sin(t*9-u*4+a*2)*u;w=reach?at.clone().addScaledVector(die_,u*Math.min(1,3.6/die_.length())):new V(w.x+s*Math.cos(k)*L/b.n,Math.max(-T+.2,w.y+Math.sin(k)*L/b.n),w.z+.05*Math.sin(t*8+u*5)*u);P.push(w)}
     skin(b,P,u=>(u>.97?.03:.2-.06*u)*fat*air);b.m.material=M.am[us_?0:1]});
   const top=pts[n],dir=pts[n].clone().sub(pts[n-2]).normalize();M.hair.forEach((h,i)=>{const a=i/6-.5;h.visible=q>.35;h.position.copy(top).addScaledVector(dir,.3);h.position.x+=a*.55;h.rotation.set(.25*Math.sin(t*15+i*2),0,-a*1.5-Math.atan2(dir.x,dir.y)+.3*Math.sin(t*17+i*1.7))});
-  const see=!turn&&!S?.38:shoulder()&&(!S||!S.first)?.62:.42;M.fade+=(see-M.fade)*(1-Math.exp(-dt*8));for(const m of[...M.m,...M.am,M.hm])m.opacity=M.fade} // see-through, so the cups and the die behind him stay readable
+  } // solid on purpose: throwing over him without seeing past him is the point
 // ---- Plunger: held ready, fired on its rope, and pulled back in with the die stuck to it.
 const plungs=[...us,...bots].map(()=>{const g=new THREE.Group(),h=new THREE.Group(),r=mat('#d8321f',{side:THREE.DoubleSide}),w=mat('#c98f4e');g.add(h);const c=add(new THREE.SphereGeometry(.27,18,9,0,6.2832,0,Math.PI/2),r,0,-.22,0,h);c.scale.y=.85;const e=add(new THREE.TorusGeometry(.26,.045,8,20),r,0,-.2,0,h);e.rotation.x=Math.PI/2;c.rotation.x=0;add(cyl(.085,.11,.14),r,0,.05,0,h);add(cyl(.042,.042,1.25,8),w,0,.68,0,h);add(sph(.06,8),w,0,1.3,0,h);h.rotation.x=Math.PI;h.position.y=-.22;
   const rope=new THREE.Mesh(cyl(.022,.022,1,5),mat('#efe3c4'));rope.visible=false;scene.add(rope);g.visible=false;scene.add(g);return{g,rope,at:new V(),v:0,fall:0,z:0}});
@@ -1451,6 +1456,7 @@ function toys(dt,live,near,every){const D=die.position,f=form(),g=unseen(),sz=di
   rock.visible=f==='rocket';if(rock.visible){rock.position.copy(D);rock.scale.setScalar(sz*1.05);let a=0,t=turn?1:-1;if(S&&S.first&&!(S.hold>0)){const v=S.v,q=Math.hypot(...v)||1;rock.quaternion.setFromUnitVectors(UP,new V(v[0]/q,v[1]/q,v[2]/q));if(every&&v[1]>0&&!S.touch)puff(D.x,D.y-.3,D.z,3,{c:['#ffb02a','#fff3b0','#d8d8d8'],s:.3,w:.7,up:-2,T:.45,k:1.4});}
     else{rock.rotation.set(0,clock2*3,S&&S.hold>0?.12*Math.sin(clock2*60):0);if(S&&S.hold>0){rock.position.y=T+sz*3;if(every)puff(D.x+sz*.3,T+.12,D.z,2,{c:['#ffe14a','#fff'],s:.14,w:2.5,up:2.2,T:.25,g:6,k:.4})}}}
   if(S&&S.pw==='pizza'&&S.hold>.15)die.visible=false;
+  {const on=near&&!!S.spot&&!S.touch;aimR.visible=on;if(on){aimR.position.set(S.spot[0],.07,S.spot[1]);aimR.scale.setScalar(1+.12*Math.sin(clock2*12))}}
   boxDraw(dt,live,near);tubeDraw(dt,live);plungDraw(dt,live)}
 // Lids: one for each cup, sitting on a cup or a pot.
 const lids=CUPS.map(([,z],i)=>{const g=new THREE.Group(),m=mat('#c3ccd2'),e=mat('#7d878f');const d=add(sph(1,22),m,0,0,0,g);d.scale.set(CR*1.06,.13,CR*1.06);add(cyl(CR*1.14,CR*1.14,.05,26),e,0,0,0,g);add(sph(.065,12),mat(z>0?'#d8321f':'#1f5fbf'),0,.17,0,g);g.visible=false;cups[i].add(g);return g});
@@ -1552,7 +1558,7 @@ function tick(dt){clock2+=dt;if(les.card||les.hold)return;{const k=slowK();if(k<
       if(S.first&&!S.seen){S.seen=true;hint();if(S.land&&S.by===ctl){mark.position.set(S.land[0],T+.012,S.land[1]);markOn=true}
         if(S.ok&&!S.low&&!S.done)defend()}
       if((S.ev==='cup'||S.ev==='lid'||S.ev==='spring')&&S.ok&&!S.low&&!S.done)defend();if(arc)powBits();
-      if((S.ev==='table'||S.ev==='cup'||S.ev==='lid')&&!S.low)cross();
+      if((S.ev==='table'||S.ev==='cup'||S.ev==='lid')&&!S.low)cross();if(S.pw==='pizza'&&S.hold>0&&S.hold<=LIDT&&!S.lidUp)lidOpen();
       if(plan&&!plan.dove&&!plan.kick&&S.t>plan.t-.27&&!plan.who.dv){const q=plan.who,D=Math.hypot(q.x-plan.at[0],q.z-plan.at[2]);if(D>2.5&&D<8&&S.dp!=='plung'){plan.dove=true;dive(q,plan.at,.27)}}
       if(plan&&!plan.kick&&!plan.hand&&S.t>plan.t-.3){plan.hand=true;const q=plan.who,at=new V(...plan.at);if(!plan.get)at.add(new V((Math.random()<.5?-1:1)*.6,-.25,0)); // a miss is a hand in the wrong place
         const arm=nearer(q,at);freeHand(q,arm);q.grab={auto:true,arm,t:0,T:Math.max(.05,plan.t-S.t),from:palm(q,arm),to:at,miss:!plan.get};if(S.dp==='plung'&&!S.shotp&&!turn){S.shotp=1;q.grab.pl=true;q.grab.how='dive';play('pow/shot',.7)}q.crT=q.dv?0:clamp(3.3-at.y,0,1.1)}
@@ -1601,7 +1607,7 @@ function defend(){
     if(vs){S.mine=S.kicked?S.kicked!==ctl:gap(ctl)<=gap(partner(ctl));plan=null;return}
     const mate=us[0]===ctl?us[1]:us[0];const a=gap(ctl),b=gap(mate);S.mine=mode!=='match'||(S.called||(S.claim==='mate'?b>a+3:S.claim==='you'?a<=b+2:a<=b));
     if(!S.mine&&S.claim!=='mate')say(mate,'I got it!');if(S.mine&&S.claim==='mate')say(mate,'Yours!');if(S.mine){plan=null;return}p=mate;odds=.6}
-  else{p=near(bots,m.p);odds=.83+BOT[lv()].catch-.12*S.rq-.05*Math.abs(S.eng)+(arc?({fire:-.3,drop:-.3,ghost:-.2,zig:-.3,twin:-.25,rocket:-.3,pizza:-.3}[S.pw]||0)+({slow:.3,hands:.3,plung:.12}[act.foe]||0):0)}
+  else{p=near(bots,m.p);odds=.83+BOT[lv()].catch-.12*S.rq-.05*Math.abs(S.eng)+(arc?({fire:-.3,drop:-.3,ghost:-.2,zig:-.3,twin:-.25,rocket:-.2,pizza:-.05}[S.pw]||0)+({slow:.3,hands:.3,plung:.12}[act.foe]||0):0)}
   const go=()=>{p.sp=11;p.tx=m.p[0]+s*.9;p.tz=turn?Math.max(4.7,m.p[2]+.6):Math.min(-4.7,m.p[2]-.6)};
   const d=gap(p),far=!turn&&S.dp==='plung'?2:1,time=(m.t-S.t)/slowK(),s=p.x>m.p[0]?1:-1;odds-=.045*(S.dp==='tube'?0:S.h-10)+.09*d/far+(S.cup>=0?.3:0);
   plan={who:p,t:m.t,at:[...m.p],get:time*11>d-3.5*far&&Math.random()<odds};
@@ -1650,8 +1656,8 @@ const q=Math.max(0,Math.min(1,1-(rp.end-rp.at)/.6)),e=q*q*(3-2*q); // wide from 
     const P=Q.pass,passed=guard&&loose&&!S.done&&(S.kicked||S.touch)&&P.face>0;pb+=((passed?1:0)-pb)*E(passed?P.swing:3);
     if(passed&&!S.from)pa=Math.atan2(ax,az);else if(passed&&S.aim===undefined){const m=meet(S),w=P.mix,x=m.p[0]*w+ctl.x*(1-w)-S.from[0],z=m.p[2]*w+ctl.z*(1-w)-S.from[1];S.aim=pa=Math.hypot(x,z)>1?Math.atan2(x,z):Math.atan2(ax,az)} // picked once, so the view turns one time and then holds still
     if(pb>.01){const a=Math.atan2(ax,az),b=a+Math.atan2(Math.sin(pa-a),Math.cos(pa-a))*pb*P.face;ax=Math.sin(b);az=Math.cos(b)}
-    const o=co*sd,go=new V(ctl.x+ax*cd+az*o,ch,ctl.z+az*cd-ax*o),f=k?(loose?Q.trackLoose:turn?Q.track:CAM.own):0,at=new V(0,2.7,-.6);
-    if(k){const see=new V(guard&&fakeOn()?S.land[0]:w[0],Math.max(.8,w[1]),w[2]); // looks between the two dice of a Double, so the camera never gives it away
+    const o=co*sd,go=new V(ctl.x+ax*cd+az*o,ch,ctl.z+az*cd-ax*o),f=k?(loose?guard&&S.spot&&!S.touch?.85:Q.trackLoose:turn?Q.track:CAM.own):0,at=new V(0,2.7,-.6);
+    if(k){const see=new V(guard&&fakeOn()?S.land[0]:w[0],Math.max(.8,guard&&S.pw==='rocket'&&!S.touch?Math.min(w[1],LOW):w[1]),w[2]);if(guard&&S.spot&&!S.touch)see.set(S.spot[0],w[1]>LOW+2||S.v[1]>0?1.5:Math.max(1.5,w[1]*.8),S.spot[1]); // looks between the two dice of a Double, so the camera never gives it away
       if(guard&&!loose&&Q.lead&&S.v[1]<0){const v=S.v[1],t=(v+Math.sqrt(v*v+2*G*Math.max(0,w[1]-T-R)))/G;see.lerp(new V(w[0]+S.v[0]*t,T,w[2]+S.v[2]*t),Q.lead)}
       at.lerp(see,f);if(passed){const g=S.from?new V(S.from[0],3,S.from[1]):new V(0,2.7,-.6);at.lerp(g.lerp(see,S.from?P.track:P.own),pb)}}
     eye.lerp(go,E(passed?P.follow:guard?loose&&S.far?Q.far:Q.follow:6));look.lerp(at,E(passed?P.look:k?CAM.turn:7));

@@ -113,7 +113,7 @@ const CUPS=[[-1.62,3.6],[1.62,3.6],[-1.62,-3.6],[1.62,-3.6]];
 const POTW=[2,2.3],POTH=1.25,POTIN=[.72,.65],HOT=2.5,TOPHOT=2.55; // power-ups, at card levels 1 and 8. POTW, POTH: a pot's width and height next to a cup. POTIN: how much of its width a die can drop into and sink. HOT, TOPHOT: how much faster a fireball leaves the table
 // Pots stand a little further in than the cups, so they fit on the table.
 const POTAT=POTW.map(w=>CUPS.map(([x,z])=>[Math.sign(x)*Math.min(Math.abs(x),HX-CR*w),Math.sign(z)*Math.min(Math.abs(z),HZ-CR*w)]));
-const ZIG=[70,76],ZIGF=.95,HOP=[9.03,8.4],LID=[.52,.57],BOING=[20,21],EARLY=[.12,.06],HUSH=.4,TALL=15,LIFT=[4,3.7],PREACH=[7,7.7],PGRIP=[1.5,1.65],FLOAT=[.35,.32],DRAG=1.3,BOX=[.6,.6],SPIT=[11,12],FUSE=.4,ZOOM=[22,22],FALL=[13,14],ROCKCAM=.7,ROCKBACK=2.5,LIDT=.2,SPLIT=[4.5,5],APART=.35; // TALL: feet a toss has to clear while Tube Man is up. LIFT: extra feet a swipe gets then. PREACH: how far a plunger flies. PGRIP: how much wider than a hand it grabs. FLOAT: how much gravity a beach ball feels. DRAG: how fast the air slows it. BOX: seconds a pizza box keeps the die. SPIT: how fast it throws it out sideways. FUSE: seconds a rocket fizzes on the table. ZOOM: how fast it goes up. LIDT: seconds between the lid opening and the die coming out. ROCKCAM: how closely the camera follows a rocket up and back down, 1 keeps it in the middle. ROCKBACK: feet it pulls back meanwhile, so your player stays in the picture. FALL: the fastest it comes down after that, burnt out. SPLIT: how fast the real half of a Double kicks sideways off the table. APART: seconds after the throw when it splits.
+const ZIG=[70,76],ZIGF=.95,HOP=[9.03,8.4],LID=[.52,.57],BOING=[20,21],EARLY=[.12,.06],HUSH=.4,TALL=15,LIFT=[4,3.7],PREACH=[7,7.7],PGRIP=[1.5,1.65],FLOAT=[.35,.32],DRAG=1.3,ROLL=5,BOX=[.6,.6],SPIT=[11,12],FUSE=.4,ZOOM=[24,24],FALL=[19,20],ROCKCAM=[.58,.66],ROCKBACK=3.2,LIDT=.2,SPLIT=[4.5,5],APART=.35; // TALL: feet a toss has to clear while Tube Man is up. LIFT: extra feet a swipe gets then. PREACH: how far a plunger flies. PGRIP: how much wider than a hand it grabs. FLOAT: how much gravity a beach ball feels. DRAG: how fast the air slows it. ROLL: the least speed it leaves each table bounce with, so it always goes over the edge. BOX: seconds a pizza box keeps the die. SPIT: how fast it throws it out sideways. FUSE: seconds a rocket fizzes on the table. ZOOM: how fast it goes up. LIDT: seconds between the lid opening and the die coming out. ROCKCAM: how closely the camera follows a rocket, and a bee, 1 keeps it in the middle. ROCKBACK: feet it pulls back meanwhile, so your player stays in the picture. FALL: the fastest it comes down after that, burnt out. SPLIT: how fast the real half of a Double kicks sideways off the table. APART: seconds after the throw when it splits.
 // at card levels 1 and 8. ZIG: how hard a zigzag swerves, ZIGF: swerves a second. HOP: how a drop shot dribbles off. LID: bounce kept off a lid. BOING: speed up off the trampoline. EARLY: how many seconds before the bounce a ghost die shows itself again. HUSH: how many seconds before the bounce its shadow comes back, 9 never hides it
 const HOW='Toss it 10 feet up onto their half. Grass is 1 point, cup then grass 2, in a cup 3. A catch stops it. A toss that misses the table can be kicked up and caught for 1 point, 3 times a match. Win by 2, and both teams get the same number of tosses.';
 const AX=11,AZ=14; // swipe sensitivity for aim and depth
@@ -153,6 +153,8 @@ function step0(s,d){
     if(s.tip===i)continue;
     const mine=CUPS[i][1]*s.dir>0,pow=Math.hypot(...v);
     if(!s.first&&!s.touch){s.first='cup';s.ft=s.t;s.ok=mine;s.wide=false}
+    if(s.bb){ // a beach ball is too big for a cup: it bounces off and keeps going, and it doesn't count as hitting one
+      const nx=dx/q,nz=dz/q;p[0]=c[0]+nx*(cr+R+.01);p[2]=c[1]+nz*(cr+R+.01);if(y0>=top-.05){p[1]=Math.max(p[1],top+R+.005);v[1]=Math.max(4,-v[1]*.7)}const k=v[0]*nx+v[2]*nz;if(k<2){v[0]+=(2-k)*nx;v[2]+=(2-k)*nz}if(!s.touch)s.ev='bop';continue}
     if(s.dp==='lids'&&mine&&y0>=top&&v[1]<0){ // a lid: nothing sinks, and the die pops up off it
       p[1]=top+R+.005;v[1]=Math.max(8,-v[1]*LID[+!!s.dlv]);v[0]=v[0]*.45+dx/q*2.4;v[2]=v[2]*.6+dz/q*2.4;s.spin=[rnd(s)*30,20,-25];if(!s.touch)s.cup=i;s.ev='lid';continue}
     if(y0>=top&&v[1]<0&&q<cr*(pot?POTIN[+!!s.lv8]:.86)){s.done='sink';s.cup=i;s.ev='sink';return}
@@ -175,15 +177,17 @@ function step0(s,d){
       else if(s.tame){v[1]=hit*.52;v[0]*=.5;v[2]*=.8}
       else if(s.bb){v[1]=Math.max(3.5,hit*.4);v[0]=v[0]*.4+flip*1.5*rnd(s);v[2]*=.8}
       else if(s.pw==='fire'){v[1]=hit*(.42+.12*rnd(s));v[0]+=side*2.5*rnd(s);v[2]*=s.lv8?TOPHOT:HOT}
-      else if(s.pw==='zig'){v[1]=hit*(.38+.12*rnd(s));v[2]*=1.25;s.zs=side;s.zt=0}
+      else if(s.pw==='zig'){v[1]=hit*(.42+.1*rnd(s));v[0]*=.5;v[2]*=1.1;s.zs=side;s.zt=0}
       else if(k<s.kick){v[0]+=side*(3.8+3.2*rnd(s));v[2]*=.4+.5*rnd(s);s.shot=true}
       else if(k<s.kick+.2){ // skids: hardly any bounce, and it leaves much faster than it landed
         s.skid=s.shot=true;v[1]=hit*(.1+.1*rnd(s));v[2]*=1.9+.8*rnd(s);v[0]=v[0]*1.4+side*4*rnd(s);s.spin=[34*s.dir,side*30,20]}
       else if(k<s.kick+.28){v[1]=hit*.1;v[0]*=.5;v[2]*=.35} // lands dead
       else{v[0]+=flip*2.8*rnd(s)*calm;v[2]*=.7+.5*rnd(s)}
       v[0]+=e*3.4;v[2]*=1+.35*s.rq;v[1]*=1+.1*s.rq;if(s.pw==='drop'&&s.ok)hop(s);
+      if(s.bb&&v[2]*s.dir<ROLL)v[2]=ROLL*s.dir;
       if(s.pw==='twin'&&s.ok){v[0]=v[0]*.4+side*(SPLIT[+!!s.lv8]+2*rnd(s))}
       if((s.pw==='pizza'||s.pw==='rocket')&&s.ok&&!s.dead){s.hold=s.pw==='pizza'?BOX[+!!s.lv8]:FUSE;s.hs=rnd(s)<.5?-1:1;v[0]=v[1]=v[2]=0;return}}
+    else if(s.bb){v[1]=Math.max(3.5,hit*.7);v[0]=v[0]*.8+(rnd(s)-.5)*2;if(v[2]*s.dir<ROLL)v[2]=ROLL*s.dir} // it keeps bouncing until it is off the table
     else if(s.pw==='drop'&&s.ok)hop(s);
     else if(s.skid&&Math.hypot(v[0],v[2])>2.5)v[1]=Math.max(1.5,hit*.4);
     else{v[1]=hit*(.35+.25*rnd(s));v[0]=v[0]*.85+(rnd(s)-.5)*3.4;v[2]*=.85}
@@ -566,6 +570,7 @@ const slowK=()=>arc&&!rp&&st==='fly'&&S&&S.first&&!S.done&&act[onD()]==='slow'&&
 const isPot=i=>arc&&(CUPS[i][1]<0?act.us:act.foe)==='big',isLid=i=>arc&&(CUPS[i][1]>0?act.us:act.foe)==='lids',burning=()=>arc&&!rp&&(S?S.pw==='fire'&&!S.done:!!heldBy&&st!=='rest'&&act[onT()]==='fire');
 let pulled=null; // a die on its way back on the end of a plunger: who has the rope, which arm, for how long
 const tubeUp=()=>arc&&(S?S.dp:act[onD()])==='tube',swatted=s=>s.dp==='tube'&&s.h<TALL;
+const buzz1=()=>!!S&&!S.done&&!S.touch&&!!S.first&&(!!S.spot||S.pw==='zig'&&!!S.zs); // a rocket or a bee on the loose: the camera stays on it
 const fakeOn=()=>!!S&&!rp&&S.pw==='twin'&&!S.first&&!S.touch&&!S.done&&!S.low&&S.t>APART&&S.p[1]>T; // a Double in the air: two dice, and nobody can tell which one is real until they land
 const fakeAt=()=>{if(!S.two){const c=copy(S);let i=0;while(!c.done&&!c.first&&i++<900){step(c,1/240);if(c.v[1]<0&&c.p[1]<T)break}const x=c.p[0];S.two={t:c.t,d:(x>0?-1:1)*(1.3+.6*Math.abs(x))}}return[S.p[0]+S.two.d*clamp((S.t-APART)/(S.two.t-APART),0,1),S.p[1],S.p[2]]}; // the fake drifts to the other side of the table and lands at the same moment
 const ghostIn=()=>(S.v[1]+Math.sqrt(S.v[1]*S.v[1]+2*G*Math.max(0,S.p[1]-T-R)))/G; // seconds until a falling die is down at the table
@@ -819,7 +824,7 @@ function cross(){
   if(!both||!turn||mode==='learn'||!S.ok||S.done||S.touch||S.far||S.hold>0||ctl.dv||ctl.grab||ctl.kick)return;
   const a=ctl,b=partner(a),c=copy(S);if(b.dv)return;let mine=-9,his=-9,at=null;
   for(let i=0;i<720&&!c.done;i++){step(c,1/240);
-    if(c.ev==='table'||c.ev==='cup')return; // it touches down again first, so wait for that bounce
+    if(c.ev==='table'||c.ev==='cup'||c.ev==='bop')return; // it touches down again first, so wait for that bounce
     if(c.done||!past(c.p)||c.p[1]>5.2||c.p[1]<.6)continue;
     const left=p=>c.t-S.t-Math.max(0,Math.hypot(c.p[0]-p.x-p.vx*SW.lead,c.p[2]-p.z-p.vz*SW.lead)-1.9)/12.5,h=left(b);mine=Math.max(mine,left(a));if(h>his){his=h;at=[...c.p]}}
   if(!at||mine>=SW.easy||his<=mine+SW.gap)return;
@@ -1073,7 +1078,7 @@ function vsSend(dt){sentAt+=dt;if(sentAt<.033||st==='menu')return;sentAt=0;quick
 function onMsg(m){if(!m||!conn&&!club)return;heard=performance.now();
   if(m.k==='p'){if(club&&m.lag){club.lag=m.lag;club.off=m.off}send({k:'q',t:m.t});return}
   if(m.k==='q'){const v=performance.now()-m.t;pings.push(v);all.push(v);if(pings.length>9)pings.shift();$('ping').textContent='Connection: '+Math.round(rtt())+' ms';return}
-  if(m.k==='hi'){if(m.v!==9)drop('The two phones have different versions','Refresh the page on both, then try again.');else if(role==='host'&&!vs)vsStart(0);return}
+  if(m.k==='hi'){if(m.v!==10)drop('The two phones have different versions','Refresh the page on both, then try again.');else if(role==='host'&&!vs)vsStart(0);return}
   if(club&&clubMsg(m))return;
   if(m.k==='start'){arc=!!m.arc;vsBegin(m.home,m.cast);return}
   if(m.k==='bye'){drop('They left','The other player left the match.');return}
@@ -1127,7 +1132,7 @@ function link(c){ // the two phones are connected
   try{fast=c.peerConnection.createDataChannel('fast',{negotiated:true,id:900,ordered:false,maxRetransmits:0});fast.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(_){}}}catch(e){fast=null}
   pings=[];clearTimeout(retry);clearInterval(beat);beat=setInterval(()=>{send({k:'p',t:performance.now()});if(performance.now()-heard>25000)lost('Connection lost','The other phone went quiet for too long.')},500);
   setTimeout(async()=>{try{const s=await c.peerConnection.getStats();let id;s.forEach(x=>{if(x.type==='transport')id=x.selectedCandidatePairId});s.forEach(x=>{if(x.type==='candidate-pair'&&(x.id===id||!id&&x.selected)){const l=s.get(x.localCandidateId),r=s.get(x.remoteCandidateId);route=[l,r].some(y=>y&&y.candidateType==='relay')?'through a relay':'phone to phone';note('room_route',{relay:route==='through a relay'})}})}catch(e){}},2500);
-  send(club?{k:'hi4',v:9,id:myId,name:myName()}:{k:'hi',v:9})}
+  send(club?{k:'hi4',v:10,id:myId,name:myName()}:{k:'hi',v:10})}
 const newCode=()=>{const c=n=>Array.from({length:n},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');if(club)return'2'+c(3);if(arcRoom)return'A'+c(3);let k=c(4);while(is4(k)||isA(k))k=c(4);return k};
 const NOLINE='Could not reach the matchmaking service. Check your connection and try again.';
 let arcRoom=false;async function host(a){arcRoom=a;sound();role='host';room(a?'Host with stickers':'Host a match');roomSay('Getting a code…');
@@ -1212,7 +1217,7 @@ function greet(c){const l={c,fast:null,heard:performance.now(),pings:[],seat:-1}
 function hostHear(l,m){if(!m||!club||!club.host||l.dead)return;l.heard=performance.now();
   if(m.k==='p'){post(l,{k:'q',t:m.t});return}
   if(m.k==='q'){l.pings.push(l.heard-m.t);if(l.pings.length>9)l.pings.shift();return}
-  if(m.k==='hi4'){if(m.v!==9){post(l,{k:'old'});return}sit(l,m);return}
+  if(m.k==='hi4'){if(m.v!==10){post(l,{k:'old'});return}sit(l,m);return}
   if(l.seat<0)return;if(m.k==='bye'){gone(l);return}hostIn(l.seat,m)}
 function sit(l,m){const s=club.seats;let i=s.findIndex(q=>q&&q.id===m.id);if(i<0)i=s.findIndex(q=>!q||!q.on); // your own seat back, or any open one
   if(i<0||i===club.seat){post(l,{k:'full'});setTimeout(()=>l.c.close(),1500);return}
@@ -1352,6 +1357,7 @@ const TRAIL={rocket:u=>`rgba(255,200,90,${u*.6})`,pizza:u=>`rgba(255,196,110,${u
 function powBits(){const e=S.ev,p=S.p;if(!e)return;
   if(e==='lid'){puff(p[0],p[1],p[2],10,{c:['#fff','#ffe14a'],s:.16,w:6,up:3,T:.35,g:12,k:.4});for(const c of cups)if(c.userData.lid)c.userData.lv=6}
   if(e==='spring'){boing.t=1;puff(p[0],.25,p[2],12,{c:'#cfe3ff',s:.3,w:5,up:1.5,T:.4,ring:true})}
+  if(e==='bop'){play('pow/bop',.8);puff(p[0],p[1],p[2],6,{c:'#fff',s:.2,w:3,up:1,T:.3})}
   if(e==='crack'){puff(p[0],p[1],p[2],22,{c:['#ff3b2f','#ffd21a','#2f7dff','#fff'],s:.3,w:9,up:3,T:.6,g:7,k:.4});play('pow/crack',.9);defend()}
   if(e==='go'){if(S.pw==='pizza'){puff(p[0],p[1]+.2,p[2],10,{c:['#e3b276','#fff'],s:.28,w:4,up:2,T:.4});play('pow/shot',.9)}else{puff(p[0],p[1],p[2],14,{c:['#fff','#d8d8d8','#ffb02a'],s:.5,w:4,up:1,T:.6,k:1.8});play('pow/whee',.9);cross()}}
   if((e==='table'||e==='cup')&&S.ft===S.t){
@@ -1555,8 +1561,8 @@ function tick(dt){clock2+=dt;if(les.card||les.hold)return;{const k=slowK();if(k<
         if(misses(S)){S.wide=true;hint();if(turn)call(S.need>1?`Wide! ${S.need} kicks`:'Wide! Kick it',S.need>1?'Then a catch is worth a point':'Then catch it for a point',1300);defend()}}
       if(S.first&&!S.seen){S.seen=true;hint();if(S.land&&S.by===ctl){mark.position.set(S.land[0],T+.012,S.land[1]);markOn=true}
         if(S.ok&&!S.low&&!S.done)defend()}
-      if((S.ev==='cup'||S.ev==='lid'||S.ev==='spring')&&S.ok&&!S.low&&!S.done)defend();if(arc)powBits();
-      if((S.ev==='table'||S.ev==='cup'||S.ev==='lid')&&!S.low)cross();if(S.pw==='pizza'&&S.hold>0&&S.hold<=LIDT&&!S.lidUp)lidOpen();
+      if((S.ev==='cup'||S.ev==='lid'||S.ev==='bop'||S.ev==='spring')&&S.ok&&!S.low&&!S.done)defend();if(arc)powBits();
+      if((S.ev==='table'||S.ev==='cup'||S.ev==='lid'||S.ev==='bop')&&!S.low)cross();if(S.pw==='pizza'&&S.hold>0&&S.hold<=LIDT&&!S.lidUp)lidOpen();
       if(plan&&!plan.dove&&!plan.kick&&S.t>plan.t-.27&&!plan.who.dv){const q=plan.who,D=Math.hypot(q.x-plan.at[0],q.z-plan.at[2]);if(D>2.5&&D<8&&S.dp!=='plung'){plan.dove=true;dive(q,plan.at,.27)}}
       if(plan&&!plan.kick&&!plan.hand&&S.t>plan.t-.3){plan.hand=true;const q=plan.who,at=new V(...plan.at);if(!plan.get)at.add(new V((Math.random()<.5?-1:1)*.6,-.25,0)); // a miss is a hand in the wrong place
         const arm=nearer(q,at);freeHand(q,arm);q.grab={auto:true,arm,t:0,T:Math.max(.05,plan.t-S.t),from:palm(q,arm),to:at,miss:!plan.get};if(S.dp==='plung'&&!S.shotp&&!turn){S.shotp=1;q.grab.pl=true;q.grab.how='dive';play('pow/shot',.7)}q.crT=q.dv?0:clamp(3.3-at.y,0,1.1)}
@@ -1649,17 +1655,17 @@ const q=Math.max(0,Math.min(1,1-(rp.end-rp.at)/.6)),e=q*q*(3-2*q); // wide from 
   else if(shoulder()){
     // Swap shoulders only between plays, and only once he is clearly across the middle.
     if(CAM.side)want=CAM.side;else if(st!=='fly'&&st!=='leap'&&Math.abs(ctl.x)>.9)want=ctl.x>0?-1:1;
-    sd+=(want-sd)*E(4);const z=guard?Q.zoom:CAM.zoom;cd+=(phase.d+(guard&&S&&S.spot&&!S.touch&&!S.done?ROCKBACK:0)-cd)*E(z);ch+=(phase.h-ch)*E(z);co+=((phase.off||(guard?Q.off:CAM.off))-co)*E(z);
+    sd+=(want-sd)*E(4);const z=guard?Q.zoom:CAM.zoom;cd+=(phase.d+(guard&&buzz1()?ROCKBACK:0)-cd)*E(z);ch+=(phase.h-ch)*E(z);co+=((phase.off||(guard?Q.off:CAM.off))-co)*E(z);
     let ax=ctl.x,az=ctl.z+1,n=Math.hypot(ax,az)||1;ax/=n;az/=n;
     const P=Q.pass,passed=guard&&loose&&!S.done&&(S.kicked||S.touch)&&P.face>0;pb+=((passed?1:0)-pb)*E(passed?P.swing:3);
     if(passed&&!S.from)pa=Math.atan2(ax,az);else if(passed&&S.aim===undefined){const m=meet(S),w=P.mix,x=m.p[0]*w+ctl.x*(1-w)-S.from[0],z=m.p[2]*w+ctl.z*(1-w)-S.from[1];S.aim=pa=Math.hypot(x,z)>1?Math.atan2(x,z):Math.atan2(ax,az)} // picked once, so the view turns one time and then holds still
     if(pb>.01){const a=Math.atan2(ax,az),b=a+Math.atan2(Math.sin(pa-a),Math.cos(pa-a))*pb*P.face;ax=Math.sin(b);az=Math.cos(b)}
-    const o=co*sd,go=new V(ctl.x+ax*cd+az*o,ch,ctl.z+az*cd-ax*o),f=k?(loose?guard&&S.spot&&!S.touch?ROCKCAM:Q.trackLoose:turn?Q.track:CAM.own):0,at=new V(0,2.7,-.6);
+    const o=co*sd,go=new V(ctl.x+ax*cd+az*o,ch,ctl.z+az*cd-ax*o),f=k?(loose?guard&&buzz1()?S.spot?ROCKCAM[0]:ROCKCAM[1]:Q.trackLoose:turn?Q.track:CAM.own):0,at=new V(0,2.7,-.6);
     if(k){const see=new V(guard&&fakeOn()?(w[0]+fakeAt()[0])/2:w[0],Math.max(.8,w[1]),w[2]); // looks between the two dice of a Double, so the camera never gives it away
       if(guard&&!loose&&Q.lead&&S.v[1]<0){const v=S.v[1],t=(v+Math.sqrt(v*v+2*G*Math.max(0,w[1]-T-R)))/G;see.lerp(new V(w[0]+S.v[0]*t,T,w[2]+S.v[2]*t),Q.lead)}
       at.lerp(see,f);if(passed){const g=S.from?new V(S.from[0],3,S.from[1]):new V(0,2.7,-.6);at.lerp(g.lerp(see,S.from?P.track:P.own),pb)}}
-    eye.lerp(go,E(passed?P.follow:guard?loose&&S.far?Q.far:Q.follow:6));look.lerp(at,E(passed?P.look:k?CAM.turn:7));
-    const keep=passed&&S.from?P.keep:Q.keep;if(guard&&keep){ // never let the view swing so far that your own player leaves the shot
+    eye.lerp(go,E(passed?P.follow:guard?loose&&S.far?Q.far:Q.follow:6));look.lerp(at,E(passed?P.look:guard&&buzz1()?14:k?CAM.turn:7));
+    const keep=passed&&S.from?P.keep:guard&&buzz1()?.55:Q.keep;if(guard&&keep){ // never let the view swing so far that your own player leaves the shot
       const yaw=v=>Math.atan2(v.x-eye.x,-(v.z-eye.z)),me=yaw(ctl),now=yaw(look),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),off=wrap(now-me);
       if(Math.abs(off)>keep){const y=me+Math.sign(off)*keep,R=Math.hypot(look.x-eye.x,look.z-eye.z);look.x=eye.x+Math.sin(y)*R;look.z=eye.z-Math.cos(y)*R}}
   }else{

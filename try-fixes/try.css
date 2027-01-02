@@ -1,0 +1,11 @@
+/* only for the page that tries the stress test fixes */
+#top.nopal .pals{display:none}#tabs .shut_ img{opacity:.3;filter:grayscale(.6)}#tabs .shut_ span{opacity:.5}.fx #tabs .lk{display:none}
+.new.n0{min-width:16px!important;width:16px!important;height:16px!important;padding:0!important}
+.ssb.fp_{width:84px;height:62px;justify-self:end}.ssb.fp_ img{width:42px;height:42px;top:-6px;left:2px;border-radius:50%}.ssb.fp_ img+img{left:40px}.ssb.fp_ b{white-space:nowrap;font-size:15px;padding:4px 4px}
+.fpb{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;gap:2px}.fpb small{font:600 14px/1.1 var(--txt)}.fpb.two_{margin-top:8px}.fpn{margin:12px 0 4px;text-align:center;font:600 16px/1.3 var(--txt)}
+.fpi{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:10px;background:#e6ebf7;border:0;text-align:left;color:var(--ink);font:600 15px/1.2 var(--txt)}.fpi img{width:52px;height:44px;object-fit:contain}.fpi b{display:block;font:900 20px/1.1 var(--big)}.fpi small{font-size:15px}
+#cmp.try_{top:26%}.tr_{width:min(300px,76vw);background:var(--ink);color:#fff;padding:10px 12px 12px;border-radius:0 6px 6px 0}.tr_ p{margin:8px 0 5px;font:700 15px/1 var(--txt)}.tr_ p:first-child{margin-top:0}.tr_ span{display:flex;gap:6px;margin-bottom:6px}.tr_ .ns_{display:grid;grid-template-columns:repeat(5,1fr)}.tr_ small{display:block;font:600 14px/1.3 var(--txt);color:#cfd9f2;min-height:36px}
+#cmp .tr_ button{flex:1;min-height:44px;margin:0!important;padding:6px 4px;border-radius:3px;background:#fff;color:var(--ink);text-align:center;font-size:16px}#cmp .tr_ button[aria-pressed=true]{background:var(--sun)}
+.fx #top .pals,.fx .sgn,.fx .wtp,#p-house .mko{display:none!important}#cmp>button{white-space:nowrap}
+#sheet{z-index:30!important}.fp2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fp2 .fpb{min-height:84px;margin:0}.fp2 b{font:900 34px/1 var(--big)}.fp2 .blu{background:#1f55d6;box-shadow:inset 0 -5px 0 #163f9f}
+.fpb small{text-align:center}@media(max-height:720px){#cmp.try_.o{top:8px}.tr_{max-height:calc(100vh - 60px);overflow:auto}}

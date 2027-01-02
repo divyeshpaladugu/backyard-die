@@ -9,3 +9,4 @@
 .fx #top .pals,.fx .sgn,.fx .wtp,#p-house .mko{display:none!important}#cmp>button{white-space:nowrap}
 #sheet{z-index:30!important}.fp2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fp2 .fpb{min-height:84px;margin:0}.fp2 b{font:900 34px/1 var(--big)}.fp2 .blu{background:#1f55d6;box-shadow:inset 0 -5px 0 #163f9f}
 .fpb small{text-align:center}@media(max-height:720px){#cmp.try_.o{top:8px}.tr_{max-height:calc(100vh - 60px);overflow:auto}}
+.tr_ .tra{display:grid;place-items:center;min-height:44px;margin-bottom:6px;border-radius:3px;background:#fff;color:var(--ink);font:700 16px/1 var(--txt);text-decoration:none}
